@@ -11,7 +11,7 @@ import { usePassDepartmentPicker } from "./PassDepartmentDialog";
 /**
  * 지원서 하단에 면접 배정시각과 결과를 표시하고, 마감된 모집에서는 합격·불합격을 정한다.
  *
- * 합격·불합격은 회장단만, 마감된 모집에서만 정할 수 있다.
+ * 합격·불합격은 회장단만, 마감된 모집에서만 정할 수 있다. 열람자에게는 배정시각과 결과만 보인다.
  */
 export function StaffApplicationDecision({
   recruitmentId,
@@ -35,7 +35,7 @@ export function StaffApplicationDecision({
           setSheet(next);
         }
       })
-      // 열람자처럼 기록지를 읽을 수 없는 경우에도 지원서 하단의 항목은 표시한다.
+      // 권한 만료 등으로 기록지를 읽을 수 없는 경우에도 지원서 하단의 항목은 표시한다.
       .catch(() => undefined);
     return () => {
       cancelled = true;

@@ -20,13 +20,16 @@ const DRAG_TYPE = "application/x-forif-interview-card";
  * 면접 보드. 카드를 끌어 다른 열에 놓으면 상태가 바뀌고,
  * 끌 수 없을 때를 위해 같은 일을 하는 버튼도 둔다.
  * 카드를 누르면 오른쪽에 면접 기록지가 열린다.
+ * 카드를 옮기고 결과를 정하는 일은 회장단만 한다. 열람자는 기록지만 연다.
  */
 export function StaffInterviewBoardSection({
   recruitmentId,
+  isPresidentTeam,
   questionsVersion,
   requiredQuestionIds,
 }: {
   recruitmentId: number;
+  isPresidentTeam: boolean;
   /** 면접 질문이 바뀔 때마다 늘어난다. 열려 있는 기록지를 다시 읽는 데 쓴다. */
   questionsVersion: number;
   requiredQuestionIds: ReadonlySet<number>;
@@ -59,7 +62,7 @@ export function StaffInterviewBoardSection({
    */
   const changeStatus = async (applicationId: number, status: StaffInterviewStatus) => {
     const current = board?.cards.find((card) => card.application_id === applicationId);
-    if (!board || board.results_finalized || !current || current.status === status) return null;
+    if (!isPresidentTeam || !board || board.results_finalized || !current || current.status === status) return null;
 
     let departmentId: number | null = null;
     if (status === "PASSED") {
@@ -157,6 +160,8 @@ export function StaffInterviewBoardSection({
     return <p className="text-muted-foreground text-sm">면접자를 불러오는 중입니다.</p>;
   }
 
+  const canMove = isPresidentTeam && !board.results_finalized;
+
   return (
     <section className="space-y-4" aria-labelledby="interview-board-heading">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -165,27 +170,31 @@ export function StaffInterviewBoardSection({
             면접자
           </h2>
           <p className="text-muted-foreground mt-1 text-sm">
-            {board.results_finalized
-              ? "면접 결과가 최종 확정되었습니다. 합격자를 차기 운영진 명단에 등록할 수 있습니다."
-              : `카드를 눌러 면접 기록을 적고, 모든 지원자의 결과를 정한 뒤 최종 확정하세요.${undecidedCount > 0 ? ` 미결정 ${undecidedCount}명` : ""}`}
+            {!isPresidentTeam
+              ? "카드를 눌러 면접 기록을 적으세요. 다른 면접관의 기록은 보이지 않습니다."
+              : board.results_finalized
+                ? "면접 결과가 최종 확정되었습니다. 합격자를 차기 운영진 명단에 등록할 수 있습니다."
+                : `카드를 눌러 면접 기록을 적고, 모든 지원자의 결과를 정한 뒤 최종 확정하세요.${undecidedCount > 0 ? ` 미결정 ${undecidedCount}명` : ""}`}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            disabled={board.results_finalized || finalizing || board.cards.length === 0 || undecidedCount > 0}
-            onClick={() => void finalizeResults()}
-          >
-            {board.results_finalized ? "면접 결과 확정됨" : "면접 결과 최종 확정"}
-          </Button>
-          <Button
-            disabled={!board.results_finalized || registering || passedCount === 0}
-            title={!board.results_finalized ? "면접 결과를 먼저 최종 확정해 주세요." : passedCount === 0 ? "합격자가 없습니다." : undefined}
-            onClick={() => void registerStaff()}
-          >
-            합격자 운영진 등록
-          </Button>
-        </div>
+        {isPresidentTeam && (
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              disabled={board.results_finalized || finalizing || board.cards.length === 0 || undecidedCount > 0}
+              onClick={() => void finalizeResults()}
+            >
+              {board.results_finalized ? "면접 결과 확정됨" : "면접 결과 최종 확정"}
+            </Button>
+            <Button
+              disabled={!board.results_finalized || registering || passedCount === 0}
+              title={!board.results_finalized ? "면접 결과를 먼저 최종 확정해 주세요." : passedCount === 0 ? "합격자가 없습니다." : undefined}
+              onClick={() => void registerStaff()}
+            >
+              합격자 운영진 등록
+            </Button>
+          </div>
+        )}
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -201,7 +210,7 @@ export function StaffInterviewBoardSection({
                 dragOver === column.status && "border-foreground bg-muted",
               )}
               onDragOver={(event) => {
-                if (board.results_finalized) return;
+                if (!canMove) return;
                 if (!event.dataTransfer.types.includes(DRAG_TYPE)) return;
                 event.preventDefault();
                 event.dataTransfer.dropEffect = "move";
@@ -216,7 +225,7 @@ export function StaffInterviewBoardSection({
               onDrop={(event) => {
                 event.preventDefault();
                 setDragOver(null);
-                if (board.results_finalized) return;
+                if (!canMove) return;
                 const applicationId = Number(event.dataTransfer.getData(DRAG_TYPE));
                 if (applicationId) void changeStatus(applicationId, column.status);
               }}
@@ -233,7 +242,8 @@ export function StaffInterviewBoardSection({
                     key={card.application_id}
                     card={card}
                     slotMinutes={board.slot_minutes}
-                    resultsFinalized={board.results_finalized}
+                    canMove={canMove}
+                    showActions={isPresidentTeam}
                     onOpen={() => setOpenId(card.application_id)}
                     onChangeStatus={(status) => void changeStatus(card.application_id, status)}
                   />
@@ -249,6 +259,7 @@ export function StaffInterviewBoardSection({
         applicationId={openId}
         reloadKey={questionsVersion}
         requiredQuestionIds={requiredQuestionIds}
+        isPresidentTeam={isPresidentTeam}
         resultsFinalized={board.results_finalized}
         onClose={() => setOpenId(null)}
         onStatusChange={changeStatus}
@@ -261,29 +272,31 @@ export function StaffInterviewBoardSection({
 function InterviewCard({
   card,
   slotMinutes,
-  resultsFinalized,
+  canMove,
+  showActions,
   onOpen,
   onChangeStatus,
 }: {
   card: StaffInterviewCard;
   slotMinutes: number | null;
-  resultsFinalized: boolean;
+  canMove: boolean;
+  showActions: boolean;
   onOpen: () => void;
   onChangeStatus: (status: StaffInterviewStatus) => void;
 }) {
   const department = (name: string | null) => (name ? formatStaffRecruitmentDepartment(name) : "-");
   return (
     <article
-      draggable={!resultsFinalized}
+      draggable={canMove}
       onDragStart={(event) => {
-        if (resultsFinalized) {
+        if (!canMove) {
           event.preventDefault();
           return;
         }
         event.dataTransfer.setData(DRAG_TYPE, String(card.application_id));
         event.dataTransfer.effectAllowed = "move";
       }}
-      className={cn("bg-background rounded-md border shadow-sm", !resultsFinalized && "cursor-grab active:cursor-grabbing")}
+      className={cn("bg-background rounded-md border shadow-sm", canMove && "cursor-grab active:cursor-grabbing")}
     >
       <button
         type="button"
@@ -306,12 +319,12 @@ function InterviewCard({
           )}
         </dl>
       </button>
-      {card.status === "DONE" && (
+      {showActions && card.status === "DONE" && (
         <div className="flex gap-2 border-t p-2">
-          <Button size="sm" variant="outline" className="flex-1" disabled={resultsFinalized} onClick={() => onChangeStatus("FAILED")}>
+          <Button size="sm" variant="outline" className="flex-1" disabled={!canMove} onClick={() => onChangeStatus("FAILED")}>
             불합격
           </Button>
-          <Button size="sm" className="flex-1" disabled={resultsFinalized} onClick={() => onChangeStatus("PASSED")}>
+          <Button size="sm" className="flex-1" disabled={!canMove} onClick={() => onChangeStatus("PASSED")}>
             합격
           </Button>
         </div>
