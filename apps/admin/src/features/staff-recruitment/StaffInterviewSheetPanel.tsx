@@ -32,6 +32,7 @@ export function StaffInterviewSheetPanel({
   resultsFinalized,
   onClose,
   onStatusChange,
+  onAccessDenied,
 }: {
   recruitmentId: number;
   /** null이면 닫혀 있다. */
@@ -42,6 +43,7 @@ export function StaffInterviewSheetPanel({
   isPresidentTeam: boolean;
   resultsFinalized: boolean;
   onClose: () => void;
+  onAccessDenied?: () => void;
   /** 상태 변경은 보드가 맡는다. 성공하면 바뀐 기록지를 돌려준다. */
   onStatusChange: (applicationId: number, status: StaffInterviewStatus) => Promise<StaffInterviewSheet | null>;
 }) {
@@ -67,7 +69,8 @@ export function StaffInterviewSheetPanel({
         setApplication(nextApplication);
       } catch (error) {
         if (!cancelled) {
-          toast.error(await handleApiError(error));
+          if (isAccessDenied(error)) onAccessDenied?.();
+          else toast.error(await handleApiError(error));
           onClose();
         }
       }
@@ -95,7 +98,8 @@ export function StaffInterviewSheetPanel({
       if (success) toast.success(success);
       return true;
     } catch (error) {
-      toast.error(await handleApiError(error));
+      if (isAccessDenied(error)) onAccessDenied?.();
+      else toast.error(await handleApiError(error));
       return false;
     }
   };
@@ -265,6 +269,15 @@ export function StaffInterviewSheetPanel({
         )}
       </SheetContent>
     </Sheet>
+  );
+}
+
+function isAccessDenied(error: unknown) {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "response" in error &&
+    [401, 403].includes((error as { response?: { status?: number } }).response?.status ?? 0)
   );
 }
 

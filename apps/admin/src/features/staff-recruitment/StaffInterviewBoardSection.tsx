@@ -27,12 +27,14 @@ export function StaffInterviewBoardSection({
   isPresidentTeam,
   questionsVersion,
   requiredQuestionIds,
+  onAccessDenied,
 }: {
   recruitmentId: number;
   isPresidentTeam: boolean;
   /** 면접 질문이 바뀔 때마다 늘어난다. 열려 있는 기록지를 다시 읽는 데 쓴다. */
   questionsVersion: number;
   requiredQuestionIds: ReadonlySet<number>;
+  onAccessDenied?: () => void;
 }) {
   const [board, setBoard] = useState<StaffInterviewBoard | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
@@ -46,9 +48,15 @@ export function StaffInterviewBoardSection({
     try {
       setBoard(await getStaffInterviewBoard(recruitmentId));
     } catch (error) {
-      toast.error(await handleApiError(error));
+      if (isAccessDenied(error)) {
+        setBoard(null);
+        setOpenId(null);
+        onAccessDenied?.();
+      } else {
+        toast.error(await handleApiError(error));
+      }
     }
-  }, [recruitmentId]);
+  }, [onAccessDenied, recruitmentId]);
 
   useEffect(() => {
     void load();
@@ -263,9 +271,19 @@ export function StaffInterviewBoardSection({
         resultsFinalized={board.results_finalized}
         onClose={() => setOpenId(null)}
         onStatusChange={changeStatus}
+        onAccessDenied={onAccessDenied}
       />
       {passPicker.dialog}
     </section>
+  );
+}
+
+function isAccessDenied(error: unknown) {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "response" in error &&
+    [401, 403].includes((error as { response?: { status?: number } }).response?.status ?? 0)
   );
 }
 
