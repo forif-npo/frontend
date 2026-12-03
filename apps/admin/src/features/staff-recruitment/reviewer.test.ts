@@ -41,15 +41,15 @@ describe("staff reviewer helpers", () => {
     ]);
   });
 
-  it("uses 23:59 Korea time on the selected date and rejects expired dates", () => {
+  it("uses 23:59:59 Korea time on the selected date and rejects expired dates", () => {
     jest.useFakeTimers().setSystemTime(new Date("2026-12-31T14:58:00Z"));
     expect(toReviewerExpiry("")).toBeNull();
     expect(toReviewerExpiry("invalid")).toBeNull();
     expect(toReviewerExpiry("2026-02-31")).toBeNull();
-    expect(toReviewerExpiry("2026-12-31")).toBe("2026-12-31T23:59:00+09:00");
-    jest.setSystemTime(new Date("2026-12-31T14:59:00Z"));
+    expect(toReviewerExpiry("2026-12-31")).toBe("2026-12-31T23:59:59+09:00");
+    jest.setSystemTime(new Date("2026-12-31T14:59:59Z"));
     expect(toReviewerExpiry("2026-12-31")).toBeNull();
-    expect(toReviewerExpiry("2027-01-01")).toBe("2027-01-01T23:59:00+09:00");
+    expect(toReviewerExpiry("2027-01-01")).toBe("2027-01-01T23:59:59+09:00");
     jest.useRealTimers();
   });
 

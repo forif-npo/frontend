@@ -37,7 +37,7 @@ export function toReviewerExpiry(value: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return null;
   }
-  const expiresAt = `${value}T23:59:00+09:00`;
+  const expiresAt = `${value}T23:59:59+09:00`;
   const date = new Date(expiresAt);
   if (
     Number.isNaN(date.getTime()) ||
