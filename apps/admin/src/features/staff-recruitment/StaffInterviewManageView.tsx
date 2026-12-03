@@ -200,7 +200,11 @@ export function StaffInterviewManageView({
     );
   }
   if (!round || round.recruitment_id !== recruitmentId) {
-    return <div className="text-muted-foreground p-8 text-center">면접 관리를 불러오는 중입니다.</div>;
+    return (
+      <div className="text-muted-foreground flex flex-1 items-center justify-center p-8 text-center">
+        면접 관리를 불러오는 중입니다.
+      </div>
+    );
   }
 
   const back = canManageAsPresident

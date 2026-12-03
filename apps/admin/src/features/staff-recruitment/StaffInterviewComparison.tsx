@@ -73,72 +73,33 @@ export function StaffInterviewComparison({
 
   useEffect(() => {
     let cancelled = false;
-    let inFlight = false;
-    let queued = false;
-    let accessEpoch = 0;
-    let accessDenied = false;
 
     setRecords(null);
     setError(null);
 
-    const load = async () => {
-      if (cancelled || document.visibilityState !== "visible") return;
-      if (inFlight) {
-        queued = true;
-        return;
-      }
-      inFlight = true;
-      const requestEpoch = accessEpoch;
-      try {
-        const next = await getStaffInterviewerRecords(recruitmentId, sheet.application_id);
-        if (cancelled || requestEpoch !== accessEpoch || document.visibilityState !== "visible") return;
+    getStaffInterviewerRecords(recruitmentId, sheet.application_id)
+      .then((next) => {
+        if (cancelled) return;
         setRecords(next);
         setError(null);
-      } catch (cause) {
-        if (cancelled || requestEpoch !== accessEpoch || document.visibilityState !== "visible") return;
+      })
+      .catch(async (cause) => {
+        if (cancelled) return;
         const status = responseStatus(cause);
         if (status === 403) {
-          accessDenied = true;
           setRecords(null);
           setError("회장단 답변 비교 권한이 만료되었거나 회수되었습니다.");
           onPresidentAccessDenied?.();
         } else if (status === 401) {
-          accessDenied = true;
           setRecords(null);
           setError("면접 기록 열람 권한이 만료되었거나 회수되었습니다.");
           onAccessDenied?.();
         } else {
           setError(await handleApiError(cause));
         }
-      } finally {
-        inFlight = false;
-        if (queued && !cancelled && !accessDenied && document.visibilityState === "visible") {
-          queued = false;
-          void load();
-        }
-      }
-    };
-
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "hidden") {
-        accessEpoch += 1;
-        queued = false;
-        setRecords(null);
-        setError(null);
-        return;
-      }
-      void load();
-    };
-
-    void load();
-    const intervalId = window.setInterval(() => void load(), 15_000);
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    window.addEventListener("focus", onVisibilityChange);
+      });
     return () => {
       cancelled = true;
-      window.clearInterval(intervalId);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.removeEventListener("focus", onVisibilityChange);
     };
   }, [onAccessDenied, onPresidentAccessDenied, recruitmentId, sheet]);
 
