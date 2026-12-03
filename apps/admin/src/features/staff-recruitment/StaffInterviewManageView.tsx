@@ -32,31 +32,49 @@ export function StaffInterviewManageView({
   isPresidentTeam: boolean;
 }) {
   const [round, setRound] = useState<AdminStaffRecruitmentRound | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<{ recruitmentId: number; message: string } | null>(null);
   const [questionsVersion, setQuestionsVersion] = useState(0);
-  const accessCheckInFlight = useRef(false);
-  const accessCheckQueued = useRef(false);
-  const accessEpoch = useRef(0);
+  const accessCheckInFlight = useRef<{ recruitmentId: number; requestId: number } | null>(null);
+  const accessRequestSequence = useRef(0);
   const accessDenied = useRef(false);
+  const activeRecruitmentId = useRef(recruitmentId);
+  activeRecruitmentId.current = recruitmentId;
 
   useEffect(() => {
     let cancelled = false;
+    let accessCheckQueued = false;
+    let accessEpoch = 0;
+    accessDenied.current = false;
+    setRound(null);
+    setLoadError(null);
+
     const checkAccess = async () => {
       if (cancelled || accessDenied.current || document.visibilityState !== "visible") return;
-      if (accessCheckInFlight.current) {
-        accessCheckQueued.current = true;
+      if (accessCheckInFlight.current?.recruitmentId === recruitmentId) {
+        accessCheckQueued = true;
         return;
       }
-      accessCheckInFlight.current = true;
-      const requestEpoch = accessEpoch.current;
+      const requestId = ++accessRequestSequence.current;
+      const requestEpoch = accessEpoch;
+      accessCheckInFlight.current = { recruitmentId, requestId };
       try {
         const rounds = await getReviewableStaffRecruitments();
-        if (cancelled || requestEpoch !== accessEpoch.current || document.visibilityState !== "visible") return;
+        if (
+          cancelled ||
+          accessDenied.current ||
+          requestEpoch !== accessEpoch ||
+          document.visibilityState !== "visible"
+        ) {
+          return;
+        }
         const found = rounds.find((item) => item.recruitment_id === recruitmentId) ?? null;
         if (!found) {
           accessDenied.current = true;
           setRound(null);
-          setLoadError("모집 회차가 없거나 면접 기록을 볼 권한이 없습니다.");
+          setLoadError({
+            recruitmentId,
+            message: "모집 회차가 없거나 면접 기록을 볼 권한이 없습니다.",
+          });
           return;
         }
         setLoadError(null);
@@ -64,7 +82,8 @@ export function StaffInterviewManageView({
       } catch (error) {
         if (
           cancelled ||
-          requestEpoch !== accessEpoch.current ||
+          accessDenied.current ||
+          requestEpoch !== accessEpoch ||
           document.visibilityState !== "visible"
         ) {
           return;
@@ -72,23 +91,36 @@ export function StaffInterviewManageView({
         if (isAccessDenied(error)) {
           accessDenied.current = true;
           setRound(null);
-          setLoadError("면접 기록 열람 권한이 만료되었거나 회수되었습니다.");
+          setLoadError({
+            recruitmentId,
+            message: "면접 기록 열람 권한이 만료되었거나 회수되었습니다.",
+          });
         } else {
           setRound(null);
-          setLoadError(await handleApiError(error));
+          setLoadError({
+            recruitmentId,
+            message: await handleApiError(error),
+          });
         }
       } finally {
-        accessCheckInFlight.current = false;
-        if (accessCheckQueued.current && !cancelled && document.visibilityState === "visible") {
-          accessCheckQueued.current = false;
+        if (accessCheckInFlight.current?.requestId === requestId) {
+          accessCheckInFlight.current = null;
+        }
+        if (
+          accessCheckQueued &&
+          !cancelled &&
+          !accessDenied.current &&
+          document.visibilityState === "visible"
+        ) {
+          accessCheckQueued = false;
           void checkAccess();
         }
       }
     };
     const onVisibilityChange = () => {
       if (document.visibilityState === "hidden") {
-        accessEpoch.current += 1;
-        accessCheckQueued.current = false;
+        accessEpoch += 1;
+        accessCheckQueued = false;
         // 백그라운드에 있는 동안 이미 받아 둔 지원자·면접 기록을 화면 트리에서 제거한다.
         setRound(null);
         setLoadError(null);
@@ -110,21 +142,23 @@ export function StaffInterviewManageView({
   }, [recruitmentId]);
 
   const denyAccess = useCallback(() => {
+    if (activeRecruitmentId.current !== recruitmentId) return;
     accessDenied.current = true;
-    accessEpoch.current += 1;
-    accessCheckQueued.current = false;
     setRound(null);
-    setLoadError("면접 기록 열람 권한이 만료되었거나 회수되었습니다.");
-  }, []);
+    setLoadError({
+      recruitmentId,
+      message: "면접 기록 열람 권한이 만료되었거나 회수되었습니다.",
+    });
+  }, [recruitmentId]);
 
-  if (loadError) {
+  if (loadError?.recruitmentId === recruitmentId) {
     return (
       <div role="alert" className="text-muted-foreground p-8 text-center">
-        {loadError}
+        {loadError.message}
       </div>
     );
   }
-  if (!round) {
+  if (!round || round.recruitment_id !== recruitmentId) {
     return <div className="text-muted-foreground p-8 text-center">면접 관리를 불러오는 중입니다.</div>;
   }
 
