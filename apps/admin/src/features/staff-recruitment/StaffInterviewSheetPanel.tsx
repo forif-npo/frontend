@@ -9,25 +9,31 @@ import { Button } from "@/components/ui/button";
 import { confirmDialog } from "@/components/ui/ConfirmDialog";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/Toast";
 import { addStaffInterviewExtraQuestion, deleteStaffInterviewExtraQuestion, getStaffApplicationDetail, getStaffInterviewSheet, saveStaffInterviewAnswer, updateStaffInterviewExtraQuestion } from "./api";
 import { createSerialQueue, formatInterviewSlot, interviewStatusTitle } from "./interview-board";
 import { StaffApplicationAnswerList } from "./StaffApplicationAnswerList";
 import { StaffApplicantInfoTable } from "./StaffApplicantInfoTable";
+import { StaffInterviewComparison } from "./StaffInterviewComparison";
 
 /**
  * 면접자 한 명의 기록지. 지원서 내용, 공통·1지망·2지망 질문, 기타 질문 순으로 놓고
  * 질문마다 답변 칸을 둔다. 답변은 칸에서 벗어날 때 저장한다.
+ * 답변 칸에는 본인 답변만 나오고, 회장단만 다른 면접관의 답변을 비교해 본다.
  */
 export function StaffInterviewSheetPanel({
   recruitmentId,
   applicationId,
   reloadKey,
   requiredQuestionIds,
+  isPresidentTeam,
   resultsFinalized,
   onClose,
   onStatusChange,
+  onAccessDenied,
+  onPresidentAccessDenied,
 }: {
   recruitmentId: number;
   /** null이면 닫혀 있다. */
@@ -35,8 +41,11 @@ export function StaffInterviewSheetPanel({
   /** 바뀌면 기록지를 다시 읽는다. 면접 질문을 고쳤을 때 쓴다. */
   reloadKey?: number;
   requiredQuestionIds: ReadonlySet<number>;
+  isPresidentTeam: boolean;
   resultsFinalized: boolean;
   onClose: () => void;
+  onAccessDenied?: () => void;
+  onPresidentAccessDenied?: () => void;
   /** 상태 변경은 보드가 맡는다. 성공하면 바뀐 기록지를 돌려준다. */
   onStatusChange: (applicationId: number, status: StaffInterviewStatus) => Promise<StaffInterviewSheet | null>;
 }) {
@@ -62,7 +71,8 @@ export function StaffInterviewSheetPanel({
         setApplication(nextApplication);
       } catch (error) {
         if (!cancelled) {
-          toast.error(await handleApiError(error));
+          if (isAccessDenied(error)) onAccessDenied?.();
+          else toast.error(await handleApiError(error));
           onClose();
         }
       }
@@ -90,7 +100,8 @@ export function StaffInterviewSheetPanel({
       if (success) toast.success(success);
       return true;
     } catch (error) {
-      toast.error(await handleApiError(error));
+      if (isAccessDenied(error)) onAccessDenied?.();
+      else toast.error(await handleApiError(error));
       return false;
     }
   };
@@ -109,6 +120,66 @@ export function StaffInterviewSheetPanel({
 
   const saveAnswer = (questionId: number, answer: string) =>
     save(() => saveStaffInterviewAnswer(recruitmentId, sheet!.application_id, questionId, answer));
+
+  const myRecords = sheet && (
+    <div className="space-y-10">
+      <p className="text-muted-foreground text-sm">
+        질문은 면접관이 함께 보고, 답변은 내가 적은 것만 보입니다.
+      </p>
+      <QuestionAnswerSection
+        id="sheet-common"
+        title="공통 질문"
+        questions={sheet.common_questions}
+        onSave={saveAnswer}
+      />
+      {sheet.first_department && (
+        <QuestionAnswerSection
+          id="sheet-first"
+          title={`1지망 · ${formatStaffRecruitmentDepartment(sheet.first_department.department_name)} 질문`}
+          questions={sheet.first_department.questions}
+          onSave={saveAnswer}
+        />
+      )}
+      {sheet.second_department && (
+        <QuestionAnswerSection
+          id="sheet-second"
+          title={`2지망 · ${formatStaffRecruitmentDepartment(sheet.second_department.department_name)} 질문`}
+          questions={sheet.second_department.questions}
+          onSave={saveAnswer}
+        />
+      )}
+
+      <ExtraQuestionSection
+        sheet={sheet}
+        onAdd={(content) =>
+          save(() => addStaffInterviewExtraQuestion(recruitmentId, sheet.application_id, content))
+        }
+        onUpdateContent={(extraId, content) =>
+          save(
+            () => updateStaffInterviewExtraQuestion(recruitmentId, sheet.application_id, extraId, { content }),
+            "기타 질문을 고쳤습니다.",
+          )
+        }
+        onSaveAnswer={(extraId, answer) =>
+          save(() =>
+            updateStaffInterviewExtraQuestion(recruitmentId, sheet.application_id, extraId, { answer }),
+          )
+        }
+        onDelete={async (extraId) => {
+          const confirmed = await confirmDialog({
+            title: "기타 질문 삭제",
+            description: "이 질문과 적어 둔 답변을 함께 지울까요?",
+            confirmLabel: "삭제",
+          });
+          if (!confirmed) return false;
+          return save(
+            () => deleteStaffInterviewExtraQuestion(recruitmentId, sheet.application_id, extraId),
+            "기타 질문을 지웠습니다.",
+          );
+        }}
+      />
+    </div>
+  );
 
   return (
     <Sheet open={applicationId !== null} onOpenChange={(open) => !open && onClose()}>
@@ -145,82 +216,54 @@ export function StaffInterviewSheetPanel({
                 <StaffApplicationAnswerList detail={application} requiredQuestionIds={requiredQuestionIds} />
               </section>
 
-              <QuestionAnswerSection
-                id="sheet-common"
-                title="공통 질문"
-                questions={sheet.common_questions}
-                onSave={saveAnswer}
-              />
-              {sheet.first_department && (
-                <QuestionAnswerSection
-                  id="sheet-first"
-                  title={`1지망 · ${formatStaffRecruitmentDepartment(sheet.first_department.department_name)} 질문`}
-                  questions={sheet.first_department.questions}
-                  onSave={saveAnswer}
-                />
+              {isPresidentTeam ? (
+                <Tabs key={sheet.application_id} defaultValue="mine">
+                  <TabsList>
+                    <TabsTrigger value="mine">내 기록</TabsTrigger>
+                    <TabsTrigger value="compare">면접관별 비교</TabsTrigger>
+                  </TabsList>
+                  {/* 비교를 보는 동안에도 적던 답변이 사라지지 않게 내 기록은 계속 띄워 둔다. */}
+                  <TabsContent value="mine" forceMount className="mt-6 data-[state=inactive]:hidden">
+                    {myRecords}
+                  </TabsContent>
+                  <TabsContent value="compare" className="mt-6">
+                    <StaffInterviewComparison
+                      recruitmentId={recruitmentId}
+                      sheet={sheet}
+                      onAccessDenied={onAccessDenied}
+                      onPresidentAccessDenied={onPresidentAccessDenied}
+                    />
+                  </TabsContent>
+                </Tabs>
+              ) : (
+                myRecords
               )}
-              {sheet.second_department && (
-                <QuestionAnswerSection
-                  id="sheet-second"
-                  title={`2지망 · ${formatStaffRecruitmentDepartment(sheet.second_department.department_name)} 질문`}
-                  questions={sheet.second_department.questions}
-                  onSave={saveAnswer}
-                />
-              )}
-
-              <ExtraQuestionSection
-                sheet={sheet}
-                onAdd={(content) =>
-                  save(() => addStaffInterviewExtraQuestion(recruitmentId, sheet.application_id, content))
-                }
-                onUpdateContent={(extraId, content) =>
-                  save(
-                    () => updateStaffInterviewExtraQuestion(recruitmentId, sheet.application_id, extraId, { content }),
-                    "기타 질문을 고쳤습니다.",
-                  )
-                }
-                onSaveAnswer={(extraId, answer) =>
-                  save(() =>
-                    updateStaffInterviewExtraQuestion(recruitmentId, sheet.application_id, extraId, { answer }),
-                  )
-                }
-                onDelete={async (extraId) => {
-                  const confirmed = await confirmDialog({
-                    title: "기타 질문 삭제",
-                    description: "이 질문과 적어 둔 답변을 함께 지울까요?",
-                    confirmLabel: "삭제",
-                  });
-                  if (!confirmed) return false;
-                  return save(
-                    () => deleteStaffInterviewExtraQuestion(recruitmentId, sheet.application_id, extraId),
-                    "기타 질문을 지웠습니다.",
-                  );
-                }}
-              />
             </div>
 
-            <SheetFooter className="flex-row justify-end gap-2 border-t p-4">
-              {sheet.status === "BEFORE" && (
-                <Button disabled={busy || resultsFinalized} onClick={() => void changeStatus("DONE")}>
-                  면접 완료
-                </Button>
-              )}
-              {sheet.status === "DONE" && (
-                <>
-                  <Button variant="outline" disabled={busy || resultsFinalized} onClick={() => void changeStatus("FAILED")}>
-                    불합격
+            {isPresidentTeam && (
+              <SheetFooter className="flex-row justify-end gap-2 border-t p-4">
+                {sheet.status === "BEFORE" && (
+                  <Button disabled={busy || resultsFinalized} onClick={() => void changeStatus("DONE")}>
+                    면접 완료
                   </Button>
-                  <Button disabled={busy || resultsFinalized} onClick={() => void changeStatus("PASSED")}>
-                    합격
+                )}
+                {sheet.status === "DONE" && (
+                  <>
+                    <Button variant="outline" disabled={busy || resultsFinalized} onClick={() => void changeStatus("FAILED")}>
+                      불합격
+                    </Button>
+                    <Button disabled={busy || resultsFinalized} onClick={() => void changeStatus("PASSED")}>
+                      합격
+                    </Button>
+                  </>
+                )}
+                {(sheet.status === "PASSED" || sheet.status === "FAILED") && (
+                  <Button variant="outline" disabled={busy || resultsFinalized} onClick={() => void changeStatus("DONE")}>
+                    면접 완료로 되돌리기
                   </Button>
-                </>
-              )}
-              {(sheet.status === "PASSED" || sheet.status === "FAILED") && (
-                <Button variant="outline" disabled={busy || resultsFinalized} onClick={() => void changeStatus("DONE")}>
-                  면접 완료로 되돌리기
-                </Button>
-              )}
-            </SheetFooter>
+                )}
+              </SheetFooter>
+            )}
           </>
         ) : (
           <>
@@ -233,6 +276,15 @@ export function StaffInterviewSheetPanel({
         )}
       </SheetContent>
     </Sheet>
+  );
+}
+
+function isAccessDenied(error: unknown) {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "response" in error &&
+    [401, 403].includes((error as { response?: { status?: number } }).response?.status ?? 0)
   );
 }
 
@@ -253,7 +305,7 @@ function QuestionAnswerSection({
         {title}
       </h3>
       {questions.length === 0 ? (
-        <p className="text-muted-foreground text-sm">등록된 질문이 없습니다. 위의 면접 질문에서 추가할 수 있습니다.</p>
+        <p className="text-muted-foreground text-sm">등록된 질문이 없습니다. 질문은 회장단이 면접 관리에서 추가합니다.</p>
       ) : (
         <ol className="space-y-5">
           {questions.map((question, index) => (
@@ -337,25 +389,29 @@ function ExtraQuestionSection({
                     <h4 className="flex-1 pt-2 font-semibold">
                       {index + 1}. {extra.content}
                     </h4>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      aria-label={`기타 질문 ${index + 1}번 고치기`}
-                      onClick={() => {
-                        setEditingId(extra.extra_question_id);
-                        setEditText(extra.content);
-                      }}
-                    >
-                      <Pencil className="size-4" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      aria-label={`기타 질문 ${index + 1}번 지우기`}
-                      onClick={() => void onDelete(extra.extra_question_id)}
-                    >
-                      <Trash2 className="size-4" />
-                    </Button>
+                    {extra.can_edit && (
+                      <>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label={`기타 질문 ${index + 1}번 고치기`}
+                          onClick={() => {
+                            setEditingId(extra.extra_question_id);
+                            setEditText(extra.content);
+                          }}
+                        >
+                          <Pencil className="size-4" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label={`기타 질문 ${index + 1}번 지우기`}
+                          onClick={() => void onDelete(extra.extra_question_id)}
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </>
+                    )}
                   </>
                 )}
               </div>

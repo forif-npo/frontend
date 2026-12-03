@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { HTTPError } from "ky";
-import { MoreVertical, ShieldAlert } from "lucide-react";
+import { ClipboardList, MoreVertical, ShieldAlert } from "lucide-react";
 import type { AdminStaffRecruitmentRound, StaffApplicationDetail, StaffApplicationSummary } from "@core/types/staff-recruitment";
 import { formatStaffInterviewAvailability, formatStaffRecruitmentDepartment, formatStaffRecruitmentTitle } from "@core/staff-recruitment";
 import { handleApiError } from "@core/utils/api-client";
@@ -48,8 +49,10 @@ function isAccessDenied(error: unknown) {
 
 export function StaffApplicationsView({
   initialRecruitmentId,
+  isPresidentTeam,
 }: {
   initialRecruitmentId?: number;
+  isPresidentTeam: boolean;
 }) {
   const [rounds, setRounds] = useState<AdminStaffRecruitmentRound[]>([]);
   const [recruitmentId, setRecruitmentId] = useState<number | null>(null);
@@ -197,10 +200,21 @@ export function StaffApplicationsView({
 
   return (
     <div className="space-y-6 p-4 sm:p-6 md:p-8">
-      <PageHeader
-        title="운영진 지원서"
-        description="회차와 지망 부서를 기준으로 제출된 지원서를 확인합니다."
-      />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <PageHeader
+          title="운영진 지원서"
+          description="회차와 지망 부서를 기준으로 제출된 지원서를 확인합니다."
+        />
+        {/* 면접 기록은 모집이 마감된 회차에서만 적는다. */}
+        {selectedRound?.publication_status === "CLOSED" && (
+          <Button variant="outline" asChild>
+            <Link href={`/staff-recruitments/${selectedRound.recruitment_id}/interviews`}>
+              <ClipboardList className="mr-1 size-4" />
+              면접 관리
+            </Link>
+          </Button>
+        )}
+      </div>
 
       <div className="grid gap-3 md:grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)_minmax(220px,2fr)_auto]">
         <Select
@@ -410,7 +424,7 @@ export function StaffApplicationsView({
                 <StaffApplicationDecision
                   recruitmentId={detail.recruitment_id}
                   applicationId={detail.application_id}
-                  canDecide={selectedRound?.publication_status === "CLOSED"}
+                  canDecide={isPresidentTeam && selectedRound?.publication_status === "CLOSED"}
                 />
                 <Button
                   type="button"
