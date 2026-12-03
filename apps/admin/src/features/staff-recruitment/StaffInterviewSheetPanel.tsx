@@ -33,6 +33,7 @@ export function StaffInterviewSheetPanel({
   onClose,
   onStatusChange,
   onAccessDenied,
+  onPresidentAccessDenied,
 }: {
   recruitmentId: number;
   /** null이면 닫혀 있다. */
@@ -44,6 +45,7 @@ export function StaffInterviewSheetPanel({
   resultsFinalized: boolean;
   onClose: () => void;
   onAccessDenied?: () => void;
+  onPresidentAccessDenied?: () => void;
   /** 상태 변경은 보드가 맡는다. 성공하면 바뀐 기록지를 돌려준다. */
   onStatusChange: (applicationId: number, status: StaffInterviewStatus) => Promise<StaffInterviewSheet | null>;
 }) {
@@ -225,7 +227,12 @@ export function StaffInterviewSheetPanel({
                     {myRecords}
                   </TabsContent>
                   <TabsContent value="compare" className="mt-6">
-                    <StaffInterviewComparison recruitmentId={recruitmentId} sheet={sheet} />
+                    <StaffInterviewComparison
+                      recruitmentId={recruitmentId}
+                      sheet={sheet}
+                      onAccessDenied={onAccessDenied}
+                      onPresidentAccessDenied={onPresidentAccessDenied}
+                    />
                   </TabsContent>
                 </Tabs>
               ) : (

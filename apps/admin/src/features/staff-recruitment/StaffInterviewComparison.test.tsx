@@ -1,5 +1,5 @@
 /** @jest-environment jsdom */
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, jest } from "@jest/globals";
 import type { StaffInterviewSheet } from "@core/types/staff-recruitment";
 
@@ -64,6 +64,35 @@ describe("StaffInterviewComparison", () => {
 
     await screen.findByText("A의 기록");
     expect(getStaffInterviewerRecords).toHaveBeenCalledTimes(2);
+  });
+
+  it("clears comparison answers and reports revoked president access", async () => {
+    jest.mocked(getStaffInterviewerRecords).mockReset();
+    jest.mocked(getStaffInterviewerRecords).mockResolvedValueOnce(records);
+    jest.mocked(getStaffInterviewerRecords).mockRejectedValueOnce(
+      Object.assign(new Error("forbidden"), { response: { status: 403 } }),
+    );
+    const onPresidentAccessDenied = jest.fn();
+    const { rerender } = render(
+      <StaffInterviewComparison
+        recruitmentId={2}
+        sheet={sheet}
+        onPresidentAccessDenied={onPresidentAccessDenied}
+      />,
+    );
+    expect(await screen.findByText("A의 기록")).not.toBeNull();
+
+    rerender(
+      <StaffInterviewComparison
+        recruitmentId={2}
+        sheet={{ ...sheet }}
+        onPresidentAccessDenied={onPresidentAccessDenied}
+      />,
+    );
+
+    expect(await screen.findByRole("alert")).not.toBeNull();
+    expect(screen.queryByText("A의 기록")).toBeNull();
+    await waitFor(() => expect(onPresidentAccessDenied).toHaveBeenCalledTimes(1));
   });
 
   it("shows empty and error states", async () => {

@@ -7,7 +7,7 @@ import { formatStaffRecruitmentTitle } from "@core/staff-recruitment";
 import { handleApiError } from "@core/utils/api-client";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { getReviewableStaffRecruitments } from "./api";
+import { getReviewableStaffRecruitments, getStaffInterviewQuestions } from "./api";
 import { StaffInterviewBoardSection } from "./StaffInterviewBoardSection";
 import { StaffInterviewQuestionsSection } from "./StaffInterviewQuestionsSection";
 
@@ -17,6 +17,15 @@ function isAccessDenied(error: unknown) {
     error !== null &&
     "response" in error &&
     [401, 403].includes((error as { response?: { status?: number } }).response?.status ?? 0)
+  );
+}
+
+function isForbidden(error: unknown) {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "response" in error &&
+    (error as { response?: { status?: number } }).response?.status === 403
   );
 }
 
@@ -34,9 +43,11 @@ export function StaffInterviewManageView({
   const [round, setRound] = useState<AdminStaffRecruitmentRound | null>(null);
   const [loadError, setLoadError] = useState<{ recruitmentId: number; message: string } | null>(null);
   const [questionsVersion, setQuestionsVersion] = useState(0);
+  const [presidentFeaturesEnabled, setPresidentFeaturesEnabled] = useState(isPresidentTeam);
   const accessCheckInFlight = useRef<{ recruitmentId: number; requestId: number } | null>(null);
   const accessRequestSequence = useRef(0);
   const accessDenied = useRef(false);
+  const presidentAccessDenied = useRef(false);
   const activeRecruitmentId = useRef(recruitmentId);
   activeRecruitmentId.current = recruitmentId;
 
@@ -45,6 +56,8 @@ export function StaffInterviewManageView({
     let accessCheckQueued = false;
     let accessEpoch = 0;
     accessDenied.current = false;
+    presidentAccessDenied.current = false;
+    setPresidentFeaturesEnabled(isPresidentTeam);
     setRound(null);
     setLoadError(null);
 
@@ -76,6 +89,26 @@ export function StaffInterviewManageView({
             message: "모집 회차가 없거나 면접 기록을 볼 권한이 없습니다.",
           });
           return;
+        }
+        if (isPresidentTeam && !presidentAccessDenied.current) {
+          try {
+            await getStaffInterviewQuestions(recruitmentId);
+          } catch (error) {
+            if (isForbidden(error)) {
+              presidentAccessDenied.current = true;
+              setPresidentFeaturesEnabled(false);
+            } else {
+              throw error;
+            }
+          }
+          if (
+            cancelled ||
+            accessDenied.current ||
+            requestEpoch !== accessEpoch ||
+            document.visibilityState !== "visible"
+          ) {
+            return;
+          }
         }
         setLoadError(null);
         setRound(found);
@@ -139,7 +172,7 @@ export function StaffInterviewManageView({
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("focus", onVisibilityChange);
     };
-  }, [recruitmentId]);
+  }, [isPresidentTeam, recruitmentId]);
 
   const denyAccess = useCallback(() => {
     if (activeRecruitmentId.current !== recruitmentId) return;
@@ -150,6 +183,14 @@ export function StaffInterviewManageView({
       message: "면접 기록 열람 권한이 만료되었거나 회수되었습니다.",
     });
   }, [recruitmentId]);
+
+  const denyPresidentAccess = useCallback(() => {
+    if (activeRecruitmentId.current !== recruitmentId) return;
+    presidentAccessDenied.current = true;
+    setPresidentFeaturesEnabled(false);
+  }, [recruitmentId]);
+
+  const canManageAsPresident = isPresidentTeam && presidentFeaturesEnabled;
 
   if (loadError?.recruitmentId === recruitmentId) {
     return (
@@ -162,7 +203,7 @@ export function StaffInterviewManageView({
     return <div className="text-muted-foreground p-8 text-center">면접 관리를 불러오는 중입니다.</div>;
   }
 
-  const back = isPresidentTeam
+  const back = canManageAsPresident
     ? { href: "/staff-recruitments", label: "모집 관리로 돌아가기" }
     : { href: `/staff-applications?recruitmentId=${recruitmentId}`, label: "운영진 지원서로 돌아가기" };
 
@@ -171,7 +212,7 @@ export function StaffInterviewManageView({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageHeader
           title="면접 관리"
-          description={`${formatStaffRecruitmentTitle(round.act_year, round.act_semester)} 회차의 ${isPresidentTeam ? "면접 질문과 면접자를 관리합니다." : "면접 기록을 적습니다."}`}
+          description={`${formatStaffRecruitmentTitle(round.act_year, round.act_semester)} 회차의 ${canManageAsPresident ? "면접 질문과 면접자를 관리합니다." : "면접 기록을 적습니다."}`}
           leadingAction={
             <Button variant="ghost" size="icon" className="size-11" asChild>
               <Link href={back.href} aria-label={back.label} title={back.label}>
@@ -180,7 +221,7 @@ export function StaffInterviewManageView({
             </Button>
           }
         />
-        {isPresidentTeam && (
+        {canManageAsPresident && (
           <Button variant="outline" asChild>
             <Link href={`/staff-recruitments/${recruitmentId}/interview`}>
               <CalendarClock className="mr-1 size-4" />
@@ -190,7 +231,7 @@ export function StaffInterviewManageView({
         )}
       </div>
 
-      {isPresidentTeam && (
+      {canManageAsPresident && (
         <StaffInterviewQuestionsSection
           recruitmentId={recruitmentId}
           departments={round.departments
@@ -202,10 +243,11 @@ export function StaffInterviewManageView({
 
       <StaffInterviewBoardSection
         recruitmentId={recruitmentId}
-        isPresidentTeam={isPresidentTeam}
+        isPresidentTeam={canManageAsPresident}
         questionsVersion={questionsVersion}
         requiredQuestionIds={new Set(round.questions.filter((question) => question.required).map((question) => question.question_id))}
         onAccessDenied={denyAccess}
+        onPresidentAccessDenied={denyPresidentAccess}
       />
     </div>
   );

@@ -16,6 +16,12 @@ interface ComparisonGroup {
   questions: ComparisonQuestion[];
 }
 
+function responseStatus(error: unknown): number | undefined {
+  return typeof error === "object" && error !== null && "response" in error
+    ? (error as { response?: { status?: number } }).response?.status
+    : undefined;
+}
+
 /** 질문을 기록지와 같은 순서로 묶는다. 질문이 없는 묶음은 뺀다. */
 export function comparisonGroups(sheet: StaffInterviewSheet): ComparisonGroup[] {
   const shared = (questions: StaffInterviewSheet["common_questions"]): ComparisonQuestion[] =>
@@ -53,30 +59,88 @@ export function comparisonGroups(sheet: StaffInterviewSheet): ComparisonGroup[] 
 export function StaffInterviewComparison({
   recruitmentId,
   sheet,
+  onAccessDenied,
+  onPresidentAccessDenied,
 }: {
   recruitmentId: number;
   /** 답변을 저장하면 새 기록지로 바뀐다. 그때 비교도 다시 읽는다. */
   sheet: StaffInterviewSheet;
+  onAccessDenied?: () => void;
+  onPresidentAccessDenied?: () => void;
 }) {
   const [records, setRecords] = useState<StaffInterviewerRecord[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    getStaffInterviewerRecords(recruitmentId, sheet.application_id)
-      .then((next) => {
-        if (cancelled) return;
+    let inFlight = false;
+    let queued = false;
+    let accessEpoch = 0;
+    let accessDenied = false;
+
+    setRecords(null);
+    setError(null);
+
+    const load = async () => {
+      if (cancelled || document.visibilityState !== "visible") return;
+      if (inFlight) {
+        queued = true;
+        return;
+      }
+      inFlight = true;
+      const requestEpoch = accessEpoch;
+      try {
+        const next = await getStaffInterviewerRecords(recruitmentId, sheet.application_id);
+        if (cancelled || requestEpoch !== accessEpoch || document.visibilityState !== "visible") return;
         setRecords(next);
         setError(null);
-      })
-      .catch(async (cause) => {
-        const message = await handleApiError(cause);
-        if (!cancelled) setError(message);
-      });
+      } catch (cause) {
+        if (cancelled || requestEpoch !== accessEpoch || document.visibilityState !== "visible") return;
+        const status = responseStatus(cause);
+        if (status === 403) {
+          accessDenied = true;
+          setRecords(null);
+          setError("회장단 답변 비교 권한이 만료되었거나 회수되었습니다.");
+          onPresidentAccessDenied?.();
+        } else if (status === 401) {
+          accessDenied = true;
+          setRecords(null);
+          setError("면접 기록 열람 권한이 만료되었거나 회수되었습니다.");
+          onAccessDenied?.();
+        } else {
+          setError(await handleApiError(cause));
+        }
+      } finally {
+        inFlight = false;
+        if (queued && !cancelled && !accessDenied && document.visibilityState === "visible") {
+          queued = false;
+          void load();
+        }
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        accessEpoch += 1;
+        queued = false;
+        setRecords(null);
+        setError(null);
+        return;
+      }
+      void load();
+    };
+
+    void load();
+    const intervalId = window.setInterval(() => void load(), 15_000);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("focus", onVisibilityChange);
     return () => {
       cancelled = true;
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("focus", onVisibilityChange);
     };
-  }, [recruitmentId, sheet]);
+  }, [onAccessDenied, onPresidentAccessDenied, recruitmentId, sheet]);
 
   if (error) {
     return <p role="alert" className="text-destructive text-sm">{error}</p>;

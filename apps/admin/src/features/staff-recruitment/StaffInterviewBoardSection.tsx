@@ -28,6 +28,7 @@ export function StaffInterviewBoardSection({
   questionsVersion,
   requiredQuestionIds,
   onAccessDenied,
+  onPresidentAccessDenied,
 }: {
   recruitmentId: number;
   isPresidentTeam: boolean;
@@ -35,6 +36,7 @@ export function StaffInterviewBoardSection({
   questionsVersion: number;
   requiredQuestionIds: ReadonlySet<number>;
   onAccessDenied?: () => void;
+  onPresidentAccessDenied?: () => void;
 }) {
   const [board, setBoard] = useState<StaffInterviewBoard | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
@@ -272,6 +274,7 @@ export function StaffInterviewBoardSection({
         onClose={() => setOpenId(null)}
         onStatusChange={changeStatus}
         onAccessDenied={onAccessDenied}
+        onPresidentAccessDenied={onPresidentAccessDenied}
       />
       {passPicker.dialog}
     </section>
