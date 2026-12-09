@@ -1,8 +1,9 @@
 "use client";
-import { Check, CircleAlert, Info, X } from "lucide-react";
+import { Check, Info, X } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 
-type ToastKind = "success" | "error" | "info";
+type ToastKind = "success" | "info";
 
 interface ToastOptions {
   description?: string;
@@ -19,6 +20,7 @@ const emptyToasts: readonly ToastItem[] = [];
 const listeners = new Set<() => void>();
 let toasts: readonly ToastItem[] = emptyToasts;
 let nextId = 0;
+let inlineError: { id: number; title: string; target: HTMLElement } | null = null;
 
 function emit() {
   listeners.forEach((listener) => listener());
@@ -44,11 +46,58 @@ function show(kind: ToastKind, title: string, options: ToastOptions = {}) {
   return id;
 }
 
+function showInlineError(title: string) {
+  if (typeof document === "undefined") return -1;
+  inlineError?.target.remove();
+
+  const activeElement = document.activeElement;
+  const dialog = activeElement instanceof HTMLElement
+    ? activeElement.closest<HTMLElement>("[role='dialog']")
+    : null;
+  const currentDialog = dialog ?? document.querySelector<HTMLElement>("[role='dialog']");
+  const footer = currentDialog?.querySelector<HTMLElement>("[data-inline-error-actions]");
+  const target = document.createElement("div");
+
+  if (footer) {
+    target.className = "basis-full order-first";
+    footer.prepend(target);
+  } else {
+    const main = document.querySelector<HTMLElement>("main");
+    if (main) {
+      target.className = "px-4 pt-4 sm:px-6 md:px-8";
+      main.prepend(target);
+    } else {
+      document.body.prepend(target);
+    }
+  }
+
+  const id = ++nextId;
+  inlineError = { id, title, target };
+  emit();
+  return id;
+}
+
+function dismissInlineError(id: number) {
+  if (inlineError?.id !== id) return;
+  inlineError.target.remove();
+  inlineError = null;
+  emit();
+}
+
+function clearInlineError() {
+  if (!inlineError) return;
+  inlineError.target.remove();
+  inlineError = null;
+  emit();
+}
+
 export const toast = {
-  success: (title: string, options?: ToastOptions) =>
-    show("success", title, options),
-  error: (title: string, options?: ToastOptions) =>
-    show("error", title, options),
+  success: (title: string, options?: ToastOptions) => {
+    clearInlineError();
+    return show("success", title, options);
+  },
+  // Errors are rendered inline in the active dialog or page context.
+  inlineError: (title: string) => showInlineError(title),
   info: (title: string, options?: ToastOptions) => show("info", title, options),
   dismiss: (id: number) => {
     toasts = toasts.filter((item) => item.id !== id);
@@ -56,11 +105,12 @@ export const toast = {
   },
   clear: () => {
     toasts = emptyToasts;
+    clearInlineError();
     emit();
   },
 };
 
-const icons = { success: Check, error: CircleAlert, info: Info };
+const icons = { success: Check, info: Info };
 
 function ToastCard({ item }: { item: ToastItem }) {
   const [paused, setPaused] = useState(false);
@@ -70,14 +120,14 @@ function ToastCard({ item }: { item: ToastItem }) {
     if (paused || item.duration === Infinity) return;
     const timer = window.setTimeout(
       () => toast.dismiss(item.id),
-      item.duration ?? (item.kind === "error" ? 8000 : 5000),
+      item.duration ?? 5000,
     );
     return () => window.clearTimeout(timer);
   }, [paused, item.duration, item.id, item.kind]);
 
   return (
     <div
-      role={item.kind === "error" ? "alert" : "status"}
+      role="status"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -119,12 +169,33 @@ export function Toast() {
     () => toasts,
     () => emptyToasts,
   );
+  const currentInlineError = useSyncExternalStore(
+    subscribe,
+    () => inlineError,
+    () => null,
+  );
 
   return (
-    <div className="pointer-events-none fixed inset-x-4 bottom-4 z-[100] flex flex-col gap-2 sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-6 sm:w-[min(24rem,calc(100vw-3rem))]">
-      {items.map((item) => (
-        <ToastCard key={item.id} item={item} />
-      ))}
-    </div>
+    <>
+      <div className="pointer-events-none fixed inset-x-4 bottom-4 z-[100] flex flex-col gap-2 sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-6 sm:w-[min(24rem,calc(100vw-3rem))]">
+        {items.map((item) => (
+          <ToastCard key={item.id} item={item} />
+        ))}
+      </div>
+      {currentInlineError && createPortal(
+        <div className="border-destructive/30 bg-destructive/5 text-destructive flex items-start justify-between gap-3 rounded-md border px-3 py-2 text-sm" role="alert">
+          <p className="whitespace-pre-line">{currentInlineError.title}</p>
+          <button
+            type="button"
+            aria-label="오류 메시지 닫기"
+            onClick={() => dismissInlineError(currentInlineError.id)}
+            className="shrink-0 rounded-sm p-0.5 hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <X aria-hidden="true" className="size-4" />
+          </button>
+        </div>,
+        currentInlineError.target,
+      )}
+    </>
   );
 }

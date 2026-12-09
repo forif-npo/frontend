@@ -5,7 +5,7 @@ import type { StaffApplicationDetail, StaffInterviewSheet } from "@core/types/st
 
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock("@core/utils/api-client", () => ({ handleApiError: jest.fn() }));
-jest.mock("@/components/ui/Toast", () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
+jest.mock("@/components/ui/Toast", () => ({ toast: { success: jest.fn(), inlineError: jest.fn() } }));
 jest.mock("@/components/ui/ConfirmDialog", () => ({ confirmDialog: jest.fn() }));
 jest.mock("./PassDepartmentDialog", () => ({
   usePassDepartmentPicker: () => ({ pick: jest.fn(), dialog: null }),

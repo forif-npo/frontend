@@ -91,7 +91,7 @@ export function MentorConfirmationsView({
           );
           if (rejected?.status === "rejected") {
             const error = rejected.reason;
-            toast.error(
+            toast.inlineError(
               error instanceof Error
                 ? `일부 스터디의 발급 대상을 불러오지 못했습니다. ${error.message}`
                 : "일부 스터디의 발급 대상을 불러오지 못했습니다.",
@@ -111,11 +111,11 @@ export function MentorConfirmationsView({
   const handleIssue = async () => {
     if (selectedTargetKeys.size === 0 || isIssuing) return;
     if (!startDate || !endDate) {
-      toast.error("활동 기간을 모두 입력해주세요.");
+      toast.inlineError("활동 기간을 모두 입력해주세요.");
       return;
     }
     if (startDate > endDate) {
-      toast.error("활동 시작일이 종료일보다 늦을 수 없습니다.");
+      toast.inlineError("활동 시작일이 종료일보다 늦을 수 없습니다.");
       return;
     }
 
@@ -151,7 +151,7 @@ export function MentorConfirmationsView({
         ),
       );
     } catch (error) {
-      toast.error(
+      toast.inlineError(
         error instanceof Error ? error.message : "확인서 발급에 실패했습니다.",
       );
     } finally {
@@ -165,7 +165,7 @@ export function MentorConfirmationsView({
 
       const downloadWindow = window.open("", "_blank");
       if (downloadWindow == null) {
-        toast.error("팝업이 차단되어 확인서를 열 수 없습니다.");
+        toast.inlineError("팝업이 차단되어 확인서를 열 수 없습니다.");
         return;
       }
 
@@ -183,7 +183,7 @@ export function MentorConfirmationsView({
         }
       } catch (error) {
         downloadWindow.close();
-        toast.error(
+        toast.inlineError(
           error instanceof Error
             ? error.message
             : "확인서를 불러오지 못했습니다.",

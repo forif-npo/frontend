@@ -168,7 +168,7 @@ export function ManagementView({
       setCriterionOpen(false);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmitting(false);
     }
@@ -182,7 +182,7 @@ export function ManagementView({
       setCriterionDeleteTarget(null);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmitting(false);
     }
@@ -237,7 +237,7 @@ export function ManagementView({
       setScoringTeam(null);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmitting(false);
     }
@@ -293,7 +293,7 @@ export function ManagementView({
       setAwardOpen(false);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmitting(false);
     }
@@ -307,7 +307,7 @@ export function ManagementView({
       setAwardDeleteTarget(null);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmitting(false);
     }
@@ -322,7 +322,7 @@ export function ManagementView({
       setTeamDeleteTarget(null);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmitting(false);
     }
@@ -352,7 +352,7 @@ export function ManagementView({
         <TabsList>
           <TabsTrigger value="participants">참가자</TabsTrigger>
           <TabsTrigger value="teams">팀</TabsTrigger>
-          <TabsTrigger value="criteria">심사 기준</TabsTrigger>
+          <TabsTrigger value="criteria">평가 기준</TabsTrigger>
           <TabsTrigger value="evaluation">심사 · 집계</TabsTrigger>
           <TabsTrigger value="awards">수상</TabsTrigger>
           <TabsTrigger value="results">결과 발표</TabsTrigger>

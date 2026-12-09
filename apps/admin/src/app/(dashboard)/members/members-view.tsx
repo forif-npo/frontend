@@ -102,7 +102,7 @@ export function MembersView({
             ).content;
 
       if (members.length === 0) {
-        toast.error("다운로드할 데이터가 없습니다.");
+        toast.inlineError("다운로드할 데이터가 없습니다.");
         return;
       }
 
@@ -123,7 +123,7 @@ export function MembersView({
       const date = new Date().toISOString().slice(0, 10);
       XLSX.writeFile(wb, `members_${currentSemester}_${date}.xlsx`);
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsDownloading(false);
     }
@@ -135,12 +135,12 @@ export function MembersView({
     try {
       const roster = await fetchReturningMemberRoster();
       if (roster.members.length === 0) {
-        toast.error("다운로드할 재등록원이 없습니다.");
+        toast.inlineError("다운로드할 재등록원이 없습니다.");
         return;
       }
       downloadReturningMemberRoster(roster);
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsReturningDownloading(false);
     }
@@ -181,7 +181,7 @@ export function MembersView({
     const departmentId = Number(editForm.departmentId);
     const phoneNum = editForm.phoneNum.trim();
     if (!departmentId || !phoneNum) {
-      toast.error("학과와 전화번호를 모두 입력해주세요.");
+      toast.inlineError("학과와 전화번호를 모두 입력해주세요.");
       return;
     }
 
@@ -192,7 +192,7 @@ export function MembersView({
       setEditTarget(null);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsUpdating(false);
     }
@@ -220,7 +220,7 @@ export function MembersView({
       toast.success("현재 학기 등록이 철회되었습니다.");
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsDeleting(false);
     }

@@ -4,7 +4,7 @@ import { describe, expect, it, jest } from "@jest/globals";
 import type { ComponentProps, ReactNode } from "react";
 import type { AdminAccount } from "./api";
 jest.mock("@/components/ui/Toast", () => ({
-  toast: { error: jest.fn(), success: jest.fn() },
+  toast: { inlineError: jest.fn(), success: jest.fn() },
 }));
 jest.mock("@/components/ui/ConfirmDialog", () => ({
   confirmDialog: jest.fn(),

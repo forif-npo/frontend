@@ -73,7 +73,7 @@ export function MentorsView({
             ).content;
 
       if (mentors.length === 0) {
-        toast.error("다운로드할 데이터가 없습니다.");
+        toast.inlineError("다운로드할 데이터가 없습니다.");
         return;
       }
 
@@ -93,7 +93,7 @@ export function MentorsView({
       const date = new Date().toISOString().slice(0, 10);
       XLSX.writeFile(wb, `mentors_${currentSemester}_${date}.xlsx`);
     } catch (error) {
-      toast.error(
+      toast.inlineError(
         error instanceof Error ? error.message : "다운로드에 실패했습니다.",
       );
     } finally {

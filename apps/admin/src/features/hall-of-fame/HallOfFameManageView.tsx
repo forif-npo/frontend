@@ -66,7 +66,7 @@ export function HallOfFameManageView() {
       setEditing(null);
       await load();
     } catch (saveError) {
-      toast.error(await handleApiError(saveError));
+      toast.inlineError(await handleApiError(saveError));
     } finally {
       setSaving(false);
     }
@@ -87,7 +87,7 @@ export function HallOfFameManageView() {
       toast.success(`${label} 처리했습니다.`);
       await load();
     } catch (actionError) {
-      toast.error(await handleApiError(actionError));
+      toast.inlineError(await handleApiError(actionError));
     } finally {
       setBusyId(null);
     }

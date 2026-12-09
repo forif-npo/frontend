@@ -86,7 +86,7 @@ export function AdminAccountsView({
       setTotalElements(data.total_elements);
       setTotalPages(data.total_pages ?? 1);
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsLoading(false);
     }
@@ -99,30 +99,30 @@ export function AdminAccountsView({
   useEffect(() => {
     getCurrentTeamNames()
       .then(setTeamNames)
-      .catch(async (error) => toast.error(await handleApiError(error)));
+      .catch(async (error) => toast.inlineError(await handleApiError(error)));
   }, []);
 
   const handleCreate = async () => {
     if (isSubmitting) return;
     const userId = Number(createForm.userId);
     if (!createForm.userId || Number.isNaN(userId)) {
-      toast.error("학번을 숫자로 입력해주세요.");
+      toast.inlineError("학번을 숫자로 입력해주세요.");
       return;
     }
     if (!createForm.password || !createForm.affiliation.trim()) {
-      toast.error("비밀번호와 소속(팀명)을 입력해주세요.");
+      toast.inlineError("비밀번호와 소속(팀명)을 입력해주세요.");
       return;
     }
     const passwordValidation = passwordSchema.safeParse(createForm.password);
     if (!passwordValidation.success) {
-      toast.error(
+      toast.inlineError(
         passwordValidation.error.issues[0]?.message ??
           "비밀번호 형식이 올바르지 않습니다.",
       );
       return;
     }
     if (PRESIDENT_TEAM.includes(createForm.affiliation.trim())) {
-      toast.error(
+      toast.inlineError(
         "회장단은 현 회장의 위임 또는 다음 학기 운영진 명단에서 지정해주세요.",
       );
       return;
@@ -139,7 +139,7 @@ export function AdminAccountsView({
       setCreateForm(EMPTY_CREATE_FORM);
       await fetchAccounts();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -164,7 +164,7 @@ export function AdminAccountsView({
     if (editForm.password) {
       const passwordValidation = passwordSchema.safeParse(editForm.password);
       if (!passwordValidation.success) {
-        toast.error(
+        toast.inlineError(
           passwordValidation.error.issues[0]?.message ??
             "비밀번호 형식이 올바르지 않습니다.",
         );
@@ -179,7 +179,7 @@ export function AdminAccountsView({
       body.affiliation = normalizeClubDepartment(editForm.affiliation);
     }
     if (Object.keys(body).length === 0) {
-      toast.error("변경된 내용이 없습니다.");
+      toast.inlineError("변경된 내용이 없습니다.");
       return;
     }
 
@@ -190,7 +190,7 @@ export function AdminAccountsView({
       setEditTarget(null);
       await fetchAccounts();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -213,7 +213,7 @@ export function AdminAccountsView({
       toast.success("운영진 계정이 삭제되었습니다.");
       await fetchAccounts();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -234,7 +234,7 @@ export function AdminAccountsView({
       setDelegateConfirm(null);
       await fetchAccounts();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsSubmitting(false);
     }

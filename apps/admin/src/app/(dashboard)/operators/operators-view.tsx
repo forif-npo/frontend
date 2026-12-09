@@ -143,7 +143,7 @@ export function OperatorsView({
             ).content;
 
       if (operators.length === 0) {
-        toast.error("다운로드할 데이터가 없습니다.");
+        toast.inlineError("다운로드할 데이터가 없습니다.");
         return;
       }
 
@@ -163,7 +163,7 @@ export function OperatorsView({
       const date = new Date().toISOString().slice(0, 10);
       XLSX.writeFile(wb, `operators_${currentSemester}_${date}.xlsx`);
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsDownloading(false);
     }
@@ -211,7 +211,7 @@ export function OperatorsView({
     if (editForm.graduateYear.trim()) {
       const year = Number(editForm.graduateYear.trim());
       if (Number.isNaN(year)) {
-        toast.error("졸업년도는 숫자로 입력해주세요.");
+        toast.inlineError("졸업년도는 숫자로 입력해주세요.");
         return;
       }
       if (year !== editTarget.graduateYear) {
@@ -219,7 +219,7 @@ export function OperatorsView({
       }
     }
     if (Object.keys(body).length === 0 && !editForm.profileImage) {
-      toast.error("변경된 내용이 없습니다.");
+      toast.inlineError("변경된 내용이 없습니다.");
       return;
     }
 
@@ -235,7 +235,7 @@ export function OperatorsView({
       setEditTarget(null);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -259,7 +259,7 @@ export function OperatorsView({
       toast.success("운영진 이력이 삭제되었습니다.");
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -486,7 +486,7 @@ export function OperatorsView({
                     ) ||
                       file.size > 5 * 1024 * 1024)
                   ) {
-                    toast.error(
+                    toast.inlineError(
                       "프로필 사진은 5MB 이하의 JPG 또는 PNG 파일만 가능합니다.",
                     );
                     e.target.value = "";

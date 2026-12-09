@@ -391,7 +391,7 @@ export function CriteriaTab({
       {
         accessorKey: "name",
         header: ({ column }) => (
-          <SortableHeader column={column}>심사 기준명</SortableHeader>
+          <SortableHeader column={column}>평가 기준</SortableHeader>
         ),
         cell: ({ row }) => (
           <div>
@@ -456,7 +456,7 @@ export function CriteriaTab({
       <div className="flex justify-end">
         <Button onClick={onCreate}>
           <Plus className="mr-2 h-4 w-4" />
-          심사 기준 추가
+          평가 기준 추가
         </Button>
       </div>
     </>

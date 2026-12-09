@@ -182,7 +182,7 @@ export function HackathonView({ initialData }: HackathonViewProps) {
       handleFormOpenChange(false);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmitting(false);
     }
@@ -191,7 +191,7 @@ export function HackathonView({ initialData }: HackathonViewProps) {
   const handleOpenStatus = (hackathon: Hackathon) => {
     const nextStatus = getNextStatus(hackathon.status);
     if (!nextStatus) {
-      toast.info("더 이상 변경할 수 있는 다음 상태가 없습니다.");
+      toast.inlineError("더 이상 변경할 수 있는 다음 상태가 없습니다.");
       return;
     }
     setStatusTarget(hackathon);
@@ -206,7 +206,7 @@ export function HackathonView({ initialData }: HackathonViewProps) {
       setStatusTarget(null);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmittingStatus(false);
     }
@@ -220,7 +220,7 @@ export function HackathonView({ initialData }: HackathonViewProps) {
       setDeleteTarget(null);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setDeleting(false);
     }
@@ -234,7 +234,7 @@ export function HackathonView({ initialData }: HackathonViewProps) {
       const data = await fetchSubmissionStatuses(hackathon.hackathon_id);
       setSubmissionStatuses(data);
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
       setSubmissionTarget(null);
     } finally {
       setLoadingSubmissions(false);

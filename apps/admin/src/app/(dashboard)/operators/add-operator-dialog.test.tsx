@@ -4,7 +4,7 @@ import { describe, expect, it, jest } from "@jest/globals";
 import type { ChangeEvent, ComponentProps, ReactElement, ReactNode } from "react";
 
 jest.mock("@/components/ui/Toast", () => ({
-  toast: { error: jest.fn(), success: jest.fn() },
+  toast: { inlineError: jest.fn(), success: jest.fn() },
 }));
 jest.mock("@/components/ui/dialog", () => ({
   Dialog: ({ children }: { children: ReactNode }) => <>{children}</>,

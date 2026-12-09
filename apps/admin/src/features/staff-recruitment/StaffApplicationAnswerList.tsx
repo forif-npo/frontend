@@ -37,7 +37,7 @@ export function StaffApplicationAnswerList({
                   void downloadPrivateFile(
                     `api/v1/admin/staff-recruitments/${detail.recruitment_id}/applications/${detail.application_id}/files/${answer.question_id}`,
                     answer.answer,
-                  ).catch(async (error) => toast.error(await handleApiError(error)))
+                  ).catch(async (error) => toast.inlineError(await handleApiError(error)))
                 }
               >
                 {answer.answer} 다운로드

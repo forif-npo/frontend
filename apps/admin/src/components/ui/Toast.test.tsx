@@ -10,17 +10,33 @@ describe("Toast", () => {
   });
 
   it("상태를 색에 의존하지 않고 텍스트와 아이콘 의미로 알린다", () => {
-    render(<Toast />);
+    render(
+      <>
+        <div role="dialog">
+          <div data-inline-error-actions>
+            <button type="button">저장</button>
+          </div>
+        </div>
+        <Toast />
+      </>,
+    );
 
     act(() => {
       toast.success("저장했습니다.");
-      toast.error("저장하지 못했습니다.");
+      toast.inlineError("저장하지 못했습니다.");
     });
 
     expect(screen.getByRole("status").textContent).toContain("저장했습니다.");
     expect(screen.getByRole("alert").textContent).toContain("저장하지 못했습니다.");
+    expect(
+      screen.getByRole("alert").parentElement?.parentElement?.getAttribute(
+        "data-inline-error-actions",
+      ),
+    ).not.toBeNull();
     fireEvent.click(screen.getAllByRole("button", { name: "알림 닫기" })[0]);
     expect(screen.queryByText("저장했습니다.")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "오류 메시지 닫기" }));
+    expect(screen.queryByText("저장하지 못했습니다.")).toBeNull();
   });
 
   it("같은 알림을 중복 표시하지 않고 최대 세 개를 유지한다", () => {

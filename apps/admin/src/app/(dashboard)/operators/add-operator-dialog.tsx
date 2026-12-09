@@ -35,6 +35,7 @@ export function AddOperatorDialog({
   const [form, setForm] = useState(EMPTY_FORM);
   const [semester, setSemester] = useState<Semester | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [inlineError, setInlineError] = useState<string | null>(null);
   const blockedLeadershipTitle =
     !isIncumbentPresident && ["회장", "부회장"].includes(form.userTitle.trim());
   const departmentOptions = Array.from(
@@ -47,6 +48,7 @@ export function AddOperatorDialog({
   useEffect(() => {
     if (!open) return;
     setForm(EMPTY_FORM);
+    setInlineError(null);
     const match = targetSemesterLabel.match(/^(\d{2})-(1|2)$/);
     if (match) {
       setSemester({
@@ -67,11 +69,11 @@ export function AddOperatorDialog({
 
     const userId = Number(form.userId);
     if (!form.userId || Number.isNaN(userId)) {
-      toast.error("학번을 숫자로 입력해주세요.");
+      setInlineError("학번을 숫자로 입력해주세요.");
       return;
     }
     if (!normalizeClubDepartment(form.clubDepartment)) {
-      toast.error("소속 팀을 입력해주세요.");
+      setInlineError("소속 팀을 입력해주세요.");
       return;
     }
 
@@ -90,7 +92,7 @@ export function AddOperatorDialog({
       onOpenChange(false);
       await onAdded();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      setInlineError(await handleApiError(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -118,7 +120,10 @@ export function AddOperatorDialog({
               id="operator-user-id"
               value={form.userId}
               placeholder="예: 2024111111"
-              onChange={(e) => setForm({ ...form, userId: e.target.value })}
+              onChange={(e) => {
+                setForm({ ...form, userId: e.target.value });
+                setInlineError(null);
+              }}
             />
           </div>
 
@@ -126,7 +131,10 @@ export function AddOperatorDialog({
             <Label htmlFor="operator-department">소속 팀</Label>
             <Select
               value={form.clubDepartment || undefined}
-              onValueChange={(clubDepartment) => setForm({ ...form, clubDepartment })}
+              onValueChange={(clubDepartment) => {
+                setForm({ ...form, clubDepartment });
+                setInlineError(null);
+              }}
             >
               <SelectTrigger id="operator-department" className="h-10">
                 <SelectValue placeholder="소속 팀 선택" />
@@ -145,7 +153,10 @@ export function AddOperatorDialog({
             <Label htmlFor="operator-title">직책 (선택)</Label>
             <Select
               value={form.userTitle || undefined}
-              onValueChange={(userTitle) => setForm({ ...form, userTitle })}
+              onValueChange={(userTitle) => {
+                setForm({ ...form, userTitle });
+                setInlineError(null);
+              }}
             >
               <SelectTrigger id="operator-title" className="h-10">
                 <SelectValue placeholder="직책 선택 (선택 사항)" />
@@ -168,6 +179,11 @@ export function AddOperatorDialog({
           </div>
         </div>
 
+        {inlineError && (
+          <p role="alert" className="text-destructive text-sm">
+            {inlineError}
+          </p>
+        )}
         <DialogFooter>
           <Button
             variant="outline"
