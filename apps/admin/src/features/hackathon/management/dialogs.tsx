@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import type { Criterion, Team } from "@core/types/hackathon";
+import type { CompetitionType, Criterion, Team } from "@core/types/hackathon";
 import { Loader2 } from "lucide-react";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import type { AwardForm, CriterionForm } from "./types";
@@ -27,6 +27,7 @@ export function CriterionDialog({
   open,
   onOpenChange,
   isEdit,
+  criteria,
   form,
   setForm,
   submitting,
@@ -36,6 +37,7 @@ export function CriterionDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   isEdit: boolean;
+  criteria: Criterion[];
   form: CriterionForm;
   setForm: Dispatch<SetStateAction<CriterionForm>>;
   submitting: boolean;
@@ -47,10 +49,10 @@ export function CriterionDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {isEdit ? "평가 기준 수정" : "평가 기준 추가"}
+            {isEdit ? "심사 기준 수정" : "심사 기준 추가"}
           </DialogTitle>
           <DialogDescription>
-            심사에 사용할 평가 기준 항목을 설정합니다.
+            해커톤 또는 아이디어톤에 적용할 심사 기준을 설정합니다.
           </DialogDescription>
         </DialogHeader>
 
@@ -62,7 +64,32 @@ export function CriterionDialog({
           }}
         >
           <div className="space-y-2">
-            <Label htmlFor="criterion-name">이름</Label>
+            <Label htmlFor="criterion-type">대회 유형</Label>
+            <Select
+              value={form.competition_type}
+              disabled={submitting}
+              onValueChange={(value) => setForm((p) => {
+                const competitionType = value as CompetitionType;
+                return {
+                  ...p,
+                  competition_type: competitionType,
+                  display_order: p.competition_type === competitionType
+                    ? p.display_order
+                    : String(criteria.filter((item) => item.competition_type === competitionType).length + 1),
+                };
+              })}
+            >
+              <SelectTrigger id="criterion-type">
+                <SelectValue placeholder="대회 유형 선택" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="HACKATHON">해커톤</SelectItem>
+                <SelectItem value="IDEATHON">아이디어톤</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="criterion-name">심사 기준명</Label>
             <Input
               id="criterion-name"
               value={form.name}
@@ -71,7 +98,7 @@ export function CriterionDialog({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="criterion-desc">설명</Label>
+            <Label htmlFor="criterion-desc">기준 설명</Label>
             <Textarea
               id="criterion-desc"
               value={form.description}
@@ -96,7 +123,7 @@ export function CriterionDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="criterion-weight">가중치</Label>
+              <Label htmlFor="criterion-weight">배점</Label>
               <Input
                 id="criterion-weight"
                 type="number"
@@ -181,7 +208,7 @@ export function ScoringDialog({
         <DialogHeader>
           <DialogTitle>심사 점수 입력</DialogTitle>
           <DialogDescription>
-            {team?.name} 팀의 평가 점수를 입력합니다.
+            {team?.name} 팀 · {team?.competition_type === "IDEATHON" ? "아이디어톤" : "해커톤"} 심사 점수를 입력합니다.
           </DialogDescription>
         </DialogHeader>
 
@@ -202,7 +229,7 @@ export function ScoringDialog({
                 <Label htmlFor={`score-${criterion.criterion_id}`}>
                   {criterion.name}{" "}
                   <span className="text-muted-foreground">
-                    (1~{criterion.max_score})
+                    (배점 {criterion.weight}점 · 1~{criterion.max_score} 입력)
                   </span>
                 </Label>
                 <Input

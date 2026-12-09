@@ -100,7 +100,7 @@ export function StaffApplicationsView({
         if (isAccessDenied(error)) {
           setAccessDenied(true);
         } else if (!initialRecruitmentId) {
-          toast.error(await handleApiError(error));
+          toast.inlineError(await handleApiError(error));
         }
       })
       .finally(() => setLoading(false));
@@ -126,7 +126,7 @@ export function StaffApplicationsView({
       if (isAccessDenied(error)) {
         setAccessDenied(true);
       } else {
-        toast.error(await handleApiError(error));
+        toast.inlineError(await handleApiError(error));
       }
     } finally {
       setLoading(false);
@@ -176,7 +176,7 @@ export function StaffApplicationsView({
         setData(EMPTY_PAGE);
         setAccessDenied(true);
       } else {
-        toast.error(await handleApiError(error));
+        toast.inlineError(await handleApiError(error));
       }
     } finally {
       setDetailLoading(false);

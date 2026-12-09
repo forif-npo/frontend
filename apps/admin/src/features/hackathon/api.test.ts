@@ -8,6 +8,7 @@ import { fetchCriteria, submitTeamEvaluation, updateHackathonStatus } from "./ap
 type JsonMock = {
   mockReset: () => void;
   mockReturnValue: (value: { json: <T>() => Promise<T> }) => void;
+  mockReturnValueOnce: (value: { json: <T>() => Promise<T> }) => JsonMock;
 };
 
 const mockedGet = apiClient.get as unknown as JsonMock;
@@ -32,6 +33,7 @@ describe("hackathon api", () => {
       {
         criterion_id: 2,
         hackathon_id: 10,
+        competition_type: "HACKATHON",
         name: "완성도",
         max_score: 50,
         weight: 1,
@@ -40,6 +42,7 @@ describe("hackathon api", () => {
       {
         criterion_id: 1,
         hackathon_id: 10,
+        competition_type: "HACKATHON",
         name: "창의성",
         max_score: 50,
         weight: 1,
@@ -60,6 +63,44 @@ describe("hackathon api", () => {
         headers: { Authorization: "Bearer access-token" },
       },
     );
+  });
+
+  it("filters criteria by competition type when requested", async () => {
+    mockedGet.mockReturnValue(response({ content: [] }));
+
+    await fetchCriteria(10, undefined, "IDEATHON");
+
+    expect(apiClient.get).toHaveBeenCalledWith(
+      "api/v1/hackathons/10/criteria",
+      { searchParams: { page: "0", size: "100", competitionType: "IDEATHON" } },
+    );
+  });
+
+  it("loads all criterion pages instead of truncating the list", async () => {
+    const first = {
+      criterion_id: 1,
+      hackathon_id: 10,
+      competition_type: "HACKATHON",
+      name: "창의성",
+      max_score: 10,
+      weight: 1,
+      display_order: 1,
+    };
+    const second = {
+      ...first,
+      criterion_id: 2,
+      name: "완성도",
+      display_order: 2,
+    };
+    mockedGet
+      .mockReturnValueOnce(response({ content: [first], total_pages: 2 }))
+      .mockReturnValueOnce(response({ content: [second], total_pages: 2 }));
+
+    await expect(fetchCriteria(10)).resolves.toEqual([first, second]);
+    expect(apiClient.get).toHaveBeenCalledTimes(2);
+    expect(apiClient.get).toHaveBeenNthCalledWith(2, "api/v1/hackathons/10/criteria", {
+      searchParams: { page: "1", size: "100" },
+    });
   });
 
   it("preserves status changes and team-evaluation score payloads", async () => {

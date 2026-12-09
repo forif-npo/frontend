@@ -108,7 +108,7 @@ export function StudiesView({
             ).content;
 
       if (studies.length === 0) {
-        toast.error("다운로드할 데이터가 없습니다.");
+        toast.inlineError("다운로드할 데이터가 없습니다.");
         return;
       }
 
@@ -133,7 +133,7 @@ export function StudiesView({
       const date = new Date().toISOString().slice(0, 10);
       XLSX.writeFile(wb, `studies_${currentSemester}_${date}.xlsx`);
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsDownloading(false);
     }
@@ -199,7 +199,7 @@ export function StudiesView({
       setIsEditDetailLoaded(true);
     } catch (error) {
       if (editRequestSeq.current === requestSeq) {
-        toast.error(await handleApiError(error));
+        toast.inlineError(await handleApiError(error));
       }
     } finally {
       if (editRequestSeq.current === requestSeq) {
@@ -218,22 +218,22 @@ export function StudiesView({
     }
 
     if (!editForm.study_name.trim() || !editForm.one_liner.trim()) {
-      toast.error("스터디명과 한 줄 소개를 입력해주세요.");
+      toast.inlineError("스터디명과 한 줄 소개를 입력해주세요.");
       return;
     }
 
     if (editForm.explanation.trim().length < 50) {
-      toast.error("스터디 소개는 최소 50자 이상 작성해주세요.");
+      toast.inlineError("스터디 소개는 최소 50자 이상 작성해주세요.");
       return;
     }
 
     if (editForm.tags.length === 0) {
-      toast.error("태그를 최소 1개 이상 선택해주세요.");
+      toast.inlineError("태그를 최소 1개 이상 선택해주세요.");
       return;
     }
 
     if (editForm.tags.length > 4) {
-      toast.error("태그는 최대 4개까지 선택할 수 있습니다.");
+      toast.inlineError("태그는 최대 4개까지 선택할 수 있습니다.");
       return;
     }
 
@@ -243,7 +243,7 @@ export function StudiesView({
       !editForm.start_time ||
       !editForm.end_time
     ) {
-      toast.error("진행 장소, 요일, 시간을 모두 입력해주세요.");
+      toast.inlineError("진행 장소, 요일, 시간을 모두 입력해주세요.");
       return;
     }
 
@@ -252,12 +252,12 @@ export function StudiesView({
       editForm.location !== "장소 미정" &&
       !editForm.location_detail.trim()
     ) {
-      toast.error("강의실(호)을 입력해주세요.");
+      toast.inlineError("강의실(호)을 입력해주세요.");
       return;
     }
 
     if (!editForm.difficulty) {
-      toast.error("난이도를 선택해주세요.");
+      toast.inlineError("난이도를 선택해주세요.");
       return;
     }
 
@@ -269,7 +269,7 @@ export function StudiesView({
         week.contents.join("; ").length > 500,
     );
     if (editForm.curriculum.length < 8 || invalidWeek) {
-      toast.error(
+      toast.inlineError(
         "8주차 이상의 커리큘럼을 날짜·주제·내용까지 모두 작성해주세요.",
       );
       return;
@@ -280,7 +280,7 @@ export function StudiesView({
       (!["image/jpeg", "image/png"].includes(editForm.thumbnail.type) ||
         editForm.thumbnail.size > 5 * 1024 * 1024)
     ) {
-      toast.error(
+      toast.inlineError(
         "썸네일은 5MB 이하의 JPG 또는 PNG 파일만 업로드할 수 있습니다.",
       );
       return;
@@ -300,7 +300,7 @@ export function StudiesView({
           )),
     );
     if (invalidReference) {
-      toast.error("참고자료의 링크 또는 파일을 확인해주세요.");
+      toast.inlineError("참고자료의 링크 또는 파일을 확인해주세요.");
       return;
     }
 
@@ -311,7 +311,7 @@ export function StudiesView({
           reference.value.size > 5 * 1024 * 1024,
       )
     ) {
-      toast.error("참고자료 파일은 최대 5MB까지 업로드할 수 있습니다.");
+      toast.inlineError("참고자료 파일은 최대 5MB까지 업로드할 수 있습니다.");
       return;
     }
 
@@ -325,7 +325,7 @@ export function StudiesView({
       handleEditDialogOpenChange(false);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmittingStudyId(null);
     }
@@ -337,7 +337,7 @@ export function StudiesView({
         .get(`api/v1/users/${studentId}`)
         .json<ApiResponse<{ user_id: number; user_name: string }>>();
       if (!response.data) {
-        toast.error("해당 학번의 부원을 찾을 수 없습니다.");
+        toast.inlineError("해당 학번의 부원을 찾을 수 없습니다.");
         return;
       }
       setEditForm((previous) => ({
@@ -349,7 +349,7 @@ export function StudiesView({
         `${response.data.user_name} 님을 추가 멘토로 선택했습니다.`,
       );
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     }
   };
 
@@ -373,7 +373,7 @@ export function StudiesView({
       setDeleteTarget(null);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmittingStudyId(null);
     }
@@ -389,7 +389,7 @@ export function StudiesView({
       setIsAutonomousStudyDialogOpen(false);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsCreatingAutonomousStudy(false);
     }

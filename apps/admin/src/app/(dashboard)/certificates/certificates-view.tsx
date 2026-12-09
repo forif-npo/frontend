@@ -125,7 +125,7 @@ export function CertificatesView({
         toast.info("검색 결과가 없습니다.");
       }
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsMemberSearching(false);
     }
@@ -214,13 +214,16 @@ export function CertificatesView({
     try {
       setSignatureUrl(await getMySignature());
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsSignatureLoading(false);
     }
   };
 
-  const handleSignatureFileChange = (file: File | null) => {
+  const handleSignatureFileChange = (
+    file: File | null,
+    field: HTMLInputElement,
+  ) => {
     if (!file) {
       setUploadedSigImage(null);
       return;
@@ -232,7 +235,7 @@ export function CertificatesView({
       URL.revokeObjectURL(url);
     };
     image.onerror = () => {
-      toast.error("이미지를 읽을 수 없습니다.");
+      toast.inlineError("이미지를 읽을 수 없습니다.", { field });
       URL.revokeObjectURL(url);
     };
     image.src = url;
@@ -288,7 +291,7 @@ export function CertificatesView({
     if (isSignatureUploading) return;
     const hasSource = sigTab === "draw" ? hasDrawn : !!uploadedSigImage;
     if (!hasSource) {
-      toast.error(
+      toast.inlineError(
         sigTab === "draw"
           ? "서명을 먼저 그려주세요."
           : "서명 이미지 파일을 선택해주세요.",
@@ -317,7 +320,7 @@ export function CertificatesView({
       clearDrawing();
       toast.success("서명이 등록되었습니다.");
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsSignatureUploading(false);
     }
@@ -334,7 +337,7 @@ export function CertificatesView({
         new Set(data.targets.filter((t) => t.eligible).map((t) => t.user_id)),
       );
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
       setTargetsData(null);
     } finally {
       setIsLoading(false);
@@ -461,7 +464,7 @@ export function CertificatesView({
       );
       await fetchTargets(selectedStudyId);
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsIssuing(false);
     }
@@ -470,11 +473,11 @@ export function CertificatesView({
   const handleIssue = async () => {
     if (selectedStudyId == null || selectedIds.size === 0 || isIssuing) return;
     if (!batchStartDate || !batchEndDate) {
-      toast.error("활동 기간(시작일·종료일)을 선택해주세요.");
+      toast.inlineError("활동 기간(시작일·종료일)을 선택해주세요.");
       return;
     }
     if (batchStartDate > batchEndDate) {
-      toast.error("활동 시작일이 종료일보다 늦을 수 없습니다.");
+      toast.inlineError("활동 시작일이 종료일보다 늦을 수 없습니다.");
       return;
     }
 
@@ -500,7 +503,7 @@ export function CertificatesView({
     if (isManualIssuing) return;
     const validationError = validateManualCertificateForm(manualForm);
     if (validationError) {
-      toast.error(validationError);
+      toast.inlineError(validationError);
       return;
     }
 
@@ -515,7 +518,7 @@ export function CertificatesView({
       localStorage.removeItem(MANUAL_DRAFT_KEY);
       setHasDraft(false);
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsManualIssuing(false);
     }
@@ -799,7 +802,10 @@ export function CertificatesView({
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                     onChange={(e) =>
-                      handleSignatureFileChange(e.target.files?.[0] ?? null)
+                      handleSignatureFileChange(
+                        e.target.files?.[0] ?? null,
+                        e.currentTarget,
+                      )
                     }
                   />
                 </div>

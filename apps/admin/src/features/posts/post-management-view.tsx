@@ -119,7 +119,7 @@ export function PostManagementView({
     };
 
     if (!payload.title || !payload.content) {
-      toast.error("제목과 내용을 입력해주세요.");
+      toast.inlineError("제목과 내용을 입력해주세요.");
       return;
     }
 
@@ -137,7 +137,7 @@ export function PostManagementView({
       handleFormOpenChange(false);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmitting(false);
     }
@@ -155,7 +155,7 @@ export function PostManagementView({
       setDeleteTarget(null);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setDeleting(false);
     }

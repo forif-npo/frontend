@@ -81,7 +81,7 @@ export function ProductsAdminView() {
     try {
       setProducts(await getAdminProducts());
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsLoading(false);
     }
@@ -114,7 +114,7 @@ export function ProductsAdminView() {
       toast.success(message);
       await fetchProducts();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -131,7 +131,7 @@ export function ProductsAdminView() {
   const handleReject = () => {
     if (!rejectTarget) return;
     if (!rejectReason.trim()) {
-      toast.error("반려 사유를 입력해주세요.");
+      toast.inlineError("반려 사유를 입력해주세요.");
       return;
     }
     runAction(async () => {

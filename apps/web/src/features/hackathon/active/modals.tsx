@@ -435,7 +435,7 @@ export function EvaluationModal({
           <TextInput
             key={criterion.criterion_id}
             id={`criterion-${criterion.criterion_id}`}
-            title={`${criterion.name} (1~${criterion.max_score})`}
+            title={`${criterion.name} (배점 ${criterion.weight}점 · 1~${criterion.max_score} 입력)`}
             type="number"
             min={1}
             max={criterion.max_score}

@@ -84,7 +84,7 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
       if (success) toast.success(success);
       return true;
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
       return false;
     } finally {
       setBusy(false);

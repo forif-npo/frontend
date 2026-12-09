@@ -145,7 +145,7 @@ export function ResultsEditor({
 
   const openPresentation = () => {
     if (isDirty) {
-      toast.error("저장하지 않은 변경사항이 있습니다. 저장 후 발표 화면을 여세요.");
+      toast.inlineError("저장하지 않은 변경사항이 있습니다. 저장 후 발표 화면을 여세요.");
       return;
     }
 
@@ -169,7 +169,7 @@ export function ResultsEditor({
       URL.revokeObjectURL(url);
       toast.success("결과를 JSON으로 내보냈습니다.");
     } catch {
-      toast.error("내보내기에 실패했습니다.");
+      toast.inlineError("내보내기에 실패했습니다.");
     }
   };
 
@@ -179,12 +179,12 @@ export function ResultsEditor({
       const json: unknown = JSON.parse(text);
       const parsed = parseDraft(json);
       if (!parsed.success) {
-        toast.error(parsed.error);
+        toast.inlineError(parsed.error);
         return;
       }
       setPendingImport(parsed.draft);
     } catch {
-      toast.error("JSON 파일을 읽을 수 없습니다.");
+      toast.inlineError("JSON 파일을 읽을 수 없습니다.");
     }
   };
 
@@ -202,7 +202,7 @@ export function ResultsEditor({
       return;
     }
 
-    toast.error(result.error);
+    toast.inlineError(result.error);
   };
 
   return (

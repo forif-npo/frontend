@@ -80,6 +80,7 @@ function DialogFooter({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
+      data-inline-error-actions
       className={cn(
         // sm: 변형이 @repo/ui 프리빌드 CSS와의 레이어 병합 순서 문제로 무력화되어
         // 버튼이 세로로 붙어 보이던 문제 → 변형 없이 항상 가로 정렬 + 간격 고정

@@ -116,6 +116,10 @@ export function ActiveHackathonMain({
     );
   }, [myTeam, submissions, teams]);
 
+  const criteriaForTeam = (team: Team) =>
+    criteria.filter((criterion) => criterion.competition_type === team.competition_type);
+  const evaluationCriteria = evaluationTarget ? criteriaForTeam(evaluationTarget) : [];
+
   useEffect(() => {
     let ignore = false;
     if (!isLeader || !isTeamBuilding || !myTeam) {
@@ -370,8 +374,14 @@ export function ActiveHackathonMain({
 
     setLocalError(null);
     setExistingEvaluation(null);
+    const teamCriteria = criteriaForTeam(team);
+    if (teamCriteria.length === 0) {
+      const typeLabel = team.competition_type === "IDEATHON" ? "아이디어톤" : "해커톤";
+      setLocalError(`${typeLabel} 평가 기준이 아직 등록되지 않았습니다.`);
+      return;
+    }
     setEvaluationScores(
-      Object.fromEntries(criteria.map((c) => [c.criterion_id, ""])) as Record<
+      Object.fromEntries(teamCriteria.map((c) => [c.criterion_id, ""])) as Record<
         number,
         string
       >,
@@ -397,7 +407,7 @@ export function ActiveHackathonMain({
   const submitEvaluationForm = async () => {
     if (!evaluationTarget) return;
     const scores: EvaluationScore[] = [];
-    for (const criterion of criteria) {
+    for (const criterion of evaluationCriteria) {
       const raw = evaluationScores[criterion.criterion_id];
       const value = Number(raw);
       if (!raw || Number.isNaN(value)) {
@@ -557,7 +567,7 @@ export function ActiveHackathonMain({
 
       <EvaluationModal
         target={evaluationTarget}
-        criteria={criteria}
+        criteria={evaluationCriteria}
         scores={evaluationScores}
         setScores={setEvaluationScores}
         isEdit={!!existingEvaluation}

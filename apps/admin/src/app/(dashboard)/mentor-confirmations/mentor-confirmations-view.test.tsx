@@ -7,7 +7,7 @@ jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 jest.mock("@/components/ui/Toast", () => ({
-  toast: { error: jest.fn(), success: jest.fn() },
+  toast: { inlineError: jest.fn(), success: jest.fn() },
 }));
 jest.mock("@/components/page-header", () => ({
   PageHeader: () => null,
@@ -66,7 +66,7 @@ const mockedGetTargets = getMentorConfirmationTargets as unknown as {
   mockResolvedValueOnce: (value: unknown) => void;
   mockRejectedValueOnce: (value: unknown) => void;
 };
-const mockedToastError = toast.error as unknown as { mockReset: () => void };
+const mockedToastError = toast.inlineError as unknown as { mockReset: () => void };
 
 describe("MentorConfirmationsView", () => {
   beforeEach(() => {
@@ -120,7 +120,7 @@ describe("MentorConfirmationsView", () => {
     );
 
     expect(await screen.findByText("홍길동")).not.toBeNull();
-    expect(toast.error).toHaveBeenCalledWith(
+    expect(toast.inlineError).toHaveBeenCalledWith(
       "일부 스터디의 발급 대상을 불러오지 못했습니다. 서버 오류",
     );
   });

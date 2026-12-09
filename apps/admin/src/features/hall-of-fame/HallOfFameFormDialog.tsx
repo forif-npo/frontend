@@ -50,14 +50,14 @@ export function HallOfFameFormDialog({
 
   const searchMembers = async () => {
     if (!memberSearch.trim()) {
-      toast.error("회원 이름 또는 학번을 입력해주세요.");
+      toast.inlineError("회원 이름 또는 학번을 입력해주세요.");
       return;
     }
     setSearching(true);
     try {
       setMembers(await searchHallOfFameMembers(memberSearch));
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSearching(false);
     }
@@ -66,7 +66,7 @@ export function HallOfFameFormDialog({
   const submit = async () => {
     const error = validateHallOfFameForm(form);
     if (error) {
-      toast.error(error);
+      toast.inlineError(error);
       return;
     }
     await onSave(form, image);
@@ -249,7 +249,9 @@ export function HallOfFameFormDialog({
                   onChange={(event) => {
                     const selected = event.target.files?.[0] ?? null;
                     if (selected && selected.size > 5 * 1024 * 1024) {
-                      toast.error("이미지는 5MB 이하만 등록할 수 있습니다.");
+                      toast.inlineError("이미지는 5MB 이하만 등록할 수 있습니다.", {
+                        field: event.currentTarget,
+                      });
                       event.target.value = "";
                       return;
                     }

@@ -1,8 +1,9 @@
 "use client";
-import { Check, CircleAlert, Info, X } from "lucide-react";
+import { Check, Info, X } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 
-type ToastKind = "success" | "error" | "info";
+type ToastKind = "success" | "info";
 
 interface ToastOptions {
   description?: string;
@@ -15,9 +16,22 @@ interface ToastItem extends ToastOptions {
   title: string;
 }
 
+interface InlineErrorItem {
+  id: number;
+  message: string;
+  target: HTMLElement;
+  location: "field" | "actions" | "section" | "page";
+}
+
+interface InlineErrorOptions {
+  field?: HTMLElement;
+  page?: boolean;
+}
+
 const emptyToasts: readonly ToastItem[] = [];
 const listeners = new Set<() => void>();
 let toasts: readonly ToastItem[] = emptyToasts;
+let inlineError: InlineErrorItem | null = null;
 let nextId = 0;
 
 function emit() {
@@ -44,11 +58,63 @@ function show(kind: ToastKind, title: string, options: ToastOptions = {}) {
   return id;
 }
 
+function showInlineError(message: string, options: InlineErrorOptions = {}) {
+  if (typeof document === "undefined") return -1;
+
+  const activeElement = document.activeElement;
+  const field = options.field ?? null;
+  const dialog = activeElement instanceof HTMLElement
+    ? activeElement.closest<HTMLElement>("[role='dialog']")
+    : null;
+  const currentDialog = dialog ?? document.querySelector<HTMLElement>("[role='dialog']");
+  const footer = currentDialog?.querySelector<HTMLElement>("[data-inline-error-actions]");
+  const pageContext = activeElement instanceof HTMLElement
+    ? activeElement.closest<HTMLElement>("form, section")
+    : null;
+  const main = document.querySelector<HTMLElement>("main");
+  const fieldParent = field?.parentElement;
+  const fieldTarget = fieldParent?.tagName === "LABEL"
+    ? fieldParent.parentElement ?? fieldParent
+    : fieldParent;
+  const target = fieldTarget ?? (options.page ? main : null) ?? footer ?? currentDialog ?? pageContext ?? main ?? document.body;
+  const location = field
+    ? "field"
+    : !options.page && (footer || currentDialog)
+      ? "actions"
+      : !options.page && pageContext
+        ? "section"
+        : "page";
+
+  inlineError = { id: ++nextId, message, target, location };
+  emit();
+  return inlineError.id;
+}
+
+function clearInlineError() {
+  if (!inlineError) return;
+  inlineError = null;
+  emit();
+}
+
+function clearInlineErrorForCurrentContext() {
+  const activeElement = document.activeElement;
+  if (
+    inlineError &&
+    activeElement instanceof Node &&
+    inlineError.target.contains(activeElement)
+  ) {
+    clearInlineError();
+  }
+}
+
 export const toast = {
-  success: (title: string, options?: ToastOptions) =>
-    show("success", title, options),
-  error: (title: string, options?: ToastOptions) =>
-    show("error", title, options),
+  success: (title: string, options?: ToastOptions) => {
+    if (typeof document !== "undefined") {
+      clearInlineErrorForCurrentContext();
+    }
+    return show("success", title, options);
+  },
+  inlineError: showInlineError,
   info: (title: string, options?: ToastOptions) => show("info", title, options),
   dismiss: (id: number) => {
     toasts = toasts.filter((item) => item.id !== id);
@@ -56,11 +122,12 @@ export const toast = {
   },
   clear: () => {
     toasts = emptyToasts;
+    inlineError = null;
     emit();
   },
 };
 
-const icons = { success: Check, error: CircleAlert, info: Info };
+const icons = { success: Check, info: Info };
 
 function ToastCard({ item }: { item: ToastItem }) {
   const [paused, setPaused] = useState(false);
@@ -70,14 +137,14 @@ function ToastCard({ item }: { item: ToastItem }) {
     if (paused || item.duration === Infinity) return;
     const timer = window.setTimeout(
       () => toast.dismiss(item.id),
-      item.duration ?? (item.kind === "error" ? 8000 : 5000),
+      item.duration ?? 5000,
     );
     return () => window.clearTimeout(timer);
   }, [paused, item.duration, item.id, item.kind]);
 
   return (
     <div
-      role={item.kind === "error" ? "alert" : "status"}
+      role="status"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -119,12 +186,54 @@ export function Toast() {
     () => toasts,
     () => emptyToasts,
   );
+  const currentInlineError = useSyncExternalStore(
+    subscribe,
+    () => inlineError,
+    () => null,
+  );
+
+  useEffect(() => {
+    const clearEditedFieldError = (event: Event) => {
+      const editedElement = event.target;
+      if (
+        inlineError?.location === "field" &&
+        editedElement instanceof Node &&
+        inlineError.target.contains(editedElement)
+      ) {
+        clearInlineError();
+      }
+    };
+
+    document.addEventListener("input", clearEditedFieldError, true);
+    document.addEventListener("change", clearEditedFieldError, true);
+    return () => {
+      document.removeEventListener("input", clearEditedFieldError, true);
+      document.removeEventListener("change", clearEditedFieldError, true);
+    };
+  }, []);
 
   return (
-    <div className="pointer-events-none fixed inset-x-4 bottom-4 z-[100] flex flex-col gap-2 sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-6 sm:w-[min(24rem,calc(100vw-3rem))]">
-      {items.map((item) => (
-        <ToastCard key={item.id} item={item} />
-      ))}
-    </div>
+    <>
+      <div className="pointer-events-none fixed inset-x-4 bottom-4 z-[100] flex flex-col gap-2 sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-6 sm:w-[min(24rem,calc(100vw-3rem))]">
+        {items.map((item) => (
+          <ToastCard key={item.id} item={item} />
+        ))}
+      </div>
+      {currentInlineError && createPortal(
+        <p
+          role="alert"
+          className={currentInlineError.location === "actions"
+            ? "text-destructive order-first basis-full text-sm"
+            : currentInlineError.location === "field"
+              ? "text-destructive mt-1 text-sm"
+              : currentInlineError.location === "section"
+                ? "text-destructive mt-2 text-sm"
+              : "text-destructive mt-4 px-4 text-sm sm:px-6 md:px-8"}
+        >
+          {currentInlineError.message}
+        </p>,
+        currentInlineError.target,
+      )}
+    </>
   );
 }

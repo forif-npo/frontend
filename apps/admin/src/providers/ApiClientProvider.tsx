@@ -27,7 +27,9 @@ export function ApiClientProvider({ children }: { children: React.ReactNode }) {
     });
 
     setOnUnauthorized(() => {
-      toast.error("세션이 만료되었습니다. 다시 로그인해주세요.");
+      toast.inlineError("세션이 만료되었습니다. 다시 로그인해주세요.", {
+        page: true,
+      });
       signOut({ callbackUrl: "/signin" });
     });
   }, [session, update]);

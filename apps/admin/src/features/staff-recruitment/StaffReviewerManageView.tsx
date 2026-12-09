@@ -88,7 +88,9 @@ export function StaffReviewerManageView({
         getStaffReviewerCandidates(recruitmentId),
         getStaffReviewers(recruitmentId),
         getStaffInterviewPlan(recruitmentId).catch(() => {
-          toast.error("면접 일정을 불러오지 못해 모집 종료일을 기본값으로 사용합니다.");
+          toast.inlineError("면접 일정을 불러오지 못해 모집 종료일을 기본값으로 사용합니다.", {
+            page: true,
+          });
           return null;
         }),
       ]);
@@ -103,7 +105,7 @@ export function StaffReviewerManageView({
       setCandidates([]);
       setReviewers([]);
       if (isForbidden(error)) setAccessDenied(true);
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error), { page: true });
     } finally {
       setLoading(false);
     }
@@ -141,7 +143,7 @@ export function StaffReviewerManageView({
       setSelectedCandidate(null);
       await load();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmitting(false);
     }
@@ -156,7 +158,7 @@ export function StaffReviewerManageView({
       setReviewerToRevoke(null);
       await load();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmitting(false);
     }

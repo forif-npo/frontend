@@ -38,7 +38,7 @@ export function StaffInterviewQuestionsSection({
     try {
       setQuestions(await getStaffInterviewQuestions(recruitmentId));
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setLoading(false);
     }
@@ -56,7 +56,7 @@ export function StaffInterviewQuestionsSection({
       onChanged?.();
       return true;
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
       return false;
     }
   };

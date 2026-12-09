@@ -58,7 +58,7 @@ export function StaffInterviewBoardSection({
         setOpenId(null);
         onAccessDenied?.();
       } else {
-        toast.error(await handleApiError(error));
+        toast.inlineError(await handleApiError(error));
       }
     }
   }, [onAccessDenied, recruitmentId]);
@@ -85,7 +85,7 @@ export function StaffInterviewBoardSection({
         if (picked === undefined) return null;
         departmentId = picked;
       } catch (error) {
-        toast.error(await handleApiError(error));
+        toast.inlineError(await handleApiError(error));
         return null;
       }
     }
@@ -112,7 +112,7 @@ export function StaffInterviewBoardSection({
       );
       return sheet;
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
       await load();
       return null;
     }
@@ -136,7 +136,7 @@ export function StaffInterviewBoardSection({
       setBoard(await finalizeStaffInterviewResults(recruitmentId));
       toast.success("면접 결과를 최종 확정했습니다.");
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
       await load();
     } finally {
       setFinalizing(false);
@@ -167,7 +167,7 @@ export function StaffInterviewBoardSection({
       });
       if (goToRoster) router.push(registrationRosterHref(result));
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setRegistering(false);
     }
