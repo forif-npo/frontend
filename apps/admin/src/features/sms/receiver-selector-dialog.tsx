@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { getAllReceivers, getReceiverPage } from "./api";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Receiver, ReceiverTarget } from "./types";
+import { InlineLoadingState } from "@ui/components/server";
 
 const DEFAULT_RECEIVER_TARGET: ReceiverTarget = "CURRENT_SEMESTER_APPLICANTS";
 
@@ -326,9 +327,12 @@ export function ReceiverSelectorDialog({
 
           <div className="max-h-60 space-y-1 overflow-y-auto">
             {isReceiversLoading && receivers.length === 0 && (
-              <div className="text-muted-foreground py-6 text-center text-sm">
-                부원 목록을 불러오는 중입니다.
-              </div>
+              <InlineLoadingState
+                message="부원 목록을 불러오는 중입니다."
+                className="py-6"
+                textClassName="text-sm"
+                textToneClassName="text-muted-foreground"
+              />
             )}
             {receiverError && (
               <div className="text-destructive py-4 text-center text-sm">

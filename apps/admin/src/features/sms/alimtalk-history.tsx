@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { handleApiError } from "@core/utils/api-client";
 import { getAlimTalkHistory } from "./api";
+import { InlineLoadingState } from "@ui/components/server";
 import type { AlimTalkTemplate } from "./types";
 
 function formatHistoryDate(value: string | null) {
@@ -91,9 +92,11 @@ export function AlimTalkHistory({
       )}
 
       {!error && isLoading && (
-        <div className="text-muted-foreground flex h-32 items-center justify-center text-sm">
-          발송 이력을 불러오는 중입니다.
-        </div>
+        <InlineLoadingState
+          message="발송 이력을 불러오는 중입니다."
+          className="flex h-32 items-center justify-center"
+          textToneClassName="text-muted-foreground"
+        />
       )}
 
       {!error && !isLoading && items.length === 0 && (

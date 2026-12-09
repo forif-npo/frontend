@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { addHoursToDateTime, formatDateTimeLabel, toDateTimeMs, toLocalDateTime } from "@/utils/datetime";
 import { handleApiError } from "@core/utils/api-client";
 import { getObjectParticle } from "@core/utils/korean-particle";
+import { InlineLoadingState } from "@ui/components/server";
 import type { CreateHackathonRequest, HackathonStatus, UpdateHackathonRequest } from "@core/types/hackathon";
 import { ClipboardList, Download, Loader2, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -617,10 +618,12 @@ export function HackathonView({ initialData }: HackathonViewProps) {
           </DialogHeader>
 
           {loadingSubmissions ? (
-            <div className="text-muted-foreground flex items-center gap-2 py-8 text-sm">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              제출 현황을 불러오는 중입니다.
-            </div>
+            <InlineLoadingState
+              message="제출 현황을 불러오는 중입니다."
+              className="py-8"
+              textAlign="left"
+              textToneClassName="text-muted-foreground"
+            />
           ) : submissionStatuses.length === 0 ? (
             <div className="text-muted-foreground py-8 text-center text-sm">
               제출 현황이 없습니다.
