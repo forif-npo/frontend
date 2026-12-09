@@ -180,6 +180,7 @@ export interface StaffInterviewBoard {
   slot_minutes: number | null;
   cards: StaffInterviewCard[];
   results_finalized: boolean;
+  staff_registration_completed: boolean;
 }
 
 export interface StaffInterviewQuestionAnswer {
@@ -233,6 +234,8 @@ export interface StaffRegistrationResult {
   already_members: string[];
   /** 탈퇴해 회원 정보가 없어 올리지 못한 합격자 */
   withdrawn: string[];
+  /** 이미 해당 모집 회차의 운영진 등록을 마쳤는지 */
+  already_completed: boolean;
 }
 
 export interface StaffInterviewPlanSaveRequest {

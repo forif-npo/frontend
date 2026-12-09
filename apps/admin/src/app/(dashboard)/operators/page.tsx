@@ -70,6 +70,8 @@ export default async function Page({ searchParams }: PageProps) {
     return (
       <OperatorsView
         initialData={operatorsData.content}
+        availableDepartments={operatorsData.availableDepartments}
+        availableTitles={operatorsData.availableTitles}
         currentSemester={activeSemester}
         semesterOptions={semesterOptions}
         totalElements={operatorsData.totalElements}

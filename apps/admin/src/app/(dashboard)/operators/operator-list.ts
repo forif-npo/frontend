@@ -38,6 +38,13 @@ export function processOperators(
     });
   }
 
+  const availableDepartments = Array.from(
+    new Set(content.map((operator) => operator.department.trim()).filter(Boolean)),
+  ).sort((a, b) => a.localeCompare(b, "ko"));
+  const availableTitles = Array.from(
+    new Set(content.map((operator) => operator.title.trim()).filter(Boolean)),
+  ).sort((a, b) => a.localeCompare(b, "ko"));
+
   const normalizedSearch = search?.trim().toLowerCase();
   if (normalizedSearch) {
     content = content.filter((operator) =>
@@ -72,6 +79,8 @@ export function processOperators(
 
   return {
     content: content.slice(from, from + pageSize),
+    availableDepartments,
+    availableTitles,
     totalElements,
     currentPage,
     totalPages,

@@ -10,11 +10,12 @@ import { confirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useListViewFilters } from "@/hooks/use-list-view-filters";
 import { handleApiError } from "@core/utils/api-client";
 import { formatPhoneNumber } from "@core/utils/phone-number";
-import { normalizeClubDepartment } from "@/lib/club-department";
+import { formatClubDepartment, normalizeClubDepartment } from "@/lib/club-department";
 import type { SortingState } from "@tanstack/react-table";
 import { Download, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -38,6 +39,8 @@ interface OperatorEditForm {
 
 interface OperatorsViewProps {
   initialData: Operator[];
+  availableDepartments?: string[];
+  availableTitles?: string[];
   currentSemester: OperatorSemesterLabel;
   semesterOptions: string[];
   totalElements?: number;
@@ -56,6 +59,8 @@ const isLeadershipTitle = (title: string | undefined) =>
 
 export function OperatorsView({
   initialData,
+  availableDepartments,
+  availableTitles,
   currentSemester,
   semesterOptions,
   totalElements = 0,
@@ -97,6 +102,27 @@ export function OperatorsView({
     graduateYear: "",
     profileImage: null,
   });
+  const departmentOptions = Array.from(
+    new Set(
+      [
+        ...(availableDepartments ?? initialData.map((operator) => operator.department)),
+        editTarget?.department ?? "",
+      ]
+        .map(normalizeClubDepartment)
+        .filter(Boolean),
+    ),
+  ).sort((a, b) => a.localeCompare(b, "ko"));
+  const titleOptions = Array.from(
+    new Set(
+      [
+        "팀원",
+        "회장",
+        "부회장",
+        ...(availableTitles ?? initialData.map((operator) => operator.title)),
+        editTarget?.title ?? "",
+      ].map((title) => title.trim()).filter(Boolean),
+    ),
+  ).sort((a, b) => a.localeCompare(b, "ko"));
 
   const handleDownloadExcel = async () => {
     if (isDownloading) return;
@@ -147,7 +173,7 @@ export function OperatorsView({
     setEditTarget(operator);
     setEditForm({
       title: operator.title,
-      department: operator.department,
+      department: normalizeClubDepartment(operator.department),
       introTag: operator.introTag,
       selfIntro: operator.selfIntro,
       graduateYear:
@@ -357,8 +383,7 @@ export function OperatorsView({
             <DialogTitle>운영진 정보 수정</DialogTitle>
             <DialogDescription>
               {editTarget?.name} ({editTarget?.actYear}-
-              {editTarget?.actSemester}) 운영진 소개 페이지에 표시되는
-              정보입니다.{" "}
+              {editTarget?.actSemester}) 운영진의 정보를 수정해주세요.{" "}
               {!canManageEditTarget &&
                 "소개, 사진, 졸업년도만 수정할 수 있습니다."}
             </DialogDescription>
@@ -367,15 +392,20 @@ export function OperatorsView({
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-2">
                 <Label htmlFor="op-title">직급</Label>
-                <Input
-                  id="op-title"
-                  placeholder="회장 / 부장 / 팀원"
-                  value={editForm.title}
+                <Select
+                  value={editForm.title || undefined}
                   disabled={!canChangeEditTitle}
-                  onChange={(e) =>
-                    setEditForm((f) => ({ ...f, title: e.target.value }))
-                  }
-                />
+                  onValueChange={(title) => setEditForm((form) => ({ ...form, title }))}
+                >
+                  <SelectTrigger id="op-title" className="h-10">
+                    <SelectValue placeholder="직급 선택" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {titleOptions.map((title) => (
+                      <SelectItem key={title} value={title}>{title}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 {!canChangeEditTitle && canManageOperators && (
                   <p className="text-muted-foreground text-xs">
                     회장단 직책은 현 회장만 변경할 수 있습니다.
@@ -389,15 +419,22 @@ export function OperatorsView({
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="op-department">부서</Label>
-                <Input
-                  id="op-department"
-                  placeholder="기획팀"
-                  value={editForm.department}
+                <Select
+                  value={editForm.department || undefined}
                   disabled={!canManageEditTarget}
-                  onChange={(e) =>
-                    setEditForm((f) => ({ ...f, department: e.target.value }))
-                  }
-                />
+                  onValueChange={(department) => setEditForm((form) => ({ ...form, department }))}
+                >
+                  <SelectTrigger id="op-department" className="h-10">
+                    <SelectValue placeholder="부서 선택" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {departmentOptions.map((department) => (
+                      <SelectItem key={department} value={department}>
+                        {formatClubDepartment(department)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
             <div className="flex flex-col gap-2">
@@ -458,7 +495,7 @@ export function OperatorsView({
                 }}
               />
               <p className="text-muted-foreground text-xs">
-                부원 마이페이지와 운영진 소개 페이지에 같은 사진으로 표시됩니다.
+                사진은 부원 마이페이지와 운영진 소개에도 업로드됩니다.
                 JPG 또는 PNG, 최대 5MB까지 업로드할 수 있습니다.
               </p>
             </div>

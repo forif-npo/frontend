@@ -6,6 +6,9 @@ jest.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: jest.fn() }),
 }));
 jest.mock("lucide-react", () => ({
+  Check: () => null,
+  ChevronDown: () => null,
+  ChevronUp: () => null,
   Download: () => null,
   UserPlus: () => null,
 }));
@@ -62,7 +65,9 @@ jest.mock("@/components/ui/input", () => ({
   Input: (props: ComponentProps<"input">) => <input {...props} />,
 }));
 jest.mock("@/components/ui/label", () => ({
-  Label: ({ children }: { children: ReactNode }) => <label>{children}</label>,
+  Label: ({ children, ...props }: ComponentProps<"label">) => (
+    <label {...props}>{children}</label>
+  ),
 }));
 jest.mock("@/components/ui/textarea", () => ({
   Textarea: (props: ComponentProps<"textarea">) => <textarea {...props} />,
@@ -127,12 +132,16 @@ describe("OperatorsView", () => {
     expect(
       screen.getByRole("heading", { name: "운영진 정보 수정" }),
     ).not.toBeNull();
+    expect(screen.getByText(/운영진의 정보를 수정해주세요/)).not.toBeNull();
     expect(
-      (screen.getByDisplayValue("팀원") as HTMLInputElement).disabled,
+      screen.getByText(/사진은 부원 마이페이지와 운영진 소개에도 업로드됩니다/),
+    ).not.toBeNull();
+    expect(
+      (screen.getByRole("combobox", { name: "직급" }) as HTMLButtonElement).disabled,
     ).toBe(true);
     expect(
-      (screen.getByDisplayValue("백엔드") as HTMLInputElement).disabled,
-    ).toBe(false);
+      (screen.getByRole("combobox", { name: "부서" }) as HTMLButtonElement).disabled,
+    ).toBe(true);
   });
 
   it("keeps leadership deletion visible but disabled for an upcoming president", () => {
@@ -171,10 +180,10 @@ describe("OperatorsView", () => {
     ).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "운영진 정보 수정" }));
     expect(
-      (screen.getByDisplayValue("부회장") as HTMLInputElement).disabled,
+      (screen.getByRole("combobox", { name: "직급" }) as HTMLButtonElement).disabled,
     ).toBe(true);
     expect(
-      (screen.getByDisplayValue("기획") as HTMLInputElement).disabled,
+      (screen.getByRole("combobox", { name: "부서" }) as HTMLButtonElement).disabled,
     ).toBe(false);
   });
 
@@ -209,6 +218,8 @@ describe("OperatorsView", () => {
       (screen.getByRole("button", { name: "운영진 정보 삭제" }) as HTMLButtonElement).disabled,
     ).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "운영진 정보 수정" }));
-    expect((screen.getByDisplayValue("SW") as HTMLInputElement).disabled).toBe(false);
+    expect(
+      (screen.getByRole("combobox", { name: "부서" }) as HTMLButtonElement).disabled,
+    ).toBe(false);
   });
 });
