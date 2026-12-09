@@ -77,7 +77,7 @@ describe("StaffInterviewBoardSection", () => {
     const card = await screen.findByRole("button", { name: "지원자 면접 기록 열기" });
 
     expect(screen.queryByRole("button", { name: "합격" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "면접 결과 최종 확정" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "면접 결과 확정" })).toBeNull();
     expect(screen.queryByRole("button", { name: "합격자 운영진 등록" })).toBeNull();
     expect(card.closest("article")?.getAttribute("draggable")).toBe("false");
 
@@ -85,8 +85,8 @@ describe("StaffInterviewBoardSection", () => {
     expect(await screen.findByRole("textbox", { name: "공통 질문 1번 답변" })).not.toBeNull();
     expect(screen.queryByRole("tab", { name: "면접관별 비교" })).toBeNull();
     expect(screen.queryByRole("button", { name: "불합격" })).toBeNull();
-    expect(screen.getByRole("button", { name: "기타 질문 1번 지우기" })).not.toBeNull();
-    expect(screen.queryByRole("button", { name: "기타 질문 2번 지우기" })).toBeNull();
+    expect(screen.getByRole("button", { name: "기타 질문 1번 작업 메뉴" })).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "기타 질문 2번 작업 메뉴" })).toBeNull();
   });
 
   it("keeps result controls for the president team and shows only own answers", async () => {
@@ -94,10 +94,11 @@ describe("StaffInterviewBoardSection", () => {
     const card = await screen.findByRole("button", { name: "지원자 면접 기록 열기" });
 
     expect(screen.getByRole("button", { name: "합격" })).not.toBeNull();
-    expect(screen.getByRole("button", { name: "면접 결과 최종 확정" })).not.toBeNull();
+    expect(screen.getByRole("button", { name: "면접 결과 확정" })).not.toBeNull();
     expect(card.closest("article")?.getAttribute("draggable")).toBe("true");
 
     fireEvent.click(card);
+    expect(await screen.findByRole("textbox", { name: "공통 질문 1번 답변" })).not.toBeNull();
     expect(screen.queryByRole("tab", { name: "면접관별 비교" })).toBeNull();
     expect(screen.getByRole("button", { name: "불합격" })).not.toBeNull();
   });
