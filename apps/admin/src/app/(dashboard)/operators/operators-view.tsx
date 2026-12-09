@@ -315,6 +315,8 @@ export function OperatorsView({
           onAdded={() => router.refresh()}
           targetSemesterLabel={currentSemester}
           isIncumbentPresident={isIncumbentPresident}
+          availableDepartments={departmentOptions}
+          availableTitles={titleOptions}
         />
       )}
 
@@ -382,8 +384,7 @@ export function OperatorsView({
           <DialogHeader>
             <DialogTitle>운영진 정보 수정</DialogTitle>
             <DialogDescription>
-              {editTarget?.name} ({editTarget?.actYear}-
-              {editTarget?.actSemester}) 운영진의 정보를 수정해주세요.{" "}
+              운영진의 정보를 수정해주세요.{" "}
               {!canManageEditTarget &&
                 "소개, 사진, 졸업년도만 수정할 수 있습니다."}
             </DialogDescription>
@@ -460,7 +461,7 @@ export function OperatorsView({
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="op-graduate-year">졸업년도 (선택)</Label>
+              <Label htmlFor="op-graduate-year">졸업년도</Label>
               <Input
                 id="op-graduate-year"
                 placeholder="2027"
@@ -471,7 +472,7 @@ export function OperatorsView({
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="op-profile-image">프로필 사진 (선택)</Label>
+              <Label htmlFor="op-profile-image">프로필 사진</Label>
               <Input
                 id="op-profile-image"
                 type="file"

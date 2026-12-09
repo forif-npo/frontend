@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { handleApiError } from "@core/utils/api-client";
-import { normalizeClubDepartment } from "@/lib/club-department";
+import { formatClubDepartment, normalizeClubDepartment } from "@/lib/club-department";
 import { getCurrentSemester, type Semester } from "@/features/semester/api";
 import { addOperator } from "./api";
 
@@ -16,6 +17,8 @@ interface AddOperatorDialogProps {
   onAdded: () => Promise<void> | void;
   targetSemesterLabel: string;
   isIncumbentPresident: boolean;
+  availableDepartments: string[];
+  availableTitles: string[];
 }
 
 const EMPTY_FORM = { userId: "", clubDepartment: "", userTitle: "" };
@@ -26,12 +29,20 @@ export function AddOperatorDialog({
   onAdded,
   targetSemesterLabel,
   isIncumbentPresident,
+  availableDepartments,
+  availableTitles,
 }: AddOperatorDialogProps) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [semester, setSemester] = useState<Semester | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const blockedLeadershipTitle =
     !isIncumbentPresident && ["회장", "부회장"].includes(form.userTitle.trim());
+  const departmentOptions = Array.from(
+    new Set(availableDepartments.map(normalizeClubDepartment).filter(Boolean)),
+  ).sort((a, b) => a.localeCompare(b, "ko"));
+  const titleOptions = Array.from(
+    new Set(["팀원", "회장", "부회장", ...availableTitles].map((title) => title.trim()).filter(Boolean)),
+  ).sort((a, b) => a.localeCompare(b, "ko"));
 
   useEffect(() => {
     if (!open) return;
@@ -113,24 +124,38 @@ export function AddOperatorDialog({
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="operator-department">소속 팀</Label>
-            <Input
-              id="operator-department"
-              value={form.clubDepartment}
-              placeholder="예: SW팀, 기획팀"
-              onChange={(e) =>
-                setForm({ ...form, clubDepartment: e.target.value })
-              }
-            />
+            <Select
+              value={form.clubDepartment || undefined}
+              onValueChange={(clubDepartment) => setForm({ ...form, clubDepartment })}
+            >
+              <SelectTrigger id="operator-department" className="h-10">
+                <SelectValue placeholder="소속 팀 선택" />
+              </SelectTrigger>
+              <SelectContent>
+                {departmentOptions.map((department) => (
+                  <SelectItem key={department} value={department}>
+                    {formatClubDepartment(department)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="operator-title">직책 (선택)</Label>
-            <Input
-              id="operator-title"
-              value={form.userTitle}
-              placeholder="예: 회장, 부회장, 팀장"
-              onChange={(e) => setForm({ ...form, userTitle: e.target.value })}
-            />
+            <Select
+              value={form.userTitle || undefined}
+              onValueChange={(userTitle) => setForm({ ...form, userTitle })}
+            >
+              <SelectTrigger id="operator-title" className="h-10">
+                <SelectValue placeholder="직책 선택 (선택 사항)" />
+              </SelectTrigger>
+              <SelectContent>
+                {titleOptions.map((title) => (
+                  <SelectItem key={title} value={title}>{title}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <p className="text-muted-foreground text-xs">
               차기 회장단 권한은 직책을 정확히 회장 또는 부회장으로 지정하면
               열립니다. 계정 목록에는 차기 회장·차기 부회장으로 표시됩니다.
