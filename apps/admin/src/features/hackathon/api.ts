@@ -1,6 +1,6 @@
 import { apiClient } from "@core/utils/api-client";
 import type { ApiResponse, OffsetPageResponse } from "@core/types/api";
-import type { Award, AwardRequest, CreateHackathonRequest, Criterion, CriterionRequest, EvaluationScore, EvaluationSummary, Hackathon, HackathonStatus, Participant, SubmissionStatus, Team, UpdateHackathonRequest } from "@core/types/hackathon";
+import type { Award, AwardRequest, CompetitionType, CreateHackathonRequest, Criterion, CriterionRequest, EvaluationScore, EvaluationSummary, Hackathon, HackathonStatus, Participant, SubmissionStatus, Team, UpdateHackathonRequest } from "@core/types/hackathon";
 
 /**
  * 해커톤 목록 조회 (서버 컴포넌트용 - 토큰 명시)
@@ -160,17 +160,28 @@ export async function fetchParticipants(
 export async function fetchCriteria(
   hackathonId: number,
   token?: string,
+  competitionType?: CompetitionType,
 ): Promise<Criterion[]> {
-  const res = await apiClient
-    .get(`api/v1/hackathons/${hackathonId}/criteria`, {
-      searchParams: { page: "0", size: "100" },
-      ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
-    })
-    .json<ApiResponse<OffsetPageResponse<Criterion>>>();
+  const searchParams: Record<string, string> = { page: "0", size: "100" };
+  if (competitionType) searchParams.competitionType = competitionType;
+  const criteria: Criterion[] = [];
+  let page = 0;
+  let totalPages = 1;
+  while (page < totalPages) {
+    const res = await apiClient
+      .get(`api/v1/hackathons/${hackathonId}/criteria`, {
+        searchParams: { ...searchParams, page: String(page) },
+        ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
+      })
+      .json<ApiResponse<OffsetPageResponse<Criterion>>>();
+    criteria.push(...(res.data?.content ?? []));
+    totalPages = res.data?.total_pages ?? page + 1;
+    page += 1;
+  }
 
-  return (res.data?.content ?? [])
-    .slice()
-    .sort((a, b) => a.display_order - b.display_order);
+  return criteria
+    .sort((a, b) => a.competition_type.localeCompare(b.competition_type)
+      || a.display_order - b.display_order);
 }
 
 /**

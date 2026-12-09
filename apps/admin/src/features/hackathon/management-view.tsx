@@ -105,13 +105,19 @@ export function ManagementView({
   const teamName = (teamId: number) =>
     teams.find((t) => t.hackathon_team_id === teamId)?.name ?? `팀 ${teamId}`;
 
+  const scoringCriteria = scoringTeam
+    ? criteria.filter((criterion) => criterion.competition_type === scoringTeam.competition_type)
+    : [];
+
   /* ── 평가 기준 핸들러 ── */
   const openCreateCriterion = () => {
     setCriterionError(null);
     setEditingCriterion(null);
     setCriterionForm({
       ...EMPTY_CRITERION,
-      display_order: String(criteria.length + 1),
+      display_order: String(
+        criteria.filter((item) => item.competition_type === EMPTY_CRITERION.competition_type).length + 1,
+      ),
     });
     setCriterionOpen(true);
   };
@@ -120,6 +126,7 @@ export function ManagementView({
     setCriterionError(null);
     setEditingCriterion(criterion);
     setCriterionForm({
+      competition_type: criterion.competition_type,
       name: criterion.name ?? "",
       description: criterion.description ?? "",
       max_score: String(criterion.max_score ?? ""),
@@ -132,7 +139,7 @@ export function ManagementView({
   const submitCriterion = async () => {
     const displayOrder = Number(criterionForm.display_order);
     if (!criterionForm.name.trim()) {
-      setCriterionError("평가 기준 이름을 입력해주세요.");
+      setCriterionError("심사 기준명을 입력해주세요.");
       return;
     }
     if (Number.isNaN(displayOrder)) {
@@ -141,6 +148,7 @@ export function ManagementView({
     }
 
     const body: CriterionRequest = {
+      competition_type: criterionForm.competition_type,
       name: criterionForm.name.trim(),
       description: criterionForm.description.trim() || undefined,
       max_score: criterionForm.max_score
@@ -184,8 +192,9 @@ export function ManagementView({
   const openScoring = (team: Team) => {
     setScoringError(null);
     setScoringTeam(team);
+    const teamCriteria = criteria.filter((criterion) => criterion.competition_type === team.competition_type);
     setScores(
-      Object.fromEntries(criteria.map((c) => [c.criterion_id, ""])) as Record<
+      Object.fromEntries(teamCriteria.map((c) => [c.criterion_id, ""])) as Record<
         number,
         string
       >,
@@ -194,12 +203,12 @@ export function ManagementView({
 
   const submitScoring = async () => {
     if (!scoringTeam) return;
-    if (criteria.length === 0) {
+    if (scoringCriteria.length === 0) {
       return;
     }
 
     const evaluationScores: EvaluationScore[] = [];
-    for (const criterion of criteria) {
+    for (const criterion of scoringCriteria) {
       const raw = scores[criterion.criterion_id];
       const value = Number(raw);
       if (raw === "" || Number.isNaN(value)) {
@@ -343,7 +352,7 @@ export function ManagementView({
         <TabsList>
           <TabsTrigger value="participants">참가자</TabsTrigger>
           <TabsTrigger value="teams">팀</TabsTrigger>
-          <TabsTrigger value="criteria">평가 기준</TabsTrigger>
+          <TabsTrigger value="criteria">심사 기준</TabsTrigger>
           <TabsTrigger value="evaluation">심사 · 집계</TabsTrigger>
           <TabsTrigger value="awards">수상</TabsTrigger>
           <TabsTrigger value="results">결과 발표</TabsTrigger>
@@ -397,6 +406,7 @@ export function ManagementView({
         open={criterionOpen}
         onOpenChange={setCriterionOpen}
         isEdit={editingCriterion !== null}
+        criteria={criteria}
         form={criterionForm}
         setForm={setCriterionForm}
         submitting={submitting}
@@ -419,7 +429,7 @@ export function ManagementView({
 
       <ScoringDialog
         team={scoringTeam}
-        criteria={criteria}
+        criteria={scoringCriteria}
         scores={scores}
         setScores={setScores}
         submitting={submitting}

@@ -369,6 +369,17 @@ export function CriteriaTab({
   const columns = useMemo<ColumnDef<Criterion>[]>(
     () => [
       {
+        accessorKey: "competition_type",
+        header: ({ column }) => (
+          <SortableHeader column={column}>대회 유형</SortableHeader>
+        ),
+        cell: ({ row }) => (
+          <div className="text-center">
+            {row.original.competition_type === "IDEATHON" ? "아이디어톤" : "해커톤"}
+          </div>
+        ),
+      },
+      {
         accessorKey: "display_order",
         header: ({ column }) => (
           <SortableHeader column={column}>순서</SortableHeader>
@@ -380,7 +391,7 @@ export function CriteriaTab({
       {
         accessorKey: "name",
         header: ({ column }) => (
-          <SortableHeader column={column}>평가 기준</SortableHeader>
+          <SortableHeader column={column}>심사 기준명</SortableHeader>
         ),
         cell: ({ row }) => (
           <div>
@@ -403,7 +414,7 @@ export function CriteriaTab({
       {
         accessorKey: "weight",
         header: ({ column }) => (
-          <SortableHeader column={column}>가중치</SortableHeader>
+          <SortableHeader column={column}>배점</SortableHeader>
         ),
         cell: ({ row }) => (
           <div className="text-center">{row.original.weight}</div>
@@ -445,7 +456,7 @@ export function CriteriaTab({
       <div className="flex justify-end">
         <Button onClick={onCreate}>
           <Plus className="mr-2 h-4 w-4" />
-          평가 기준 추가
+          심사 기준 추가
         </Button>
       </div>
     </>

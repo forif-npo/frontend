@@ -147,6 +147,7 @@ export interface SubmissionStatus {
 export interface Criterion {
   criterion_id: number;
   hackathon_id: number;
+  competition_type: CompetitionType;
   name: string;
   description?: string;
   max_score: number;
@@ -280,6 +281,7 @@ export interface UpdateHackathonStatusRequest {
  * PUT  /api/v1/admin/hackathons/{hackathonId}/criteria/{criterionId}
  */
 export interface CriterionRequest {
+  competition_type: CompetitionType;
   name: string;
   description?: string;
   max_score?: number;

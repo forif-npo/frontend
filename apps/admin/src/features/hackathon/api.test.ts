@@ -32,6 +32,7 @@ describe("hackathon api", () => {
       {
         criterion_id: 2,
         hackathon_id: 10,
+        competition_type: "HACKATHON",
         name: "완성도",
         max_score: 50,
         weight: 1,
@@ -40,6 +41,7 @@ describe("hackathon api", () => {
       {
         criterion_id: 1,
         hackathon_id: 10,
+        competition_type: "HACKATHON",
         name: "창의성",
         max_score: 50,
         weight: 1,
@@ -59,6 +61,17 @@ describe("hackathon api", () => {
         searchParams: { page: "0", size: "100" },
         headers: { Authorization: "Bearer access-token" },
       },
+    );
+  });
+
+  it("filters criteria by competition type when requested", async () => {
+    mockedGet.mockReturnValue(response({ content: [] }));
+
+    await fetchCriteria(10, undefined, "IDEATHON");
+
+    expect(apiClient.get).toHaveBeenCalledWith(
+      "api/v1/hackathons/10/criteria",
+      { searchParams: { page: "0", size: "100", competitionType: "IDEATHON" } },
     );
   });
 
