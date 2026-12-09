@@ -9,7 +9,6 @@ import type {
   StaffInterviewQuestion,
   StaffInterviewSchedule,
   StaffInterviewSheet,
-  StaffInterviewerRecord,
   StaffInterviewSlot,
   StaffInterviewStatus,
   StaffRegistrationResult,
@@ -280,22 +279,9 @@ export async function getStaffInterviewSheet(
 }
 
 /**
- * 합격이면 지원자의 1지망·2지망 중 배정할 모집 부서를 함께 보낸다.
+ * 합격이면 해당 모집 회차의 부서 중 배정할 부서를 함께 보낸다.
  * 지망이 하나뿐이면 비워도 서버가 그 부서로 정한다.
  */
-/** 회장단 전용. 지원자 한 명에 대한 면접관별 답변이다. */
-export async function getStaffInterviewerRecords(
-  recruitmentId: number,
-  applicationId: number,
-): Promise<StaffInterviewerRecord[]> {
-  const response = await apiClient
-    .get(`${interviewPath(recruitmentId)}/${applicationId}/interviewer-records`, {
-      cache: "no-store",
-    })
-    .json<ApiResponse<StaffInterviewerRecord[]>>();
-  return response.data ?? [];
-}
-
 export async function changeStaffInterviewStatus(
   recruitmentId: number,
   applicationId: number,

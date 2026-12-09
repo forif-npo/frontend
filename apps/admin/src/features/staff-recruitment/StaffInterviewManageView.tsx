@@ -5,6 +5,7 @@ import { ArrowLeft, CalendarClock } from "lucide-react";
 import type { AdminStaffRecruitmentRound } from "@core/types/staff-recruitment";
 import { formatStaffRecruitmentTitle } from "@core/staff-recruitment";
 import { handleApiError } from "@core/utils/api-client";
+import { InlineLoadingState } from "@ui/components/server";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { getReviewableStaffRecruitments, getStaffInterviewQuestions } from "./api";
@@ -184,12 +185,6 @@ export function StaffInterviewManageView({
     });
   }, [recruitmentId]);
 
-  const denyPresidentAccess = useCallback(() => {
-    if (activeRecruitmentId.current !== recruitmentId) return;
-    presidentAccessDenied.current = true;
-    setPresidentFeaturesEnabled(false);
-  }, [recruitmentId]);
-
   const canManageAsPresident = isPresidentTeam && presidentFeaturesEnabled;
 
   if (loadError?.recruitmentId === recruitmentId) {
@@ -201,9 +196,11 @@ export function StaffInterviewManageView({
   }
   if (!round || round.recruitment_id !== recruitmentId) {
     return (
-      <div className="text-muted-foreground flex flex-1 items-center justify-center p-8 text-center">
-        면접 관리를 불러오는 중입니다.
-      </div>
+      <InlineLoadingState
+        message="면접 관리를 불러오는 중입니다."
+        className="flex flex-1 items-center justify-center p-8"
+        textToneClassName="text-muted-foreground"
+      />
     );
   }
 
@@ -247,11 +244,12 @@ export function StaffInterviewManageView({
 
       <StaffInterviewBoardSection
         recruitmentId={recruitmentId}
+        actYear={round.act_year}
+        actSemester={round.act_semester}
         isPresidentTeam={canManageAsPresident}
         questionsVersion={questionsVersion}
         requiredQuestionIds={new Set(round.questions.filter((question) => question.required).map((question) => question.question_id))}
         onAccessDenied={denyAccess}
-        onPresidentAccessDenied={denyPresidentAccess}
       />
     </div>
   );

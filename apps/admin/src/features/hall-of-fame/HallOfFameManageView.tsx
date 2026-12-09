@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { AdminHallOfFameEntry } from "@core/types/hall-of-fame";
 import { handleApiError } from "@core/utils/api-client";
+import { InlineLoadingState } from "@ui/components/server";
 import { formatDateTimeLabel } from "@/utils/datetime";
 import { changeHallOfFamePublication, createHallOfFameEntry, getHallOfFameEntries, updateHallOfFameEntry, uploadHallOfFameImage } from "./api";
 import { toHallOfFameSaveRequest, type HallOfFameFormState } from "./form";
@@ -111,12 +112,11 @@ export function HallOfFameManageView() {
       </div>
 
       {loading ? (
-        <div
-          className="text-muted-foreground rounded-lg border p-8 text-center"
-          role="status"
-        >
-          전시 콘텐츠를 불러오는 중입니다.
-        </div>
+        <InlineLoadingState
+          message="전시 콘텐츠를 불러오는 중입니다."
+          className="rounded-lg border p-8"
+          textToneClassName="text-muted-foreground"
+        />
       ) : error ? (
         <div className="border-destructive/40 bg-destructive/5 rounded-lg border p-6 text-center">
           <p className="text-destructive">{error}</p>

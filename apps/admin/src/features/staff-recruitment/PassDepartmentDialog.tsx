@@ -12,9 +12,9 @@ interface PendingPick {
 }
 
 /**
- * 합격 부서 고르기. 지망이 둘이면 창을 띄워 고르게 하고, 하나 이하면 묻지 않는다.
+ * 합격 부서 고르기. 모집 회차의 부서가 여러 개면 모두 선택할 수 있다.
  *
- * `pick`은 고른 부서 id를 돌려준다. 지망이 하나 이하면 그 부서(없으면 null)를 바로 돌려주고,
+ * `pick`은 고른 부서 id를 돌려준다. 선택지가 하나 이하면 그 부서(없으면 null)를 바로 돌려주고,
  * 창을 닫아 취소하면 undefined를 돌려준다. 면접 보드와 지원서 보기가 같이 쓴다.
  */
 export function usePassDepartmentPicker() {
@@ -63,7 +63,11 @@ export function usePassDepartmentPicker() {
                   className="h-auto justify-start py-3"
                   onClick={() => finish(option.department_id)}
                 >
-                  <span className="text-muted-foreground mr-2 text-xs">{option.priority}지망</span>
+                  {option.priority && (
+                    <span className="text-muted-foreground mr-2 text-xs">
+                      {option.priority}지망
+                    </span>
+                  )}
                   {formatStaffRecruitmentDepartment(option.department_name)}
                 </Button>
               ))}

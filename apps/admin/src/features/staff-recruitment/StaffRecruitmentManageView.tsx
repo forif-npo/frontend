@@ -10,6 +10,7 @@ import type { AdminStaffRecruitmentRound, StaffInterviewPlan } from "@core/types
 import type { Semester } from "@core/api/semester";
 import { formatStaffRecruitmentTitle, staffRecruitmentStorageTitle } from "@core/staff-recruitment";
 import { handleApiError } from "@core/utils/api-client";
+import { InlineLoadingState } from "@ui/components/server";
 import { changeStaffRecruitmentStatus, createStaffRecruitment, deleteStaffInterviewPlan, getStaffInterviewPlan, getStaffRecruitments, saveStaffInterviewPlan, updateStaffRecruitment } from "./api";
 import { toInterviewPlanRequest, toSaveRequest, type StaffRecruitmentFormState } from "./form";
 import { getStaffRecruitmentSaveError } from "./save-error";
@@ -168,9 +169,11 @@ export function StaffRecruitmentManageView({ currentSemester }: { currentSemeste
       </div>
 
       {loading ? (
-        <div className="text-muted-foreground rounded-lg border p-8 text-center">
-          모집 회차를 불러오는 중입니다.
-        </div>
+        <InlineLoadingState
+          message="모집 회차를 불러오는 중입니다."
+          className="rounded-lg border p-8"
+          textToneClassName="text-muted-foreground"
+        />
       ) : items.length === 0 ? (
         <div className="rounded-lg border border-dashed p-10 text-center">
           <CalendarRange className="text-muted-foreground mx-auto h-10 w-10" />

@@ -3,13 +3,14 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import type { Team } from "@core/types/hackathon";
-import { AlertTriangle, Download, Loader2, Plus, Presentation, Save, Trash2, Upload } from "lucide-react";
+import { AlertTriangle, Download, Plus, Presentation, Save, Trash2, Upload } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "@/components/ui/Toast";
 import { useHackathonResults } from "../hooks/use-hackathon-results";
 import { createEmptyRow, parseDraft } from "../schema";
 import { isPresentable } from "../slides";
 import { TRACK_LABELS, TRACK_ORDER } from "../types";
+import { InlineLoadingState } from "@ui/components/server";
 import type { AwardResult, HackathonResultDraft, ResultTrack } from "../types";
 import { ResultRow } from "./result-row";
 
@@ -108,10 +109,13 @@ export function ResultsEditor({
 
   if (!hydrated || !draft) {
     return (
-      <div className="text-muted-foreground flex items-center gap-2 py-10 text-sm">
-        <Loader2 className="h-4 w-4 animate-spin" />
-        결과 데이터를 불러오는 중입니다.
-      </div>
+      <InlineLoadingState
+        message="결과 데이터를 불러오는 중입니다."
+        className="py-10"
+        textAlign="left"
+        textClassName="text-sm"
+        textToneClassName="text-muted-foreground"
+      />
     );
   }
 

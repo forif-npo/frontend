@@ -18,6 +18,7 @@ import { SearchBar } from "@/components/list/search-bar";
 import { PageHeader } from "@/components/page-header";
 import { handleApiError } from "@core/utils/api-client";
 import { passwordSchema } from "@core/schemas";
+import { InlineLoadingState } from "@ui/components/server";
 import { createAdminAccount, deleteAdminAccount, delegatePresidency, getAdminAccounts, getCurrentTeamNames, updateAdminAccount, type AdminAccount } from "./api";
 
 interface AdminAccountsViewProps {
@@ -365,7 +366,17 @@ export function AdminAccountsView({
         getRowId={(account) => String(account.user_id)}
         renderRowActions={renderAccountActions}
         showPagination={false}
-        emptyMessage={isLoading ? "불러오는 중..." : "운영진 계정이 없습니다"}
+        emptyMessage={
+          isLoading ? (
+            <InlineLoadingState
+              message="불러오는 중..."
+              className="py-0"
+              textToneClassName="text-muted-foreground"
+            />
+          ) : (
+            "운영진 계정이 없습니다"
+          )
+        }
       />
 
       <OffsetPagination

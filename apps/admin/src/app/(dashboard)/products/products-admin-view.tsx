@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { PageHeader } from "@/components/page-header";
 import { PRODUCT_APPLICATION_STATUS_LABELS, PRODUCT_OPERATION_STATUS_LABELS, PRODUCT_SOURCE_LABELS, type ProductApplicationStatus, type ProductOperationStatus } from "@core/products";
 import { handleApiError } from "@core/utils/api-client";
+import { InlineLoadingState } from "@ui/components/server";
 import { approveProduct, changeProductOperationStatus, getAdminProducts, rejectProduct, type AdminProduct } from "./api";
 import { ProductEditDialog } from "./product-edit-dialog";
 
@@ -269,7 +270,15 @@ export function ProductsAdminView() {
         renderRowActions={renderProductActions}
         showPagination={false}
         emptyMessage={
-          isLoading ? "불러오는 중..." : "해당하는 서비스가 없습니다."
+          isLoading ? (
+            <InlineLoadingState
+              message="불러오는 중..."
+              className="py-0"
+              textToneClassName="text-muted-foreground"
+            />
+          ) : (
+            "해당하는 서비스가 없습니다."
+          )
         }
       />
 

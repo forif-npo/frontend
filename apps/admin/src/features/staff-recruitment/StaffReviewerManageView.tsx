@@ -6,6 +6,7 @@ import { ArrowLeft, MoreVertical, ShieldAlert, UserPlus, Users } from "lucide-re
 import type { AdminStaffRecruitmentRound, StaffInterviewPlan, StaffRecruitmentReviewer, StaffReviewerCandidate } from "@core/types/staff-recruitment";
 import { formatStaffRecruitmentTitle } from "@core/staff-recruitment";
 import { handleApiError } from "@core/utils/api-client";
+import { InlineLoadingState } from "@ui/components/server";
 import { PageHeader } from "@/components/page-header";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/list/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
@@ -208,9 +209,11 @@ export function StaffReviewerManageView({
           </p>
         </div>
         {loading ? (
-          <div className="text-muted-foreground rounded-lg border p-8 text-center">
-            열람자 목록을 불러오는 중입니다.
-          </div>
+          <InlineLoadingState
+            message="열람자 목록을 불러오는 중입니다."
+            className="rounded-lg border p-8"
+            textToneClassName="text-muted-foreground"
+          />
         ) : reviewers.length === 0 ? (
           <div className="rounded-lg border border-dashed p-8 text-center">
             <Users className="text-muted-foreground mx-auto h-9 w-9" />

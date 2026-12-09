@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { confirmDialog } from "@/components/ui/ConfirmDialog";
 import { toast } from "@/components/ui/Toast";
+import { InlineLoadingState } from "@ui/components/server";
 import { changeStaffInterviewStatus, finalizeStaffInterviewResults, getStaffInterviewBoard, getStaffInterviewSheet, registerPassedApplicantsAsStaff } from "./api";
 import { INTERVIEW_COLUMNS, formatInterviewSlot, groupInterviewCards, interviewStatusTitle, moveInterviewCard, passDepartmentOptions } from "./interview-board";
 import { usePassDepartmentPicker } from "./PassDepartmentDialog";
@@ -24,19 +25,21 @@ const DRAG_TYPE = "application/x-forif-interview-card";
  */
 export function StaffInterviewBoardSection({
   recruitmentId,
+  actYear,
+  actSemester,
   isPresidentTeam,
   questionsVersion,
   requiredQuestionIds,
   onAccessDenied,
-  onPresidentAccessDenied,
 }: {
   recruitmentId: number;
+  actYear: number;
+  actSemester: number;
   isPresidentTeam: boolean;
   /** 면접 질문이 바뀔 때마다 늘어난다. 열려 있는 기록지를 다시 읽는 데 쓴다. */
   questionsVersion: number;
   requiredQuestionIds: ReadonlySet<number>;
   onAccessDenied?: () => void;
-  onPresidentAccessDenied?: () => void;
 }) {
   const [board, setBoard] = useState<StaffInterviewBoard | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
@@ -68,7 +71,7 @@ export function StaffInterviewBoardSection({
 
   /**
    * 화면을 먼저 옮기고, 실패하면 서버 상태로 되돌린다.
-   * 합격은 지망 중 배정할 부서를 먼저 고른다. 고르다 취소하면 옮기지 않는다.
+   * 합격은 모집 부서 중 배정할 곳을 먼저 고른다. 고르다 취소하면 옮기지 않는다.
    */
   const changeStatus = async (applicationId: number, status: StaffInterviewStatus) => {
     const current = board?.cards.find((card) => card.application_id === applicationId);
@@ -145,7 +148,7 @@ export function StaffInterviewBoardSection({
     if (!board?.results_finalized || registering || passedCount === 0) return;
     const confirmed = await confirmDialog({
       title: "합격자 운영진 등록",
-      description: `합격자 ${passedCount}명을 이 모집 회차의 활동 학기 운영진 명단에 합격 부서, 팀원 직급으로 올립니다. 회장·부회장·팀장은 운영진 목록의 차기 탭에서 지정해 주세요. 운영진 명단은 사이트 운영진 소개에 쓰이니 발표 뒤에 눌러 주세요. 이미 명단에 있는 사람은 건너뜁니다.`,
+      description: `합격자 ${passedCount}명을 ${actYear}년 ${actSemester}학기 운영진 명단에 등록합니다. 직급은 운영진 목록에서 수정해 주세요.`,
       confirmLabel: "등록",
     });
     if (!confirmed) return;
@@ -167,7 +170,14 @@ export function StaffInterviewBoardSection({
   };
 
   if (!board) {
-    return <p className="text-muted-foreground text-sm">면접자를 불러오는 중입니다.</p>;
+    return (
+      <InlineLoadingState
+        message="면접자를 불러오는 중입니다."
+        className="py-0"
+        textAlign="left"
+        textToneClassName="text-muted-foreground"
+      />
+    );
   }
 
   const canMove = isPresidentTeam && !board.results_finalized;
@@ -180,11 +190,7 @@ export function StaffInterviewBoardSection({
             면접자
           </h2>
           <p className="text-muted-foreground mt-1 text-sm">
-            {!isPresidentTeam
-              ? "카드를 눌러 면접 기록을 적으세요. 다른 면접관의 기록은 보이지 않습니다."
-              : board.results_finalized
-                ? "면접 결과가 최종 확정되었습니다. 합격자를 차기 운영진 명단에 등록할 수 있습니다."
-                : `카드를 눌러 면접 기록을 적고, 모든 지원자의 결과를 정한 뒤 최종 확정하세요.${undecidedCount > 0 ? ` 미결정 ${undecidedCount}명` : ""}`}
+            카드를 눌러 면접 기록을 적고, 모든 지원자의 결과를 정한 뒤 최종 확정해 운영진으로 등록하세요.
           </p>
         </div>
         {isPresidentTeam && (
@@ -194,7 +200,7 @@ export function StaffInterviewBoardSection({
               disabled={board.results_finalized || finalizing || board.cards.length === 0 || undecidedCount > 0}
               onClick={() => void finalizeResults()}
             >
-              {board.results_finalized ? "면접 결과 확정됨" : "면접 결과 최종 확정"}
+              면접 결과 확정
             </Button>
             <Button
               disabled={!board.results_finalized || registering || passedCount === 0}
@@ -274,7 +280,6 @@ export function StaffInterviewBoardSection({
         onClose={() => setOpenId(null)}
         onStatusChange={changeStatus}
         onAccessDenied={onAccessDenied}
-        onPresidentAccessDenied={onPresidentAccessDenied}
       />
       {passPicker.dialog}
     </section>

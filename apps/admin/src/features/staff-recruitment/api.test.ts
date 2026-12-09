@@ -16,7 +16,6 @@ import {
   getStaffApplicationDetail,
   getPublicStaffInterviewPlan,
   getStaffInterviewPlan,
-  getStaffInterviewerRecords,
   getStaffApplications,
   getStaffReviewerCandidates,
   getStaffReviewers,
@@ -219,19 +218,6 @@ describe("staff recruitment admin api", () => {
     );
     expect(apiClient.delete).toHaveBeenCalledWith(
       "api/v1/admin/staff-recruitments/12/reviewers/2099999999",
-    );
-  });
-
-  it("reads every interviewer's answers of an applicant without caching", async () => {
-    const records = [
-      { interviewer_id: 2099999999, interviewer_name: "가상 운영진 A", answers: [], extra_answers: [] },
-    ];
-    mockedGet.mockReturnValue(response(records));
-
-    await expect(getStaffInterviewerRecords(12, 9)).resolves.toEqual(records);
-    expect(apiClient.get).toHaveBeenCalledWith(
-      "api/v1/admin/staff-recruitments/12/interviews/9/interviewer-records",
-      { cache: "no-store" },
     );
   });
 
