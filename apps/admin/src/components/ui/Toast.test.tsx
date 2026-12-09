@@ -37,6 +37,7 @@ describe("Toast", () => {
     expect(screen.getByRole("alert").querySelector("button")).toBeNull();
     fireEvent.click(screen.getAllByRole("button", { name: "알림 닫기" })[0]);
     expect(screen.queryByText("저장했습니다.")).toBeNull();
+    screen.getByRole("button", { name: "저장" }).focus();
     act(() => toast.success("다음 저장 완료"));
     expect(screen.queryByText("저장하지 못했습니다.")).toBeNull();
   });

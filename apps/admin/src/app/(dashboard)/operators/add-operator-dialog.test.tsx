@@ -119,7 +119,7 @@ describe("AddOperatorDialog", () => {
       target: { value: "20260002" },
     });
     selectValue("소속 팀", "회장단");
-    selectValue("직책 (선택)", "회장");
+    selectValue("직책", "회장");
     fireEvent.click(screen.getByRole("button", { name: "추가" }));
 
     await waitFor(() =>
@@ -147,7 +147,7 @@ describe("AddOperatorDialog", () => {
       />,
     );
 
-    selectValue("직책 (선택)", "회장");
+    selectValue("직책", "회장");
 
     const addButton = screen.getByRole("button", {
       name: "추가",
