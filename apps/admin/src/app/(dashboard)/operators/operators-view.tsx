@@ -26,7 +26,7 @@ import { AddOperatorDialog } from "./add-operator-dialog";
 import { deleteOperator, fetchOperators, updateOperator, updateOperatorProfileImage } from "./api";
 import { columns } from "./columns";
 import { canEditOperator, canShowOperatorActions } from "./operator-permissions";
-import { Operator, OperatorSemesterLabel } from "./types";
+import { Operator, OperatorSemesterLabel, TeamLeaderAssignment } from "./types";
 
 interface OperatorEditForm {
   title: string;
@@ -39,6 +39,7 @@ interface OperatorEditForm {
 
 interface OperatorsViewProps {
   initialData: Operator[];
+  teamLeaders?: TeamLeaderAssignment[];
   availableDepartments?: string[];
   availableTitles?: string[];
   currentSemester: OperatorSemesterLabel;
@@ -59,6 +60,7 @@ const isLeadershipTitle = (title: string | undefined) =>
 
 export function OperatorsView({
   initialData,
+  teamLeaders = [],
   availableDepartments,
   availableTitles,
   currentSemester,
@@ -278,6 +280,24 @@ export function OperatorsView({
       (isLeadershipTitle(editTarget.title) ||
         isLeadershipTitle(editForm.title.trim())),
   );
+  const normalizedEditDepartment = normalizeClubDepartment(editForm.department);
+  const teamLeaderAssignmentChanged = Boolean(
+    editTarget &&
+      (editForm.title.trim() !== editTarget.title ||
+        normalizedEditDepartment !== normalizeClubDepartment(editTarget.department)),
+  );
+  const blockedTeamLeaderAssignment = Boolean(
+    editTarget &&
+      teamLeaderAssignmentChanged &&
+      editForm.title.trim() === "팀장" &&
+      teamLeaders.some(
+        (operator) =>
+          operator.id !== editTarget.id &&
+          operator.actYear === editTarget.actYear &&
+          operator.actSemester === editTarget.actSemester &&
+          normalizeClubDepartment(operator.department) === normalizedEditDepartment,
+      ),
+  );
 
   return (
     <div className="space-y-6 p-4 sm:p-6 md:p-8">
@@ -317,6 +337,7 @@ export function OperatorsView({
           isIncumbentPresident={isIncumbentPresident}
           availableDepartments={departmentOptions}
           availableTitles={titleOptions}
+          teamLeaders={teamLeaders}
         />
       )}
 
@@ -417,6 +438,11 @@ export function OperatorsView({
                     회장·부회장 직책 지정은 현 회장만 할 수 있습니다.
                   </p>
                 )}
+                {blockedTeamLeaderAssignment && (
+                  <p className="text-destructive text-xs">
+                    해당 학기와 부서에 이미 팀장이 지정되어 있습니다.
+                  </p>
+                )}
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="op-department">부서</Label>
@@ -507,7 +533,7 @@ export function OperatorsView({
             </Button>
             <Button
               onClick={handleUpdateSubmit}
-              disabled={isSubmitting || blockedLeadershipTitleChange}
+              disabled={isSubmitting || blockedLeadershipTitleChange || blockedTeamLeaderAssignment}
             >
               {isSubmitting ? "저장 중..." : "저장"}
             </Button>

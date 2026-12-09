@@ -29,7 +29,8 @@ export function processOperators(
     mainSemesterLabels = new Set<string>(),
   }: ProcessOperatorsOptions,
 ): OperatorListResult {
-  let content = [...operators].sort(compareSemesterDesc);
+  const allOperators = [...operators].sort(compareSemesterDesc);
+  let content = [...allOperators];
 
   if (semester === "그 외") {
     content = content.filter((item) => {
@@ -44,7 +45,6 @@ export function processOperators(
   const availableTitles = Array.from(
     new Set(content.map((operator) => operator.title.trim()).filter(Boolean)),
   ).sort((a, b) => a.localeCompare(b, "ko"));
-
   const normalizedSearch = search?.trim().toLowerCase();
   if (normalizedSearch) {
     content = content.filter((operator) =>
@@ -77,8 +77,18 @@ export function processOperators(
   const totalPages = Math.ceil(totalElements / pageSize);
   const from = currentPage * pageSize;
 
+  const teamLeaders = allOperators
+    .filter((operator) => operator.title.trim() === "팀장")
+    .map(({ id, department, actYear, actSemester }) => ({
+      id,
+      department,
+      actYear,
+      actSemester,
+    }));
+
   return {
     content: content.slice(from, from + pageSize),
+    teamLeaders,
     availableDepartments,
     availableTitles,
     totalElements,
