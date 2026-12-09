@@ -55,7 +55,12 @@ describe("staff recruitment admin api", () => {
   });
 
   it("confirms interview results before staff registration", async () => {
-    const board = { slot_minutes: 30, cards: [], results_finalized: true };
+    const board = {
+      slot_minutes: 30,
+      cards: [],
+      results_finalized: true,
+      staff_registration_completed: false,
+    };
     mockedPost.mockReturnValue(response(board));
 
     await expect(finalizeStaffInterviewResults(12)).resolves.toEqual(board);

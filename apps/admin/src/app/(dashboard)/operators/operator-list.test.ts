@@ -64,6 +64,8 @@ describe("processOperators", () => {
       "나람",
     ]);
     expect(result.totalElements).toBe(3);
+    expect(result.availableDepartments).toEqual(["개발팀", "기획팀"]);
+    expect(result.availableTitles).toEqual(["팀원", "팀장"]);
 
     expect(
       processOperators(operators, {

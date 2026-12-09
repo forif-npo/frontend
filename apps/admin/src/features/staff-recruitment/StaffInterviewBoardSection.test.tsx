@@ -56,6 +56,7 @@ describe("StaffInterviewBoardSection", () => {
     jest.mocked(getStaffInterviewBoard).mockResolvedValue({
       slot_minutes: 30,
       results_finalized: false,
+      staff_registration_completed: false,
       cards: [
         {
           application_id: 1,

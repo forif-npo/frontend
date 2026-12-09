@@ -13,6 +13,7 @@ describe("registrationResultMessage", () => {
         registered: ["가", "나"],
         already_members: [],
         withdrawn: [],
+        already_completed: false,
       }),
     ).toBe("2027년 1학기 운영진 명단에 2명을 올렸습니다.");
   });
@@ -25,6 +26,7 @@ describe("registrationResultMessage", () => {
         registered: [],
         already_members: ["다"],
         withdrawn: ["라"],
+        already_completed: false,
       }),
     ).toBe(
       "2027년 1학기 운영진 명단에 새로 올린 사람이 없습니다. 이미 명단에 있음: 다 탈퇴해 올리지 못함: 라",
