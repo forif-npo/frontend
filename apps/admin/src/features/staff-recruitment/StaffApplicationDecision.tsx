@@ -66,7 +66,7 @@ export function StaffApplicationDecision({
         `${next.applicant_name}님을 ${interviewStatusTitle(next.status)} 처리했습니다.`,
       );
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setBusy(false);
     }

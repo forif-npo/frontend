@@ -43,7 +43,7 @@ export function StaffRecruitmentManageView({ currentSemester }: { currentSemeste
     try {
       setItems(await getStaffRecruitments());
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setLoading(false);
     }
@@ -91,7 +91,7 @@ export function StaffRecruitmentManageView({ currentSemester }: { currentSemeste
           await deleteStaffInterviewPlan(recruitmentId);
         }
       } catch (error) {
-        toast.error(
+        toast.inlineError(
           `모집은 저장했지만 면접 일정을 저장하지 못했습니다. 수정에서 다시 저장해 주세요. (${await handleApiError(error)})`,
         );
         setDialogOpen(false);
@@ -144,7 +144,7 @@ export function StaffRecruitmentManageView({ currentSemester }: { currentSemeste
       toast.success(`모집을 ${actionLabel}했습니다.`);
       await load();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmitting(false);
     }
@@ -250,7 +250,7 @@ export function StaffRecruitmentManageView({ currentSemester }: { currentSemeste
                               await getStaffInterviewPlan(item.recruitment_id),
                             );
                           } catch (error) {
-                            toast.error(await handleApiError(error));
+                            toast.inlineError(await handleApiError(error));
                             return;
                           }
                           setEditTarget(item);

@@ -1,4 +1,4 @@
-import type { Participant, Team } from "@core/types/hackathon";
+import type { CompetitionType, Participant, Team } from "@core/types/hackathon";
 
 export const PARTICIPANT_STATUS_LABELS: Record<Participant["status"], string> =
   {
@@ -18,6 +18,7 @@ export function formatDate(value?: string) {
 }
 
 export type CriterionForm = {
+  competition_type: CompetitionType;
   name: string;
   description: string;
   max_score: string;
@@ -32,6 +33,7 @@ export type AwardForm = {
 };
 
 export const EMPTY_CRITERION: CriterionForm = {
+  competition_type: "HACKATHON",
   name: "",
   description: "",
   max_score: "10",

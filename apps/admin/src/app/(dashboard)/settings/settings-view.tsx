@@ -21,23 +21,23 @@ export function SettingsView() {
     if (isSubmitting) return;
 
     if (!currentPassword || !newPassword || !passwordConfirmation) {
-      toast.error("모든 비밀번호 항목을 입력해주세요.");
+      toast.inlineError("모든 비밀번호 항목을 입력해주세요.");
       return;
     }
     if (currentPassword === newPassword) {
-      toast.error("새 비밀번호는 현재 비밀번호와 달라야 합니다.");
+      toast.inlineError("새 비밀번호는 현재 비밀번호와 달라야 합니다.");
       return;
     }
     const passwordValidation = passwordSchema.safeParse(newPassword);
     if (!passwordValidation.success) {
-      toast.error(
+      toast.inlineError(
         passwordValidation.error.issues[0]?.message ??
           "비밀번호 형식이 올바르지 않습니다.",
       );
       return;
     }
     if (newPassword !== passwordConfirmation) {
-      toast.error("새 비밀번호와 확인 비밀번호가 일치하지 않습니다.");
+      toast.inlineError("새 비밀번호와 확인 비밀번호가 일치하지 않습니다.");
       return;
     }
 
@@ -50,7 +50,7 @@ export function SettingsView() {
       toast.success("비밀번호가 변경되었습니다. 다시 로그인해주세요.");
       await signOutAction();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
       setIsSubmitting(false);
     }
   };

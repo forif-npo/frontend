@@ -7,7 +7,7 @@ jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: jest.fn(), refresh: mockRefresh }),
 }));
 jest.mock("@/components/ui/Toast", () => ({
-  toast: { error: jest.fn(), success: jest.fn() },
+  toast: { inlineError: jest.fn(), success: jest.fn() },
 }));
 jest.mock("@/components/ui/ConfirmDialog", () => ({
   confirmDialog: jest.fn(),
@@ -158,7 +158,7 @@ const mockedUpdateMemberInfo = updateMemberInfo as unknown as {
   mockReset: () => void;
   mockResolvedValue: (value: undefined) => void;
 };
-const mockedToastError = toast.error as unknown as { mockReset: () => void };
+const mockedToastError = toast.inlineError as unknown as { mockReset: () => void };
 
 function renderMembersView(currentSemester = "26-2") {
   return render(
@@ -237,7 +237,7 @@ describe("MembersView", () => {
       screen.getByRole("button", { name: "재등록원 명부 다운로드" }),
     );
     await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith(
+      expect(toast.inlineError).toHaveBeenCalledWith(
         "다운로드할 재등록원이 없습니다.",
       ),
     );
@@ -253,7 +253,7 @@ describe("MembersView", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "재등록원 명부 다운로드" }),
     );
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("가상 오류"));
+    await waitFor(() => expect(toast.inlineError).toHaveBeenCalledWith("가상 오류"));
     expect(
       (
         screen.getByRole("button", {
@@ -349,7 +349,7 @@ describe("MembersView", () => {
     fireEvent.click(screen.getByRole("button", { name: "저장" }));
 
     expect(updateMemberInfo).not.toHaveBeenCalled();
-    expect(toast.error).toHaveBeenCalledWith(
+    expect(toast.inlineError).toHaveBeenCalledWith(
       "학과와 전화번호를 모두 입력해주세요.",
     );
   });

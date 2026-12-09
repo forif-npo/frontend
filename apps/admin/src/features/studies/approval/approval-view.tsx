@@ -121,7 +121,7 @@ export function ApprovalView({
       const detail = await fetchStudyDetail(study.id);
       setReviewDetail(detail);
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsReviewLoading(false);
     }
@@ -134,7 +134,7 @@ export function ApprovalView({
       closeReviewDialog();
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmittingStudyId(null);
     }
@@ -167,7 +167,7 @@ export function ApprovalView({
       closeReviewDialog();
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmittingStudyId(null);
     }
@@ -189,7 +189,7 @@ export function ApprovalView({
     router.refresh();
 
     if (failed) {
-      toast.error(
+      toast.inlineError(
         `일부 요청을 처리하지 못했습니다. ${await handleApiError(failed.reason)}`,
       );
       return;

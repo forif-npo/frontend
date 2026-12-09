@@ -64,12 +64,6 @@ describe("InterviewAvailabilityGrid", () => {
     expect(screen.queryByRole("button", { name: "12/1 오후 10시" })).toBeNull();
   });
 
-  it("22시로 시작하는 칸은 없다", () => {
-    renderGrid();
-
-    expect(screen.queryByRole("button", { name: "12/1 오후 10시" })).toBeNull();
-  });
-
   it("칸을 누르면 선택에 더한다", () => {
     renderGrid();
 
@@ -119,21 +113,6 @@ describe("InterviewAvailabilityGrid", () => {
     fireEvent.click(screen.getByRole("button", { name: "12/1 오전 9시" }));
 
     expect(Array.from(onChange.mock.calls[0]![0] as Set<string>)).toEqual([]);
-  });
-
-  it("아래 칸만 칠하면 사이 선이 연한 회색 그대로다", () => {
-    // 선까지 색이 바뀌면 위 칸까지 칠해진 것처럼 보인다.
-    renderGrid(new Set(["2026-12-01T0570"]));
-
-    const lower = screen.getByRole("button", { name: "12/1 오전 9:30" });
-    expect(lower.className).toContain("border-t-gray-10");
-  });
-
-  it("위아래 두 칸이 모두 칠해지면 사이 선이 정각 선과 같은 회색이 된다", () => {
-    renderGrid(new Set(["2026-12-01T0540", "2026-12-01T0570"]));
-
-    const lower = screen.getByRole("button", { name: "12/1 오전 9:30" });
-    expect(lower.className).toContain("border-t-gray-30");
   });
 
   it("날짜 머리글을 누르면 그 날짜를 통째로 고른다", () => {

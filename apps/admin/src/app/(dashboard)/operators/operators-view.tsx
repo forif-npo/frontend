@@ -26,7 +26,7 @@ import { AddOperatorDialog } from "./add-operator-dialog";
 import { deleteOperator, fetchOperators, updateOperator, updateOperatorProfileImage } from "./api";
 import { columns } from "./columns";
 import { canEditOperator, canShowOperatorActions } from "./operator-permissions";
-import { Operator, OperatorSemesterLabel } from "./types";
+import { Operator, OperatorSemesterLabel, TeamLeaderAssignment } from "./types";
 
 interface OperatorEditForm {
   title: string;
@@ -39,6 +39,7 @@ interface OperatorEditForm {
 
 interface OperatorsViewProps {
   initialData: Operator[];
+  teamLeaders?: TeamLeaderAssignment[];
   availableDepartments?: string[];
   availableTitles?: string[];
   currentSemester: OperatorSemesterLabel;
@@ -59,6 +60,7 @@ const isLeadershipTitle = (title: string | undefined) =>
 
 export function OperatorsView({
   initialData,
+  teamLeaders = [],
   availableDepartments,
   availableTitles,
   currentSemester,
@@ -143,7 +145,7 @@ export function OperatorsView({
             ).content;
 
       if (operators.length === 0) {
-        toast.error("다운로드할 데이터가 없습니다.");
+        toast.inlineError("다운로드할 데이터가 없습니다.");
         return;
       }
 
@@ -163,7 +165,7 @@ export function OperatorsView({
       const date = new Date().toISOString().slice(0, 10);
       XLSX.writeFile(wb, `operators_${currentSemester}_${date}.xlsx`);
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsDownloading(false);
     }
@@ -211,7 +213,7 @@ export function OperatorsView({
     if (editForm.graduateYear.trim()) {
       const year = Number(editForm.graduateYear.trim());
       if (Number.isNaN(year)) {
-        toast.error("졸업년도는 숫자로 입력해주세요.");
+        toast.inlineError("졸업년도는 숫자로 입력해주세요.");
         return;
       }
       if (year !== editTarget.graduateYear) {
@@ -219,7 +221,7 @@ export function OperatorsView({
       }
     }
     if (Object.keys(body).length === 0 && !editForm.profileImage) {
-      toast.error("변경된 내용이 없습니다.");
+      toast.inlineError("변경된 내용이 없습니다.");
       return;
     }
 
@@ -235,7 +237,7 @@ export function OperatorsView({
       setEditTarget(null);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -259,7 +261,7 @@ export function OperatorsView({
       toast.success("운영진 이력이 삭제되었습니다.");
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -277,6 +279,24 @@ export function OperatorsView({
       editForm.title.trim() !== editTarget.title &&
       (isLeadershipTitle(editTarget.title) ||
         isLeadershipTitle(editForm.title.trim())),
+  );
+  const normalizedEditDepartment = normalizeClubDepartment(editForm.department);
+  const teamLeaderAssignmentChanged = Boolean(
+    editTarget &&
+      (editForm.title.trim() !== editTarget.title ||
+        normalizedEditDepartment !== normalizeClubDepartment(editTarget.department)),
+  );
+  const blockedTeamLeaderAssignment = Boolean(
+    editTarget &&
+      teamLeaderAssignmentChanged &&
+      editForm.title.trim() === "팀장" &&
+      teamLeaders.some(
+        (operator) =>
+          operator.id !== editTarget.id &&
+          operator.actYear === editTarget.actYear &&
+          operator.actSemester === editTarget.actSemester &&
+          normalizeClubDepartment(operator.department) === normalizedEditDepartment,
+      ),
   );
 
   return (
@@ -315,6 +335,9 @@ export function OperatorsView({
           onAdded={() => router.refresh()}
           targetSemesterLabel={currentSemester}
           isIncumbentPresident={isIncumbentPresident}
+          availableDepartments={departmentOptions}
+          availableTitles={titleOptions}
+          teamLeaders={teamLeaders}
         />
       )}
 
@@ -382,8 +405,7 @@ export function OperatorsView({
           <DialogHeader>
             <DialogTitle>운영진 정보 수정</DialogTitle>
             <DialogDescription>
-              {editTarget?.name} ({editTarget?.actYear}-
-              {editTarget?.actSemester}) 운영진의 정보를 수정해주세요.{" "}
+              운영진의 정보를 수정해주세요.{" "}
               {!canManageEditTarget &&
                 "소개, 사진, 졸업년도만 수정할 수 있습니다."}
             </DialogDescription>
@@ -414,6 +436,11 @@ export function OperatorsView({
                 {blockedLeadershipTitleChange && (
                   <p className="text-muted-foreground text-xs">
                     회장·부회장 직책 지정은 현 회장만 할 수 있습니다.
+                  </p>
+                )}
+                {blockedTeamLeaderAssignment && (
+                  <p className="text-destructive text-xs">
+                    해당 학기와 부서에 이미 팀장이 지정되어 있습니다.
                   </p>
                 )}
               </div>
@@ -460,7 +487,7 @@ export function OperatorsView({
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="op-graduate-year">졸업년도 (선택)</Label>
+              <Label htmlFor="op-graduate-year">졸업년도</Label>
               <Input
                 id="op-graduate-year"
                 placeholder="2027"
@@ -471,7 +498,7 @@ export function OperatorsView({
               />
             </div>
             <div className="flex flex-col gap-2">
-              <Label htmlFor="op-profile-image">프로필 사진 (선택)</Label>
+              <Label htmlFor="op-profile-image">프로필 사진</Label>
               <Input
                 id="op-profile-image"
                 type="file"
@@ -485,7 +512,7 @@ export function OperatorsView({
                     ) ||
                       file.size > 5 * 1024 * 1024)
                   ) {
-                    toast.error(
+                    toast.inlineError(
                       "프로필 사진은 5MB 이하의 JPG 또는 PNG 파일만 가능합니다.",
                     );
                     e.target.value = "";
@@ -506,7 +533,7 @@ export function OperatorsView({
             </Button>
             <Button
               onClick={handleUpdateSubmit}
-              disabled={isSubmitting || blockedLeadershipTitleChange}
+              disabled={isSubmitting || blockedLeadershipTitleChange || blockedTeamLeaderAssignment}
             >
               {isSubmitting ? "저장 중..." : "저장"}
             </Button>

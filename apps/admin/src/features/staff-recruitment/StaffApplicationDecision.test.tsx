@@ -5,7 +5,7 @@ import type { StaffInterviewSheet } from "@core/types/staff-recruitment";
 
 jest.mock("@core/utils/api-client", () => ({ handleApiError: jest.fn() }));
 jest.mock("@/components/ui/Toast", () => ({
-  toast: { success: jest.fn(), error: jest.fn() },
+  toast: { success: jest.fn(), inlineError: jest.fn() },
 }));
 jest.mock("./api", () => ({
   getStaffInterviewSheet: jest.fn(),

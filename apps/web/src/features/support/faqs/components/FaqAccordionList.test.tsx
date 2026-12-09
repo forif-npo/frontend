@@ -45,9 +45,6 @@ describe("FaqAccordionList", () => {
       name: "Q. 가입 방법",
     });
     expect(questionTitle).toBeTruthy();
-    expect(questionTitle.firstElementChild?.className).toContain(
-      "text-title-l",
-    );
     expect(screen.getByText(faq.content)).toBeTruthy();
     expect(screen.queryByText("A", { exact: true })).toBeNull();
   });

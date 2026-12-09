@@ -33,6 +33,10 @@ export function EvaluationPanel({
         <div className="border-divider-gray-light mt-2 border-t">
           {teams.map((team) => {
             const isEvaluated = evaluatedTeamIds.has(team.hackathon_team_id);
+            const hasCriteria = criteria.some(
+              (criterion) => criterion.competition_type === team.competition_type,
+            );
+            const typeLabel = team.competition_type === "IDEATHON" ? "아이디어톤" : "해커톤";
 
             return (
               <article
@@ -44,16 +48,17 @@ export function EvaluationPanel({
                     {team.name}
                   </Label>
                   <Body size="s" className="text-text-subtle mt-1">
-                    {team.topic || "주제 미정"}
+                    {typeLabel} · {team.topic || "주제 미정"}
                   </Body>
                 </div>
                 <Button
                   variant={isEvaluated ? "secondary" : "primary"}
                   size="x-small"
-                  disabled={isEvaluated}
+                  disabled={isEvaluated || !hasCriteria}
+                  title={!hasCriteria ? `${typeLabel} 평가 기준이 아직 등록되지 않았습니다.` : undefined}
                   onClick={() => onEvaluate(team)}
                 >
-                  {isEvaluated ? "평가 완료" : "평가하기"}
+                  {isEvaluated ? "평가 완료" : hasCriteria ? "평가하기" : "기준 미등록"}
                 </Button>
               </article>
             );

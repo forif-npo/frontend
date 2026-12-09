@@ -74,7 +74,7 @@ export function StudyApplicationsView({
       toast.success(`자율부원 신청을 ${label} 처리했습니다.`);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsDeciding(false);
     }
@@ -98,7 +98,7 @@ export function StudyApplicationsView({
             ).content;
 
       if (applications.length === 0) {
-        toast.error("다운로드할 데이터가 없습니다.");
+        toast.inlineError("다운로드할 데이터가 없습니다.");
         return;
       }
 
@@ -120,7 +120,7 @@ export function StudyApplicationsView({
       const date = new Date().toISOString().slice(0, 10);
       XLSX.writeFile(workbook, `study_applications_${date}.xlsx`);
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsDownloading(false);
     }

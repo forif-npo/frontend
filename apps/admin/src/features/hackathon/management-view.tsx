@@ -25,6 +25,8 @@ import {
   deleteAward,
   deleteCriterion,
   deleteTeam,
+  fetchCriteria,
+  fetchHackathonsBySemester,
   submitTeamEvaluation,
   updateAward,
   updateCriterion,
@@ -105,13 +107,19 @@ export function ManagementView({
   const teamName = (teamId: number) =>
     teams.find((t) => t.hackathon_team_id === teamId)?.name ?? `팀 ${teamId}`;
 
+  const scoringCriteria = scoringTeam
+    ? criteria.filter((criterion) => criterion.competition_type === scoringTeam.competition_type)
+    : [];
+
   /* ── 평가 기준 핸들러 ── */
   const openCreateCriterion = () => {
     setCriterionError(null);
     setEditingCriterion(null);
     setCriterionForm({
       ...EMPTY_CRITERION,
-      display_order: String(criteria.length + 1),
+      display_order: String(
+        criteria.filter((item) => item.competition_type === EMPTY_CRITERION.competition_type).length + 1,
+      ),
     });
     setCriterionOpen(true);
   };
@@ -120,6 +128,7 @@ export function ManagementView({
     setCriterionError(null);
     setEditingCriterion(criterion);
     setCriterionForm({
+      competition_type: criterion.competition_type,
       name: criterion.name ?? "",
       description: criterion.description ?? "",
       max_score: String(criterion.max_score ?? ""),
@@ -132,7 +141,7 @@ export function ManagementView({
   const submitCriterion = async () => {
     const displayOrder = Number(criterionForm.display_order);
     if (!criterionForm.name.trim()) {
-      setCriterionError("평가 기준 이름을 입력해주세요.");
+      setCriterionError("심사 기준명을 입력해주세요.");
       return;
     }
     if (Number.isNaN(displayOrder)) {
@@ -141,6 +150,7 @@ export function ManagementView({
     }
 
     const body: CriterionRequest = {
+      competition_type: criterionForm.competition_type,
       name: criterionForm.name.trim(),
       description: criterionForm.description.trim() || undefined,
       max_score: criterionForm.max_score
@@ -160,7 +170,69 @@ export function ManagementView({
       setCriterionOpen(false);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const importPreviousSemesterCriteria = async () => {
+    const previousYear = hackathon.held_semester === 1
+      ? hackathon.held_year - 1
+      : hackathon.held_year;
+    const previousSemester = hackathon.held_semester === 1 ? 2 : 1;
+    let importedCount = 0;
+
+    try {
+      setSubmitting(true);
+      const previousHackathons = await fetchHackathonsBySemester(previousYear, previousSemester);
+      const previousHackathon = previousHackathons[0];
+      if (!previousHackathon) {
+        toast.inlineError("직전 학기 대회를 찾을 수 없습니다.");
+        return;
+      }
+
+      const previousCriteria = await fetchCriteria(previousHackathon.hackathon_id);
+      if (previousCriteria.length === 0) {
+        toast.inlineError("직전 학기에 등록된 평가 기준이 없습니다.");
+        return;
+      }
+
+      const existingKeys = new Set(
+        criteria.map((criterion) => `${criterion.competition_type}:${criterion.name}`),
+      );
+      const nextOrder = {
+        HACKATHON: Math.max(0, ...criteria.filter((item) => item.competition_type === "HACKATHON").map((item) => item.display_order)),
+        IDEATHON: Math.max(0, ...criteria.filter((item) => item.competition_type === "IDEATHON").map((item) => item.display_order)),
+      };
+
+      for (const criterion of previousCriteria) {
+        const key = `${criterion.competition_type}:${criterion.name}`;
+        if (existingKeys.has(key)) continue;
+
+        nextOrder[criterion.competition_type] += 1;
+        await createCriterion(hackathonId, {
+          competition_type: criterion.competition_type,
+          name: criterion.name,
+          description: criterion.description,
+          max_score: criterion.max_score,
+          weight: criterion.weight,
+          display_order: nextOrder[criterion.competition_type],
+        });
+        existingKeys.add(key);
+        importedCount += 1;
+      }
+
+      if (importedCount === 0) {
+        toast.inlineError("불러올 새 평가 기준이 없습니다.");
+        return;
+      }
+
+      router.refresh();
+      toast.success(`${importedCount}개 평가 기준을 불러왔습니다.`);
+    } catch (error) {
+      if (importedCount > 0) router.refresh();
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmitting(false);
     }
@@ -174,7 +246,7 @@ export function ManagementView({
       setCriterionDeleteTarget(null);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmitting(false);
     }
@@ -184,8 +256,9 @@ export function ManagementView({
   const openScoring = (team: Team) => {
     setScoringError(null);
     setScoringTeam(team);
+    const teamCriteria = criteria.filter((criterion) => criterion.competition_type === team.competition_type);
     setScores(
-      Object.fromEntries(criteria.map((c) => [c.criterion_id, ""])) as Record<
+      Object.fromEntries(teamCriteria.map((c) => [c.criterion_id, ""])) as Record<
         number,
         string
       >,
@@ -194,12 +267,12 @@ export function ManagementView({
 
   const submitScoring = async () => {
     if (!scoringTeam) return;
-    if (criteria.length === 0) {
+    if (scoringCriteria.length === 0) {
       return;
     }
 
     const evaluationScores: EvaluationScore[] = [];
-    for (const criterion of criteria) {
+    for (const criterion of scoringCriteria) {
       const raw = scores[criterion.criterion_id];
       const value = Number(raw);
       if (raw === "" || Number.isNaN(value)) {
@@ -228,7 +301,7 @@ export function ManagementView({
       setScoringTeam(null);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmitting(false);
     }
@@ -284,7 +357,7 @@ export function ManagementView({
       setAwardOpen(false);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmitting(false);
     }
@@ -298,7 +371,7 @@ export function ManagementView({
       setAwardDeleteTarget(null);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmitting(false);
     }
@@ -313,7 +386,7 @@ export function ManagementView({
       setTeamDeleteTarget(null);
       router.refresh();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setSubmitting(false);
     }
@@ -361,6 +434,8 @@ export function ManagementView({
           <CriteriaTab
             criteria={criteria}
             onCreate={openCreateCriterion}
+            onImportPreviousSemester={() => void importPreviousSemesterCriteria()}
+            importing={submitting}
             onEdit={openEditCriterion}
             onDelete={setCriterionDeleteTarget}
           />
@@ -397,6 +472,7 @@ export function ManagementView({
         open={criterionOpen}
         onOpenChange={setCriterionOpen}
         isEdit={editingCriterion !== null}
+        criteria={criteria}
         form={criterionForm}
         setForm={setCriterionForm}
         submitting={submitting}
@@ -419,7 +495,7 @@ export function ManagementView({
 
       <ScoringDialog
         team={scoringTeam}
-        criteria={criteria}
+        criteria={scoringCriteria}
         scores={scores}
         setScores={setScores}
         submitting={submitting}

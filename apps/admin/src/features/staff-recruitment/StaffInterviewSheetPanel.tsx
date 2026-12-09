@@ -70,7 +70,7 @@ export function StaffInterviewSheetPanel({
       } catch (error) {
         if (!cancelled) {
           if (isAccessDenied(error)) onAccessDenied?.();
-          else toast.error(await handleApiError(error));
+          else toast.inlineError(await handleApiError(error));
           onClose();
         }
       }
@@ -99,7 +99,7 @@ export function StaffInterviewSheetPanel({
       return true;
     } catch (error) {
       if (isAccessDenied(error)) onAccessDenied?.();
-      else toast.error(await handleApiError(error));
+      else toast.inlineError(await handleApiError(error));
       return false;
     }
   };

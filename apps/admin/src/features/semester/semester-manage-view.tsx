@@ -51,7 +51,7 @@ export function SemesterManageView({
       setSemesters(list);
       setCandidates(admins);
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsLoading(false);
     }
@@ -80,7 +80,7 @@ export function SemesterManageView({
         String(result.designated_next_president_user_id ?? currentUserId),
       );
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -89,7 +89,7 @@ export function SemesterManageView({
   const handleConfirm = async () => {
     if (!preview || isSubmitting || !isIncumbentPresident) return;
     if (!nextPresidentId) {
-      toast.error("차기 회장을 지정해주세요.");
+      toast.inlineError("차기 회장을 지정해주세요.");
       return;
     }
     setIsSubmitting(true);
@@ -110,7 +110,7 @@ export function SemesterManageView({
       setSelectedLabel("");
       await fetchAll();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsSubmitting(false);
     }

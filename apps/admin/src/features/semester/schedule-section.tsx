@@ -182,7 +182,7 @@ export function ScheduleSection({
       setOpenPhases(open);
       setSavedPhases(new Set(items.map((item) => item.phase)));
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsLoading(false);
     }
@@ -208,7 +208,7 @@ export function ScheduleSection({
           Boolean(form.startHour) &&
           Boolean(form.startMinute);
         if (!filled && (form.startDate || form.startHour || form.startMinute)) {
-          toast.error(
+          toast.inlineError(
             `${SEMESTER_PHASE_LABELS[phase]}의 날짜와 시간을 모두 입력해주세요.`,
           );
           return;
@@ -249,7 +249,7 @@ export function ScheduleSection({
           form.endHour ||
           form.endMinute)
       ) {
-        toast.error(
+        toast.inlineError(
           `${SEMESTER_PHASE_LABELS[phase]}의 시작·종료 날짜와 시간을 모두 입력하거나 모두 비워주세요.`,
         );
         return;
@@ -292,7 +292,7 @@ export function ScheduleSection({
       );
       await fetchSchedules();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      toast.inlineError(await handleApiError(error));
     } finally {
       setIsSubmitting(false);
     }

@@ -115,7 +115,7 @@ jest.mock("../api", () => ({
 }));
 jest.mock("@core/utils/api-client", () => ({ handleApiError: jest.fn() }));
 jest.mock("@/components/ui/Toast", () => ({
-  toast: { error: jest.fn(), success: jest.fn() },
+  toast: { inlineError: jest.fn(), success: jest.fn() },
 }));
 import { handleApiError } from "@core/utils/api-client";
 import { toast } from "@/components/ui/Toast";
@@ -188,7 +188,7 @@ function renderApprovalView(includeProcessed = false) {
 
 describe("ApprovalView", () => {
   beforeEach(() => {
-    jest.mocked(toast.error).mockClear();
+    jest.mocked(toast.inlineError).mockClear();
     jest.mocked(toast.success).mockClear();
     mockRefresh.mockReset();
     mockPush.mockReset();
@@ -216,7 +216,7 @@ describe("ApprovalView", () => {
       expect(approveStudy).toHaveBeenCalledWith(20);
     });
     expect(mockRefresh).toHaveBeenCalledTimes(1);
-    expect(toast.error).toHaveBeenCalledWith(
+    expect(toast.inlineError).toHaveBeenCalledWith(
       "일부 요청을 처리하지 못했습니다. 서버 오류",
     );
   });
@@ -256,7 +256,7 @@ describe("ApprovalView", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "상세 검토" })[0]);
 
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith("서버 오류");
+      expect(toast.inlineError).toHaveBeenCalledWith("서버 오류");
     });
     expect(approveStudy).not.toHaveBeenCalled();
   });

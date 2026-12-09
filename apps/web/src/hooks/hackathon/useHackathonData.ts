@@ -281,12 +281,20 @@ export const useHackathonData = (
 
   const fetchCriteria = useCallback(async () => {
     if (!hackathonId) return [];
-    const res = await apiClient
-      .get(`api/v1/hackathons/${hackathonId}/criteria`, {
-        searchParams: { size: "100" },
-      })
-      .json<ApiResponse<CursorPageResponse<Criterion>>>();
-    return res.data?.content ?? [];
+    const criteria: Criterion[] = [];
+    let page = 0;
+    let totalPages = 1;
+    while (page < totalPages) {
+      const res = await apiClient
+        .get(`api/v1/hackathons/${hackathonId}/criteria`, {
+          searchParams: { page: String(page), size: "100" },
+        })
+        .json<ApiResponse<CursorPageResponse<Criterion>>>();
+      criteria.push(...(res.data?.content ?? []));
+      totalPages = res.data?.total_pages ?? page + 1;
+      page += 1;
+    }
+    return criteria;
   }, [hackathonId]);
 
   const submitEvaluation = useCallback(

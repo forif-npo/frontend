@@ -58,6 +58,7 @@ export function ProductEditDialog({
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [inlineError, setInlineError] = useState<string | null>(null);
 
   // 다이얼로그가 열릴 때마다 대상 서비스 값으로 초기화
   useEffect(() => {
@@ -65,6 +66,7 @@ export function ProductEditDialog({
     setForm(toForm(product));
     setThumbnailFile(null);
     setPreviewUrl(null);
+    setInlineError(null);
   }, [product]);
 
   // 미리보기 objectURL 정리
@@ -89,11 +91,11 @@ export function ProductEditDialog({
       return;
     }
     if (!file.type.startsWith("image/")) {
-      toast.error("이미지 파일만 등록할 수 있습니다.");
+      setInlineError("이미지 파일만 등록할 수 있습니다.");
       return;
     }
     if (file.size > MAX_THUMBNAIL_BYTES) {
-      toast.error("이미지 크기는 5MB 이하여야 합니다.");
+      setInlineError("이미지 크기는 5MB 이하여야 합니다.");
       return;
     }
     setThumbnailFile(file);
@@ -116,7 +118,7 @@ export function ProductEditDialog({
       await onSaved();
       onClose();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      setInlineError(await handleApiError(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -130,7 +132,7 @@ export function ProductEditDialog({
       !form.oneLiner.trim() ||
       !form.description.trim()
     ) {
-      toast.error("이름, 한 줄 소개, 상세 소개는 비울 수 없습니다.");
+      setInlineError("이름, 한 줄 소개, 상세 소개는 비울 수 없습니다.");
       return;
     }
 
@@ -162,7 +164,7 @@ export function ProductEditDialog({
 
     const hasInfoChange = Object.keys(body).length > 0;
     if (!hasInfoChange && !thumbnailFile) {
-      toast.error("변경된 내용이 없습니다.");
+      setInlineError("변경된 내용이 없습니다.");
       return;
     }
 
@@ -178,7 +180,7 @@ export function ProductEditDialog({
       await onSaved();
       onClose();
     } catch (error) {
-      toast.error(await handleApiError(error));
+      setInlineError(await handleApiError(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -341,6 +343,11 @@ export function ProductEditDialog({
               </div>
             </div>
 
+            {inlineError && (
+              <p role="alert" className="text-destructive text-sm">
+                {inlineError}
+              </p>
+            )}
             <DialogFooter>
               <Button
                 variant="outline"

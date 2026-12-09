@@ -14,8 +14,14 @@ export type Operator = {
   graduateYear: number | null;
 };
 
+export type TeamLeaderAssignment = Pick<
+  Operator,
+  "id" | "department" | "actYear" | "actSemester"
+>;
+
 export type OperatorListResult = {
   content: Operator[];
+  teamLeaders: TeamLeaderAssignment[];
   availableDepartments: string[];
   availableTitles: string[];
   totalElements: number;
