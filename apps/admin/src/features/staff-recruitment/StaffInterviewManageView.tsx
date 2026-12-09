@@ -185,12 +185,6 @@ export function StaffInterviewManageView({
     });
   }, [recruitmentId]);
 
-  const denyPresidentAccess = useCallback(() => {
-    if (activeRecruitmentId.current !== recruitmentId) return;
-    presidentAccessDenied.current = true;
-    setPresidentFeaturesEnabled(false);
-  }, [recruitmentId]);
-
   const canManageAsPresident = isPresidentTeam && presidentFeaturesEnabled;
 
   if (loadError?.recruitmentId === recruitmentId) {
@@ -254,7 +248,6 @@ export function StaffInterviewManageView({
         questionsVersion={questionsVersion}
         requiredQuestionIds={new Set(round.questions.filter((question) => question.required).map((question) => question.question_id))}
         onAccessDenied={denyAccess}
-        onPresidentAccessDenied={denyPresidentAccess}
       />
     </div>
   );

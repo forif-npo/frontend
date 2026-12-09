@@ -16,7 +16,6 @@ jest.mock("./api", () => ({
   getStaffInterviewBoard: jest.fn(),
   getStaffInterviewSheet: jest.fn(),
   getStaffApplicationDetail: jest.fn(),
-  getStaffInterviewerRecords: jest.fn(),
 }));
 
 import { getStaffApplicationDetail, getStaffInterviewBoard, getStaffInterviewSheet } from "./api";
@@ -88,7 +87,7 @@ describe("StaffInterviewBoardSection", () => {
     expect(screen.queryByRole("button", { name: "기타 질문 2번 지우기" })).toBeNull();
   });
 
-  it("keeps result and comparison controls for the president team", async () => {
+  it("keeps result controls for the president team and shows only own answers", async () => {
     renderBoard(true);
     const card = await screen.findByRole("button", { name: "지원자 면접 기록 열기" });
 
@@ -97,7 +96,7 @@ describe("StaffInterviewBoardSection", () => {
     expect(card.closest("article")?.getAttribute("draggable")).toBe("true");
 
     fireEvent.click(card);
-    expect(await screen.findByRole("tab", { name: "면접관별 비교" })).not.toBeNull();
+    expect(screen.queryByRole("tab", { name: "면접관별 비교" })).toBeNull();
     expect(screen.getByRole("button", { name: "불합격" })).not.toBeNull();
   });
 });

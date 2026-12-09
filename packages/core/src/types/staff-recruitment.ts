@@ -202,14 +202,6 @@ export interface StaffInterviewExtraQuestion {
   can_edit: boolean;
 }
 
-/** 회장단 비교용. 면접관 한 명의 답변이고 질문 내용은 기록지의 질문 ID로 찾는다. */
-export interface StaffInterviewerRecord {
-  interviewer_id: number;
-  interviewer_name: string | null;
-  answers: { question_id: number; answer: string }[];
-  extra_answers: { extra_question_id: number; answer: string }[];
-}
-
 /**
  * 면접자 한 명의 기록지. 질문은 면접관이 함께 보고 답변은 조회한 사람 본인의 것만 담긴다.
  * 지원서 내용은 지원서 상세 API로 따로 읽는다.

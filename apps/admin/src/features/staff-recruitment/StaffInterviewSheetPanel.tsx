@@ -10,7 +10,6 @@ import { confirmDialog } from "@/components/ui/ConfirmDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/list/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/Toast";
 import { InlineLoadingState } from "@ui/components/server";
@@ -18,12 +17,11 @@ import { addStaffInterviewExtraQuestion, deleteStaffInterviewExtraQuestion, getS
 import { createSerialQueue, formatInterviewSlot, interviewStatusTitle } from "./interview-board";
 import { StaffApplicationAnswerList } from "./StaffApplicationAnswerList";
 import { StaffApplicantInfoTable } from "./StaffApplicantInfoTable";
-import { StaffInterviewComparison } from "./StaffInterviewComparison";
 
 /**
  * 면접자 한 명의 기록지. 지원서 내용, 공통·1지망·2지망 질문, 기타 질문 순으로 놓고
  * 질문마다 답변 칸을 둔다. 답변은 칸에서 벗어날 때 저장한다.
- * 답변 칸에는 본인 답변만 나오고, 회장단만 다른 면접관의 답변을 비교해 본다.
+ * 답변 칸에는 본인 답변만 나온다.
  */
 export function StaffInterviewSheetPanel({
   recruitmentId,
@@ -35,7 +33,6 @@ export function StaffInterviewSheetPanel({
   onClose,
   onStatusChange,
   onAccessDenied,
-  onPresidentAccessDenied,
 }: {
   recruitmentId: number;
   /** null이면 닫혀 있다. */
@@ -47,7 +44,6 @@ export function StaffInterviewSheetPanel({
   resultsFinalized: boolean;
   onClose: () => void;
   onAccessDenied?: () => void;
-  onPresidentAccessDenied?: () => void;
   /** 상태 변경은 보드가 맡는다. 성공하면 바뀐 기록지를 돌려준다. */
   onStatusChange: (applicationId: number, status: StaffInterviewStatus) => Promise<StaffInterviewSheet | null>;
 }) {
@@ -218,28 +214,7 @@ export function StaffInterviewSheetPanel({
                 <StaffApplicationAnswerList detail={application} requiredQuestionIds={requiredQuestionIds} />
               </section>
 
-              {isPresidentTeam ? (
-                <Tabs key={sheet.application_id} defaultValue="mine">
-                  <TabsList>
-                    <TabsTrigger value="mine">내 기록</TabsTrigger>
-                    <TabsTrigger value="compare">면접관별 비교</TabsTrigger>
-                  </TabsList>
-                  {/* 비교를 보는 동안에도 적던 답변이 사라지지 않게 내 기록은 계속 띄워 둔다. */}
-                  <TabsContent value="mine" forceMount className="mt-6 data-[state=inactive]:hidden">
-                    {myRecords}
-                  </TabsContent>
-                  <TabsContent value="compare" className="mt-6">
-                    <StaffInterviewComparison
-                      recruitmentId={recruitmentId}
-                      sheet={sheet}
-                      onAccessDenied={onAccessDenied}
-                      onPresidentAccessDenied={onPresidentAccessDenied}
-                    />
-                  </TabsContent>
-                </Tabs>
-              ) : (
-                myRecords
-              )}
+              {myRecords}
             </div>
 
             {isPresidentTeam && (
