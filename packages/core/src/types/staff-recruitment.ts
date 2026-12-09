@@ -153,8 +153,13 @@ export interface StaffInterviewQuestion {
 /** 면접 진행 상태. 보드의 네 칸과 같다. */
 export type StaffInterviewStatus = "BEFORE" | "DONE" | "PASSED" | "FAILED";
 
-/** 합격자에게 배정한 부서. 지원자의 1지망·2지망 중 하나다. */
+/** 합격자에게 배정한 부서. */
 export interface StaffInterviewPassedDepartment {
+  department_id: number;
+  department_name: string;
+}
+
+export interface StaffInterviewAssignableDepartment {
   department_id: number;
   department_name: string;
 }
@@ -221,6 +226,8 @@ export interface StaffInterviewSheet {
   extra_questions: StaffInterviewExtraQuestion[];
   /** 합격이 아니면 null이다. */
   passed_department: StaffInterviewPassedDepartment | null;
+  /** 합격 처리에서 선택할 수 있는 모집 회차의 부서 목록. */
+  assignable_departments?: StaffInterviewAssignableDepartment[];
   results_finalized: boolean;
 }
 

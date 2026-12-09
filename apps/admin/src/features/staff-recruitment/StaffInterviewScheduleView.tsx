@@ -9,6 +9,7 @@ import { formatStaffRecruitmentTitle } from "@core/staff-recruitment";
 import { availableApplicantsBySlot, hasNoOverlap, interviewSlotStarts, toInterviewSlotKeys, toInterviewSlotRequest } from "@core/staff-interview";
 import { clockTimeToMinute, formatSlotDate, formatSlotRange, minuteToClockTime, parseTimeSlotKey, timeSlotKey } from "@core/time-slot";
 import { handleApiError } from "@core/utils/api-client";
+import { InlineLoadingState } from "@ui/components/server";
 import { PageHeader } from "@/components/page-header";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/list/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
@@ -102,7 +103,13 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
     return <div className="text-muted-foreground p-8 text-center">{loadError}</div>;
   }
   if (!schedule) {
-    return <div className="text-muted-foreground p-8 text-center">면접 일정을 불러오는 중입니다.</div>;
+    return (
+      <InlineLoadingState
+        message="면접 일정을 불러오는 중입니다."
+        className="p-8"
+        textToneClassName="text-muted-foreground"
+      />
+    );
   }
 
   const { plan, applicants } = schedule;
@@ -155,7 +162,7 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
               )
             }
           >
-            {hostDirty ? "가능 시간 저장" : "저장됨"}
+            저장
           </Button>
         </div>
         <TimeSlotGrid

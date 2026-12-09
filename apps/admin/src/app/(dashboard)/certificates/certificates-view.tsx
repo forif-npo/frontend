@@ -755,7 +755,12 @@ export function CertificatesView({
             <div className="flex flex-col gap-2">
               <Label>현재 등록된 서명</Label>
               {isSignatureLoading ? (
-                <p className="text-muted-foreground text-sm">불러오는 중...</p>
+                <InlineLoadingState
+                  message="불러오는 중..."
+                  className="py-0"
+                  textAlign="left"
+                  textToneClassName="text-muted-foreground"
+                />
               ) : signatureUrl ? (
                 <div className="bg-surface-gray-subtler rounded-md border p-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -10,6 +10,7 @@ import { CircleMinus, CirclePlus, Loader2, Search } from "lucide-react";
 import { useState } from "react";
 import { DIFFICULTY_OPTIONS, WEEK_DAY_OPTIONS } from "../constants";
 import type { Study, StudyEditForm } from "../types";
+import { InlineLoadingState } from "@ui/components/server";
 
 interface StudyEditDialogProps {
   open: boolean;
@@ -83,10 +84,13 @@ export function StudyEditDialog(props: StudyEditDialogProps) {
           }}
         >
           {isLoadingDetail && (
-            <div className="text-muted-foreground flex items-center gap-2 text-sm">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              스터디 상세 정보를 불러오는 중입니다.
-            </div>
+            <InlineLoadingState
+              message="스터디 상세 정보를 불러오는 중입니다."
+              className="py-0"
+              textAlign="left"
+              textClassName="text-sm"
+              textToneClassName="text-muted-foreground"
+            />
           )}
 
           <section className="space-y-4">

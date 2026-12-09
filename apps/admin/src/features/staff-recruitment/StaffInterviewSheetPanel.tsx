@@ -1,17 +1,19 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import type { StaffApplicationDetail, StaffInterviewQuestionAnswer, StaffInterviewSheet, StaffInterviewStatus } from "@core/types/staff-recruitment";
 import { formatStaffRecruitmentDepartment } from "@core/staff-recruitment";
 import { handleApiError } from "@core/utils/api-client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { confirmDialog } from "@/components/ui/ConfirmDialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/list/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/Toast";
+import { InlineLoadingState } from "@ui/components/server";
 import { addStaffInterviewExtraQuestion, deleteStaffInterviewExtraQuestion, getStaffApplicationDetail, getStaffInterviewSheet, saveStaffInterviewAnswer, updateStaffInterviewExtraQuestion } from "./api";
 import { createSerialQueue, formatInterviewSlot, interviewStatusTitle } from "./interview-board";
 import { StaffApplicationAnswerList } from "./StaffApplicationAnswerList";
@@ -271,7 +273,12 @@ export function StaffInterviewSheetPanel({
               <SheetTitle>면접 기록지</SheetTitle>
               <SheetDescription>기록지를 불러오는 중입니다.</SheetDescription>
             </SheetHeader>
-            <p className="text-muted-foreground p-6 text-sm">기록지를 불러오는 중입니다.</p>
+            <InlineLoadingState
+              message="기록지를 불러오는 중입니다."
+              className="p-6"
+              textAlign="left"
+              textToneClassName="text-muted-foreground"
+            />
           </>
         )}
       </SheetContent>
@@ -390,27 +397,36 @@ function ExtraQuestionSection({
                       {index + 1}. {extra.content}
                     </h4>
                     {extra.can_edit && (
-                      <>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          aria-label={`기타 질문 ${index + 1}번 고치기`}
-                          onClick={() => {
-                            setEditingId(extra.extra_question_id);
-                            setEditText(extra.content);
-                          }}
-                        >
-                          <Pencil className="size-4" />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          aria-label={`기타 질문 ${index + 1}번 지우기`}
-                          onClick={() => void onDelete(extra.extra_question_id)}
-                        >
-                          <Trash2 className="size-4" />
-                        </Button>
-                      </>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="text-muted-foreground"
+                            aria-label={`기타 질문 ${index + 1}번 작업 메뉴`}
+                          >
+                            <MoreVertical className="size-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            onSelect={() => {
+                              setEditingId(extra.extra_question_id);
+                              setEditText(extra.content);
+                            }}
+                          >
+                            <Pencil className="mr-2 size-4" />
+                            수정
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onSelect={() => void onDelete(extra.extra_question_id)}
+                          >
+                            <Trash2 className="mr-2 size-4" />
+                            삭제
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     )}
                   </>
                 )}

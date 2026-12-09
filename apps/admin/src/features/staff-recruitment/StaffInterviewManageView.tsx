@@ -5,6 +5,7 @@ import { ArrowLeft, CalendarClock } from "lucide-react";
 import type { AdminStaffRecruitmentRound } from "@core/types/staff-recruitment";
 import { formatStaffRecruitmentTitle } from "@core/staff-recruitment";
 import { handleApiError } from "@core/utils/api-client";
+import { InlineLoadingState } from "@ui/components/server";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { getReviewableStaffRecruitments, getStaffInterviewQuestions } from "./api";
@@ -201,9 +202,11 @@ export function StaffInterviewManageView({
   }
   if (!round || round.recruitment_id !== recruitmentId) {
     return (
-      <div className="text-muted-foreground flex flex-1 items-center justify-center p-8 text-center">
-        면접 관리를 불러오는 중입니다.
-      </div>
+      <InlineLoadingState
+        message="면접 관리를 불러오는 중입니다."
+        className="flex flex-1 items-center justify-center p-8"
+        textToneClassName="text-muted-foreground"
+      />
     );
   }
 

@@ -1,9 +1,4 @@
-import type {
-  StaffInterviewCard,
-  StaffInterviewSheet,
-  StaffInterviewSlot,
-  StaffInterviewStatus,
-} from "@core/types/staff-recruitment";
+import type { StaffInterviewAssignableDepartment, StaffInterviewCard, StaffInterviewSheet, StaffInterviewSlot, StaffInterviewStatus } from "@core/types/staff-recruitment";
 import { formatSlotDate, formatSlotRange } from "@core/time-slot";
 
 /** 보드의 열. 왼쪽에서 오른쪽으로 면접이 진행되는 순서다. */
@@ -79,27 +74,29 @@ export function createSerialQueue() {
 export interface PassDepartmentOption {
   department_id: number;
   department_name: string;
-  priority: 1 | 2;
+  priority: 1 | 2 | null;
 }
 
-/** 합격시킬 때 고를 수 있는 부서. 지원자가 고른 1지망·2지망 순서다. */
+/** 합격시킬 때 고를 수 있는 부서. 지망을 먼저 보여 주고 나머지 모집 부서를 이어 붙인다. */
 export function passDepartmentOptions(
-  sheet: Pick<StaffInterviewSheet, "first_department" | "second_department">,
+  sheet: Pick<StaffInterviewSheet, "first_department" | "second_department" | "assignable_departments">,
 ): PassDepartmentOption[] {
-  const options: PassDepartmentOption[] = [];
-  if (sheet.first_department) {
-    options.push({
-      department_id: sheet.first_department.department_id,
-      department_name: sheet.first_department.department_name,
-      priority: 1,
-    });
-  }
-  if (sheet.second_department) {
-    options.push({
-      department_id: sheet.second_department.department_id,
-      department_name: sheet.second_department.department_name,
-      priority: 2,
-    });
-  }
-  return options;
+  const choices = [sheet.first_department, sheet.second_department];
+  const preferenceOptions = choices.flatMap((department, index) =>
+    department
+      ? [{
+          department_id: department.department_id,
+          department_name: department.department_name,
+          priority: (index + 1) as 1 | 2,
+        }]
+      : [],
+  );
+  const availableDepartments: StaffInterviewAssignableDepartment[] = sheet.assignable_departments ??
+    preferenceOptions.map(({ department_id, department_name }) => ({ department_id, department_name }));
+  const preferenceIds = new Set(preferenceOptions.map((option) => option.department_id));
+  const otherOptions = availableDepartments
+    .filter((department) => !preferenceIds.has(department.department_id))
+    .map((department) => ({ ...department, priority: null }));
+
+  return [...preferenceOptions, ...otherOptions];
 }

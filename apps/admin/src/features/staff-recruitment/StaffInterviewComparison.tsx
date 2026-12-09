@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { StaffInterviewerRecord, StaffInterviewSheet } from "@core/types/staff-recruitment";
 import { formatStaffRecruitmentDepartment } from "@core/staff-recruitment";
 import { handleApiError } from "@core/utils/api-client";
+import { InlineLoadingState } from "@ui/components/server";
 import { getStaffInterviewerRecords } from "./api";
 
 interface ComparisonQuestion {
@@ -107,7 +108,14 @@ export function StaffInterviewComparison({
     return <p role="alert" className="text-destructive text-sm">{error}</p>;
   }
   if (!records) {
-    return <p className="text-muted-foreground text-sm">면접관별 답변을 불러오는 중입니다.</p>;
+    return (
+      <InlineLoadingState
+        message="면접관별 답변을 불러오는 중입니다."
+        className="py-0"
+        textAlign="left"
+        textToneClassName="text-muted-foreground"
+      />
+    );
   }
   if (records.length === 0) {
     return <p className="text-muted-foreground text-sm">아직 적힌 답변이 없습니다.</p>;
