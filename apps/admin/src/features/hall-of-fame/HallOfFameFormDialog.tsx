@@ -249,7 +249,9 @@ export function HallOfFameFormDialog({
                   onChange={(event) => {
                     const selected = event.target.files?.[0] ?? null;
                     if (selected && selected.size > 5 * 1024 * 1024) {
-                      toast.inlineError("이미지는 5MB 이하만 등록할 수 있습니다.");
+                      toast.inlineError("이미지는 5MB 이하만 등록할 수 있습니다.", {
+                        field: event.currentTarget,
+                      });
                       event.target.value = "";
                       return;
                     }

@@ -23,6 +23,11 @@ interface InlineErrorItem {
   location: "field" | "actions" | "section" | "page";
 }
 
+interface InlineErrorOptions {
+  field?: HTMLElement;
+  page?: boolean;
+}
+
 const emptyToasts: readonly ToastItem[] = [];
 const listeners = new Set<() => void>();
 let toasts: readonly ToastItem[] = emptyToasts;
@@ -53,14 +58,11 @@ function show(kind: ToastKind, title: string, options: ToastOptions = {}) {
   return id;
 }
 
-function showInlineError(message: string) {
+function showInlineError(message: string, options: InlineErrorOptions = {}) {
   if (typeof document === "undefined") return -1;
 
   const activeElement = document.activeElement;
-  const field = activeElement instanceof HTMLElement &&
-    activeElement.matches("input, textarea, select")
-    ? activeElement
-    : null;
+  const field = options.field ?? null;
   const dialog = activeElement instanceof HTMLElement
     ? activeElement.closest<HTMLElement>("[role='dialog']")
     : null;
@@ -74,14 +76,14 @@ function showInlineError(message: string) {
   const fieldTarget = fieldParent?.tagName === "LABEL"
     ? fieldParent.parentElement ?? fieldParent
     : fieldParent;
-  const target = fieldTarget ?? footer ?? currentDialog ?? pageContext ?? main ?? document.body;
+  const target = fieldTarget ?? (options.page ? main : null) ?? footer ?? currentDialog ?? pageContext ?? main ?? document.body;
   const location = field
     ? "field"
-    : footer || currentDialog
+    : !options.page && (footer || currentDialog)
       ? "actions"
-      : pageContext
+      : !options.page && pageContext
         ? "section"
-          : "page";
+        : "page";
 
   inlineError = { id: ++nextId, message, target, location };
   emit();

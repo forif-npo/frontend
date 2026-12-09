@@ -220,7 +220,10 @@ export function CertificatesView({
     }
   };
 
-  const handleSignatureFileChange = (file: File | null) => {
+  const handleSignatureFileChange = (
+    file: File | null,
+    field: HTMLInputElement,
+  ) => {
     if (!file) {
       setUploadedSigImage(null);
       return;
@@ -232,7 +235,7 @@ export function CertificatesView({
       URL.revokeObjectURL(url);
     };
     image.onerror = () => {
-      toast.inlineError("이미지를 읽을 수 없습니다.");
+      toast.inlineError("이미지를 읽을 수 없습니다.", { field });
       URL.revokeObjectURL(url);
     };
     image.src = url;
@@ -799,7 +802,10 @@ export function CertificatesView({
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                     onChange={(e) =>
-                      handleSignatureFileChange(e.target.files?.[0] ?? null)
+                      handleSignatureFileChange(
+                        e.target.files?.[0] ?? null,
+                        e.currentTarget,
+                      )
                     }
                   />
                 </div>
