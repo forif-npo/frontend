@@ -25,12 +25,16 @@ const DRAG_TYPE = "application/x-forif-interview-card";
  */
 export function StaffInterviewBoardSection({
   recruitmentId,
+  actYear,
+  actSemester,
   isPresidentTeam,
   questionsVersion,
   requiredQuestionIds,
   onAccessDenied,
 }: {
   recruitmentId: number;
+  actYear: number;
+  actSemester: number;
   isPresidentTeam: boolean;
   /** 면접 질문이 바뀔 때마다 늘어난다. 열려 있는 기록지를 다시 읽는 데 쓴다. */
   questionsVersion: number;
@@ -144,7 +148,7 @@ export function StaffInterviewBoardSection({
     if (!board?.results_finalized || registering || passedCount === 0) return;
     const confirmed = await confirmDialog({
       title: "합격자 운영진 등록",
-      description: `합격자 ${passedCount}명을 이 모집 회차의 활동 학기 운영진 명단에 합격 부서, 팀원 직급으로 올립니다. 회장·부회장·팀장은 운영진 목록의 차기 탭에서 지정해 주세요. 운영진 명단은 사이트 운영진 소개에 쓰이니 발표 뒤에 눌러 주세요. 이미 명단에 있는 사람은 건너뜁니다.`,
+      description: `합격자 ${passedCount}명을 ${actYear}년 ${actSemester}학기 운영진 명단에 등록합니다. 직급은 운영진 목록에서 수정해 주세요.`,
       confirmLabel: "등록",
     });
     if (!confirmed) return;

@@ -42,6 +42,8 @@ function renderBoard(isPresidentTeam: boolean) {
   render(
     <StaffInterviewBoardSection
       recruitmentId={2}
+      actYear={2026}
+      actSemester={2}
       isPresidentTeam={isPresidentTeam}
       questionsVersion={0}
       requiredQuestionIds={new Set()}

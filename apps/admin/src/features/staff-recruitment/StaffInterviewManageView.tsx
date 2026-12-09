@@ -244,6 +244,8 @@ export function StaffInterviewManageView({
 
       <StaffInterviewBoardSection
         recruitmentId={recruitmentId}
+        actYear={round.act_year}
+        actSemester={round.act_semester}
         isPresidentTeam={canManageAsPresident}
         questionsVersion={questionsVersion}
         requiredQuestionIds={new Set(round.questions.filter((question) => question.required).map((question) => question.question_id))}
