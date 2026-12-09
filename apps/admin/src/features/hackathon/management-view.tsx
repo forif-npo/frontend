@@ -25,6 +25,8 @@ import {
   deleteAward,
   deleteCriterion,
   deleteTeam,
+  fetchCriteria,
+  fetchHackathonsBySemester,
   submitTeamEvaluation,
   updateAward,
   updateCriterion,
@@ -168,6 +170,68 @@ export function ManagementView({
       setCriterionOpen(false);
       router.refresh();
     } catch (error) {
+      toast.inlineError(await handleApiError(error));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const importPreviousSemesterCriteria = async () => {
+    const previousYear = hackathon.held_semester === 1
+      ? hackathon.held_year - 1
+      : hackathon.held_year;
+    const previousSemester = hackathon.held_semester === 1 ? 2 : 1;
+    let importedCount = 0;
+
+    try {
+      setSubmitting(true);
+      const previousHackathons = await fetchHackathonsBySemester(previousYear, previousSemester);
+      const previousHackathon = previousHackathons[0];
+      if (!previousHackathon) {
+        toast.inlineError("직전 학기 대회를 찾을 수 없습니다.");
+        return;
+      }
+
+      const previousCriteria = await fetchCriteria(previousHackathon.hackathon_id);
+      if (previousCriteria.length === 0) {
+        toast.inlineError("직전 학기에 등록된 평가 기준이 없습니다.");
+        return;
+      }
+
+      const existingKeys = new Set(
+        criteria.map((criterion) => `${criterion.competition_type}:${criterion.name}`),
+      );
+      const nextOrder = {
+        HACKATHON: Math.max(0, ...criteria.filter((item) => item.competition_type === "HACKATHON").map((item) => item.display_order)),
+        IDEATHON: Math.max(0, ...criteria.filter((item) => item.competition_type === "IDEATHON").map((item) => item.display_order)),
+      };
+
+      for (const criterion of previousCriteria) {
+        const key = `${criterion.competition_type}:${criterion.name}`;
+        if (existingKeys.has(key)) continue;
+
+        nextOrder[criterion.competition_type] += 1;
+        await createCriterion(hackathonId, {
+          competition_type: criterion.competition_type,
+          name: criterion.name,
+          description: criterion.description,
+          max_score: criterion.max_score,
+          weight: criterion.weight,
+          display_order: nextOrder[criterion.competition_type],
+        });
+        existingKeys.add(key);
+        importedCount += 1;
+      }
+
+      if (importedCount === 0) {
+        toast.inlineError("불러올 새 평가 기준이 없습니다.");
+        return;
+      }
+
+      router.refresh();
+      toast.success(`${importedCount}개 평가 기준을 불러왔습니다.`);
+    } catch (error) {
+      if (importedCount > 0) router.refresh();
       toast.inlineError(await handleApiError(error));
     } finally {
       setSubmitting(false);
@@ -370,6 +434,8 @@ export function ManagementView({
           <CriteriaTab
             criteria={criteria}
             onCreate={openCreateCriterion}
+            onImportPreviousSemester={() => void importPreviousSemesterCriteria()}
+            importing={submitting}
             onEdit={openEditCriterion}
             onDelete={setCriterionDeleteTarget}
           />

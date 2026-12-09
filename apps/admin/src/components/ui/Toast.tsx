@@ -16,11 +16,18 @@ interface ToastItem extends ToastOptions {
   title: string;
 }
 
+interface InlineErrorItem {
+  id: number;
+  message: string;
+  target: HTMLElement;
+  location: "field" | "actions" | "section" | "page";
+}
+
 const emptyToasts: readonly ToastItem[] = [];
 const listeners = new Set<() => void>();
 let toasts: readonly ToastItem[] = emptyToasts;
+let inlineError: InlineErrorItem | null = null;
 let nextId = 0;
-let inlineError: { id: number; title: string; target: HTMLElement } | null = null;
 
 function emit() {
   listeners.forEach((listener) => listener());
@@ -46,58 +53,66 @@ function show(kind: ToastKind, title: string, options: ToastOptions = {}) {
   return id;
 }
 
-function showInlineError(title: string) {
+function showInlineError(message: string) {
   if (typeof document === "undefined") return -1;
-  inlineError?.target.remove();
 
   const activeElement = document.activeElement;
+  const field = activeElement instanceof HTMLElement &&
+    activeElement.matches("input, textarea, select")
+    ? activeElement
+    : null;
   const dialog = activeElement instanceof HTMLElement
     ? activeElement.closest<HTMLElement>("[role='dialog']")
     : null;
   const currentDialog = dialog ?? document.querySelector<HTMLElement>("[role='dialog']");
   const footer = currentDialog?.querySelector<HTMLElement>("[data-inline-error-actions]");
-  const target = document.createElement("div");
+  const pageContext = activeElement instanceof HTMLElement
+    ? activeElement.closest<HTMLElement>("form, section")
+    : null;
+  const main = document.querySelector<HTMLElement>("main");
+  const fieldParent = field?.parentElement;
+  const fieldTarget = fieldParent?.tagName === "LABEL"
+    ? fieldParent.parentElement ?? fieldParent
+    : fieldParent;
+  const target = fieldTarget ?? footer ?? currentDialog ?? pageContext ?? main ?? document.body;
+  const location = field
+    ? "field"
+    : footer || currentDialog
+      ? "actions"
+      : pageContext
+        ? "section"
+          : "page";
 
-  if (footer) {
-    target.className = "basis-full order-first";
-    footer.prepend(target);
-  } else {
-    const main = document.querySelector<HTMLElement>("main");
-    if (main) {
-      target.className = "px-4 pt-4 sm:px-6 md:px-8";
-      main.prepend(target);
-    } else {
-      document.body.prepend(target);
-    }
-  }
-
-  const id = ++nextId;
-  inlineError = { id, title, target };
+  inlineError = { id: ++nextId, message, target, location };
   emit();
-  return id;
-}
-
-function dismissInlineError(id: number) {
-  if (inlineError?.id !== id) return;
-  inlineError.target.remove();
-  inlineError = null;
-  emit();
+  return inlineError.id;
 }
 
 function clearInlineError() {
   if (!inlineError) return;
-  inlineError.target.remove();
   inlineError = null;
   emit();
 }
 
+function clearInlineErrorForCurrentContext() {
+  const activeElement = document.activeElement;
+  if (
+    inlineError &&
+    activeElement instanceof Node &&
+    inlineError.target.contains(activeElement)
+  ) {
+    clearInlineError();
+  }
+}
+
 export const toast = {
   success: (title: string, options?: ToastOptions) => {
-    clearInlineError();
+    if (typeof document !== "undefined") {
+      clearInlineErrorForCurrentContext();
+    }
     return show("success", title, options);
   },
-  // Errors are rendered inline in the active dialog or page context.
-  inlineError: (title: string) => showInlineError(title),
+  inlineError: showInlineError,
   info: (title: string, options?: ToastOptions) => show("info", title, options),
   dismiss: (id: number) => {
     toasts = toasts.filter((item) => item.id !== id);
@@ -105,7 +120,7 @@ export const toast = {
   },
   clear: () => {
     toasts = emptyToasts;
-    clearInlineError();
+    inlineError = null;
     emit();
   },
 };
@@ -175,6 +190,26 @@ export function Toast() {
     () => null,
   );
 
+  useEffect(() => {
+    const clearEditedFieldError = (event: Event) => {
+      const editedElement = event.target;
+      if (
+        inlineError?.location === "field" &&
+        editedElement instanceof Node &&
+        inlineError.target.contains(editedElement)
+      ) {
+        clearInlineError();
+      }
+    };
+
+    document.addEventListener("input", clearEditedFieldError, true);
+    document.addEventListener("change", clearEditedFieldError, true);
+    return () => {
+      document.removeEventListener("input", clearEditedFieldError, true);
+      document.removeEventListener("change", clearEditedFieldError, true);
+    };
+  }, []);
+
   return (
     <>
       <div className="pointer-events-none fixed inset-x-4 bottom-4 z-[100] flex flex-col gap-2 sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-6 sm:w-[min(24rem,calc(100vw-3rem))]">
@@ -183,17 +218,18 @@ export function Toast() {
         ))}
       </div>
       {currentInlineError && createPortal(
-        <div className="border-destructive/30 bg-destructive/5 text-destructive flex items-start justify-between gap-3 rounded-md border px-3 py-2 text-sm" role="alert">
-          <p className="whitespace-pre-line">{currentInlineError.title}</p>
-          <button
-            type="button"
-            aria-label="오류 메시지 닫기"
-            onClick={() => dismissInlineError(currentInlineError.id)}
-            className="shrink-0 rounded-sm p-0.5 hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <X aria-hidden="true" className="size-4" />
-          </button>
-        </div>,
+        <p
+          role="alert"
+          className={currentInlineError.location === "actions"
+            ? "text-destructive order-first basis-full text-sm"
+            : currentInlineError.location === "field"
+              ? "text-destructive mt-1 text-sm"
+              : currentInlineError.location === "section"
+                ? "text-destructive mt-2 text-sm"
+              : "text-destructive mt-4 px-4 text-sm sm:px-6 md:px-8"}
+        >
+          {currentInlineError.message}
+        </p>,
         currentInlineError.target,
       )}
     </>

@@ -2,6 +2,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { Toast, toast } from "./Toast";
+import { DialogFooter } from "./dialog";
 
 describe("Toast", () => {
   beforeEach(() => toast.clear());
@@ -13,9 +14,9 @@ describe("Toast", () => {
     render(
       <>
         <div role="dialog">
-          <div data-inline-error-actions>
+          <DialogFooter>
             <button type="button">저장</button>
-          </div>
+          </DialogFooter>
         </div>
         <Toast />
       </>,
@@ -29,13 +30,14 @@ describe("Toast", () => {
     expect(screen.getByRole("status").textContent).toContain("저장했습니다.");
     expect(screen.getByRole("alert").textContent).toContain("저장하지 못했습니다.");
     expect(
-      screen.getByRole("alert").parentElement?.parentElement?.getAttribute(
+      screen.getByRole("alert").parentElement?.getAttribute(
         "data-inline-error-actions",
       ),
     ).not.toBeNull();
+    expect(screen.getByRole("alert").querySelector("button")).toBeNull();
     fireEvent.click(screen.getAllByRole("button", { name: "알림 닫기" })[0]);
     expect(screen.queryByText("저장했습니다.")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "오류 메시지 닫기" }));
+    act(() => toast.success("다음 저장 완료"));
     expect(screen.queryByText("저장하지 못했습니다.")).toBeNull();
   });
 

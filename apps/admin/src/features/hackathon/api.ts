@@ -18,6 +18,28 @@ export async function fetchHackathons(token?: string): Promise<Hackathon[]> {
 }
 
 /**
+ * 특정 학기 해커톤 조회
+ * GET /api/v1/hackathons?year={year}&semester={semester}
+ */
+export async function fetchHackathonsBySemester(
+  year: number,
+  semester: number,
+): Promise<Hackathon[]> {
+  const res = await apiClient
+    .get("api/v1/hackathons", {
+      searchParams: {
+        year: String(year),
+        semester: String(semester),
+        page: "0",
+        size: "100",
+      },
+    })
+    .json<ApiResponse<OffsetPageResponse<Hackathon>>>();
+
+  return res.data?.content ?? [];
+}
+
+/**
  * 해커톤 생성 (운영진)
  * POST /api/v1/admin/hackathons
  */

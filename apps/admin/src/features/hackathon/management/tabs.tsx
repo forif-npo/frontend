@@ -358,11 +358,15 @@ export function TeamsTab({
 export function CriteriaTab({
   criteria,
   onCreate,
+  onImportPreviousSemester,
+  importing,
   onEdit,
   onDelete,
 }: {
   criteria: Criterion[];
   onCreate: () => void;
+  onImportPreviousSemester: () => void;
+  importing: boolean;
   onEdit: (criterion: Criterion) => void;
   onDelete: (criterion: Criterion) => void;
 }) {
@@ -453,7 +457,14 @@ export function CriteriaTab({
           showPagination={false}
         />
       )}
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
+        <Button
+          variant="outline"
+          onClick={onImportPreviousSemester}
+          disabled={importing}
+        >
+          직전 학기 기준 불러오기
+        </Button>
         <Button onClick={onCreate}>
           <Plus className="mr-2 h-4 w-4" />
           평가 기준 추가
