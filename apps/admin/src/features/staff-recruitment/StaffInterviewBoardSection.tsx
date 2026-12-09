@@ -143,9 +143,11 @@ export function StaffInterviewBoardSection({
     }
   };
 
-  /** 발표 시점에 합격자를 차기 운영진 명단에 한 번에 올린다. 이미 올라간 사람은 서버가 건너뛴다. */
+  /** 발표 시점에 합격자를 모집 회차의 운영진 명단에 한 번 등록한다. */
   const registerStaff = async () => {
-    if (!board?.results_finalized || registering || passedCount === 0) return;
+    if (!board || !board.results_finalized || board.staff_registration_completed || registering || passedCount === 0) {
+      return;
+    }
     const confirmed = await confirmDialog({
       title: "합격자 운영진 등록",
       description: `합격자 ${passedCount}명을 ${actYear}년 ${actSemester}학기 운영진 명단에 등록합니다. 직급은 운영진 목록에서 수정해 주세요.`,
@@ -155,6 +157,8 @@ export function StaffInterviewBoardSection({
     setRegistering(true);
     try {
       const result = await registerPassedApplicantsAsStaff(recruitmentId);
+      setBoard((prev) => (prev ? { ...prev, staff_registration_completed: true } : prev));
+      if (result.already_completed) return;
       // 등록한 학기 명단으로 바로 넘어가 확인할 수 있게 한다. 차기 학기면 운영진 목록의 차기 탭이다.
       const goToRoster = await confirmDialog({
         title: "합격자 운영진 등록 완료",
@@ -203,8 +207,16 @@ export function StaffInterviewBoardSection({
               면접 결과 확정
             </Button>
             <Button
-              disabled={!board.results_finalized || registering || passedCount === 0}
-              title={!board.results_finalized ? "면접 결과를 먼저 최종 확정해 주세요." : passedCount === 0 ? "합격자가 없습니다." : undefined}
+              disabled={!board.results_finalized || board.staff_registration_completed || registering || passedCount === 0}
+              title={
+                board.staff_registration_completed
+                  ? "운영진 등록을 이미 완료했습니다."
+                  : !board.results_finalized
+                    ? "면접 결과를 먼저 최종 확정해 주세요."
+                    : passedCount === 0
+                      ? "합격자가 없습니다."
+                      : undefined
+              }
               onClick={() => void registerStaff()}
             >
               합격자 운영진 등록

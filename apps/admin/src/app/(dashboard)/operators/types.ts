@@ -16,6 +16,8 @@ export type Operator = {
 
 export type OperatorListResult = {
   content: Operator[];
+  availableDepartments: string[];
+  availableTitles: string[];
   totalElements: number;
   currentPage: number;
   totalPages: number;
