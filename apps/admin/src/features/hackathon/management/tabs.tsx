@@ -449,16 +449,24 @@ export function CriteriaTab({
       {
         accessorKey: "name",
         header: ({ column }) => (
-          <SortableHeader column={column}>평가 기준</SortableHeader>
+          <SortableHeader column={column}>항목명</SortableHeader>
+        ),
+        cell: ({ row }) => row.original.name,
+        size: 220,
+        minSize: 200,
+      },
+      {
+        accessorKey: "description",
+        header: ({ column }) => (
+          <SortableHeader column={column}>기준</SortableHeader>
         ),
         cell: ({ row }) => (
-          <div>
-            <p>{row.original.name}</p>
-            {row.original.description && (
-              <p className="mt-1 text-left">{row.original.description}</p>
-            )}
+          <div className="whitespace-normal text-left">
+            {row.original.description || "-"}
           </div>
         ),
+        size: 600,
+        minSize: 500,
       },
       {
         accessorKey: "max_score",
