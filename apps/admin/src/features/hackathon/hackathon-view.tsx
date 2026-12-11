@@ -397,10 +397,14 @@ export function HackathonView({ initialData }: HackathonViewProps) {
               <Textarea
                 id="description"
                 className="min-h-24"
+                aria-describedby="description-hint"
                 value={form.description}
                 disabled={submitting}
                 onChange={(e) => updateForm("description", e.target.value)}
               />
+              <p id="description-hint" className="text-text-subtle text-sm">
+                마크다운 문법을 사용할 수 있습니다.
+              </p>
             </div>
 
             <div className="space-y-2">
