@@ -49,7 +49,6 @@ export function StudyDeleteDialog({
               disabled={isDeleting}
               onClick={() => onConfirm()}
             >
-              {isDeleting}
               삭제
             </Button>
           )}

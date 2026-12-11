@@ -37,7 +37,6 @@ export function AutonomousStudyCreateDialog({
             취소
           </Button>
           <Button type="button" disabled={isCreating} onClick={onConfirm}>
-            {isCreating}
             개설
           </Button>
         </DialogFooter>

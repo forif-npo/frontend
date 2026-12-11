@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { STUDY_LOCATION_OPTIONS, STUDY_TAG_OPTIONS_BY_CATEGORY } from "@core/study-form";
-import { CircleMinus, CirclePlus, Loader2, Search } from "lucide-react";
+import { CircleMinus, CirclePlus, Search } from "lucide-react";
 import { useState } from "react";
 import { DIFFICULTY_OPTIONS, WEEK_DAY_OPTIONS } from "../constants";
 import type { Study, StudyEditForm } from "../types";
@@ -116,11 +116,7 @@ export function StudyEditDialog(props: StudyEditDialogProps) {
                 disabled={isFormDisabled || isSearchingMentor}
                 onClick={() => void searchMentor()}
               >
-                {isSearchingMentor ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Search className="h-4 w-4" />
-                )}
+                <Search className="h-4 w-4" />
                 검색
               </Button>
               {form.secondary_mentor_id !== null && (
@@ -329,7 +325,6 @@ export function StudyEditDialog(props: StudyEditDialogProps) {
               취소
             </Button>
             <Button type="submit" disabled={isFormDisabled}>
-              {isSubmitting}
               저장
             </Button>
           </DialogFooter>

@@ -572,7 +572,6 @@ export function HackathonView({
                 취소
               </Button>
               <Button type="submit" disabled={submitting}>
-                {submitting}
                 {editingHackathon ? "저장" : "생성"}
               </Button>
             </DialogFooter>
@@ -634,7 +633,6 @@ export function HackathonView({
               disabled={submittingStatus}
               onClick={() => void handleSubmitStatus()}
             >
-              {submittingStatus}
               변경
             </Button>
           </DialogFooter>
@@ -670,7 +668,6 @@ export function HackathonView({
               disabled={deleting}
               onClick={() => void handleConfirmDelete()}
             >
-              {deleting}
               삭제
             </Button>
           </DialogFooter>

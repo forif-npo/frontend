@@ -607,7 +607,7 @@ export function CertificatesView({
           onClick={handleIssue}
           disabled={selectedIds.size === 0 || isIssuing}
         >
-          {isIssuing ? "발급 중..." : `선택 ${selectedIds.size}명 수료증 발급`}
+          {`선택 ${selectedIds.size}명 수료증 발급`}
         </Button>
       </div>
 
@@ -733,7 +733,7 @@ export function CertificatesView({
               onClick={() => executeIssue(true)}
               disabled={isIssuing}
             >
-              {isIssuing ? "발급 중..." : "무시하고 발급"}
+              무시하고 발급
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -878,7 +878,7 @@ export function CertificatesView({
                 (sigTab === "draw" ? !hasDrawn : !uploadedSigImage)
               }
             >
-              {isSignatureUploading ? "업로드 중..." : "등록"}
+              등록
             </Button>
           </DialogFooter>
         </DialogContent>
