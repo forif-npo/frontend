@@ -21,7 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { CompetitionType, Criterion, Team } from "@core/types/hackathon";
 import { Loader2 } from "lucide-react";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
-import type { AwardForm, CriterionForm } from "./types";
+import { COMPETITION_TYPE_LABELS, type AwardForm, type CriterionForm } from "./types";
 
 export function CriterionDialog({
   open,
@@ -49,14 +49,15 @@ export function CriterionDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {isEdit ? "심사 기준 수정" : "심사 기준 추가"}
+            {isEdit ? "평가 기준 수정" : "평가 기준 추가"}
           </DialogTitle>
           <DialogDescription>
-            해커톤 또는 아이디어톤에 적용할 심사 기준을 설정합니다.
+            해커톤 또는 아이디어톤에 적용할 평가 기준을 설정합니다.
           </DialogDescription>
         </DialogHeader>
 
         <form
+          noValidate
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
@@ -89,7 +90,7 @@ export function CriterionDialog({
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="criterion-name">심사 기준명</Label>
+            <Label htmlFor="criterion-name">평가 기준명</Label>
             <Input
               id="criterion-name"
               value={form.name}
@@ -208,7 +209,7 @@ export function ScoringDialog({
         <DialogHeader>
           <DialogTitle>심사 점수 입력</DialogTitle>
           <DialogDescription>
-            {team?.name} 팀 · {team?.competition_type === "IDEATHON" ? "아이디어톤" : "해커톤"} 심사 점수를 입력합니다.
+            {team?.name} 팀 · {team ? COMPETITION_TYPE_LABELS[team.competition_type] : ""} 심사 점수를 입력합니다.
           </DialogDescription>
         </DialogHeader>
 
@@ -218,6 +219,7 @@ export function ScoringDialog({
           </p>
         ) : (
           <form
+            noValidate
             className="space-y-4"
             onSubmit={(e) => {
               e.preventDefault();
@@ -308,6 +310,7 @@ export function AwardDialog({
         </DialogHeader>
 
         <form
+          noValidate
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
@@ -332,7 +335,7 @@ export function AwardDialog({
                     key={team.hackathon_team_id}
                     value={String(team.hackathon_team_id)}
                   >
-                    {team.name}
+                    {team.name} · {COMPETITION_TYPE_LABELS[team.competition_type]}
                   </SelectItem>
                 ))}
               </SelectContent>

@@ -208,8 +208,20 @@ export function ResultsEditor({
   return (
     <div className="space-y-6">
       {/* 상단 명령 영역 */}
-      <div className="flex flex-wrap justify-end gap-2">
-          <Button onClick={openPresentation} disabled={presentableCount === 0}>
+      <div data-inline-error-actions className="flex flex-wrap justify-end gap-2">
+          {presentableCount === 0 && (
+            <p
+              id="presentation-disabled-reason"
+              className="text-muted-foreground basis-full text-right text-sm"
+            >
+              수상 팀을 1팀 이상 선택해야 발표 화면을 열 수 있습니다.
+            </p>
+          )}
+          <Button
+            onClick={openPresentation}
+            disabled={presentableCount === 0}
+            aria-describedby={presentableCount === 0 ? "presentation-disabled-reason" : undefined}
+          >
             <Presentation className="mr-2 h-4 w-4" />
             발표 화면 열기
           </Button>
@@ -315,7 +327,7 @@ export function ResultsEditor({
               key={result.id}
               result={result}
               index={index}
-              teams={teams}
+              teams={teams.filter((team) => team.competition_type === activeTrack)}
               showTeamError={
                 result.teamName.trim().length === 0 && result.rank !== null
               }
