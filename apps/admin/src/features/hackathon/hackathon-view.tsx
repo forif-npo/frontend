@@ -22,7 +22,7 @@ import { useState } from "react";
 import { createHackathon, deleteHackathon, fetchSubmissionStatuses, updateHackathon, updateHackathonStatus } from "./api";
 import { columns } from "./columns";
 import { HACKATHON_STATUS_LABELS, type Hackathon, type HackathonFormState, type SubmissionStatus } from "./types";
-import { ACTION_VISIBILITY, EMPTY_FORM, filterHackathons, getNextStatus, toFormState, toPresentationDownloadUrl } from "./utils";
+import { ACTION_VISIBILITY, EMPTY_FORM, filterHackathons, getNextStatus, toDateInputValue, toDateTimeAtEndOfDay, toDateTimeAtStartOfDay, toFormState, toPresentationDownloadUrl } from "./utils";
 
 interface HackathonViewProps {
   initialData: Hackathon[];
@@ -92,8 +92,11 @@ export function HackathonView({ initialData }: HackathonViewProps) {
   };
 
   const handleSubmitForm = async () => {
-    const recruitStartsAt = toLocalDateTime(form.recruit_starts_at);
-    const teamBuildingStartsAt = toLocalDateTime(form.team_building_starts_at);
+    const recruitStartsAt = toDateTimeAtStartOfDay(form.recruit_starts_at);
+    const recruitEndsAt = toDateTimeAtEndOfDay(form.team_building_starts_at);
+    const teamBuildingStartsAt = toDateTimeAtStartOfDay(
+      form.team_building_starts_at,
+    );
     const startsAt = toLocalDateTime(form.starts_at);
     const durationHours = Number(form.duration_hours);
     const endsAt = addHoursToDateTime(form.starts_at, durationHours);
@@ -113,8 +116,8 @@ export function HackathonView({ initialData }: HackathonViewProps) {
       return;
     }
 
-    const recruitStartsAtMs = toDateTimeMs(form.recruit_starts_at);
-    const teamBuildingStartsAtMs = toDateTimeMs(form.team_building_starts_at);
+    const recruitStartsAtMs = toDateTimeMs(recruitStartsAt ?? "");
+    const teamBuildingStartsAtMs = toDateTimeMs(teamBuildingStartsAt ?? "");
     const startsAtMs = toDateTimeMs(form.starts_at);
 
     if (
@@ -145,7 +148,7 @@ export function HackathonView({ initialData }: HackathonViewProps) {
           description: form.description.trim() || undefined,
           location: form.location.trim() || undefined,
           recruit_starts_at: recruitStartsAt,
-          recruit_ends_at: teamBuildingStartsAt,
+          recruit_ends_at: recruitEndsAt,
           team_building_starts_at: teamBuildingStartsAt,
           team_building_ends_at: startsAt,
           starts_at: startsAt,
@@ -182,7 +185,7 @@ export function HackathonView({ initialData }: HackathonViewProps) {
           description: form.description.trim() || undefined,
           location: form.location.trim() || undefined,
           recruit_starts_at: recruitStartsAt,
-          recruit_ends_at: teamBuildingStartsAt,
+          recruit_ends_at: recruitEndsAt,
           team_building_starts_at: teamBuildingStartsAt,
           team_building_ends_at: startsAt,
           starts_at: startsAt,
@@ -422,8 +425,8 @@ export function HackathonView({ initialData }: HackathonViewProps) {
                 <Label htmlFor="recruit-start">모집 시작 *</Label>
                 <Input
                   id="recruit-start"
-                  type="datetime-local"
-                  value={form.recruit_starts_at}
+                  type="date"
+                  value={toDateInputValue(form.recruit_starts_at)}
                   disabled={submitting}
                   onChange={(e) =>
                     updateForm("recruit_starts_at", e.target.value)
@@ -434,8 +437,8 @@ export function HackathonView({ initialData }: HackathonViewProps) {
                 <Label htmlFor="team-start">팀 구성 시작 *</Label>
                 <Input
                   id="team-start"
-                  type="datetime-local"
-                  value={form.team_building_starts_at}
+                  type="date"
+                  value={toDateInputValue(form.team_building_starts_at)}
                   disabled={submitting}
                   onChange={(e) =>
                     updateForm("team_building_starts_at", e.target.value)
@@ -479,7 +482,9 @@ export function HackathonView({ initialData }: HackathonViewProps) {
                 <div className="space-y-1">
                   <p className="text-muted-foreground">모집 종료</p>
                   <p className="font-medium">
-                    {formatDateTimeLabel(form.team_building_starts_at)}
+                    {formatDateTimeLabel(
+                      toDateTimeAtEndOfDay(form.team_building_starts_at),
+                    )}
                   </p>
                 </div>
                 <div className="space-y-1">
@@ -498,10 +503,7 @@ export function HackathonView({ initialData }: HackathonViewProps) {
             </div>
 
             {formError && (
-              <p
-                role="alert"
-                className="text-destructive text-sm"
-              >
+              <p role="alert" className="text-destructive text-sm">
                 {formError}
               </p>
             )}
