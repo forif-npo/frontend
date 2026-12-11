@@ -318,7 +318,7 @@ export function PostManagementView({
                 취소
               </Button>
               <Button type="submit" disabled={submitting}>
-                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                {submitting}
                 저장
               </Button>
             </DialogFooter>
@@ -353,7 +353,7 @@ export function PostManagementView({
               disabled={deleting}
               onClick={() => void handleConfirmDelete()}
             >
-              {deleting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {deleting}
               삭제
             </Button>
           </DialogFooter>

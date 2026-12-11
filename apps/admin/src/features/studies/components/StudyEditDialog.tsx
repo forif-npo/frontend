@@ -329,7 +329,7 @@ export function StudyEditDialog(props: StudyEditDialogProps) {
               취소
             </Button>
             <Button type="submit" disabled={isFormDisabled}>
-              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isSubmitting}
               저장
             </Button>
           </DialogFooter>

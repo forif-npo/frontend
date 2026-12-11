@@ -92,7 +92,7 @@ export function RecruitingMain({
         isOpen={isCancelConfirmOpen}
         target="해커톤 참가 신청"
         action="취소"
-        description="아쉬워요! 정말 해커톤 참가 신청을 취소하시겠습니까?"
+        description="아쉬워요! 정말 해커톤 참가 신청을 취소하시겠어요?"
         cancelLabel="닫기"
         confirmLabel="신청 취소"
         onClose={() => setIsCancelConfirmOpen(false)}

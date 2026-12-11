@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@ui/components/server";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Award, Criterion, EvaluationSummary, Participant, ParticipantStatus, Team } from "@core/types/hackathon";
-import { Plus, RotateCcw } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { COMPETITION_TYPE_LABELS, PARTICIPANT_STATUS_LABELS, TEAM_STATUS_LABELS, formatDate, formatScore } from "./types";
 
@@ -80,15 +80,6 @@ export function ParticipantsTab({
       return matchesSearch && matchesStatus && matchesStudy;
     });
   }, [participants, search, statusFilter, studyFilter]);
-
-  const hasFilter =
-    search.trim().length > 0 || statusFilter !== "ALL" || studyFilter !== "ALL";
-
-  const resetFilters = () => {
-    setSearch("");
-    setStatusFilter("ALL");
-    setStudyFilter("ALL");
-  };
 
   const columns = useMemo<ColumnDef<Participant>[]>(
     () => [
@@ -218,18 +209,6 @@ export function ParticipantsTab({
               <SelectItem value="CANCELED">취소</SelectItem>
             </SelectContent>
           </Select>
-          {hasFilter && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-10"
-              onClick={resetFilters}
-            >
-              <RotateCcw className="mr-2 h-4 w-4" />
-              초기화
-            </Button>
-          )}
         </div>
       </div>
 

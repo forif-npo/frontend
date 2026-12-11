@@ -156,7 +156,7 @@ export function CriterionDialog({
               취소
             </Button>
             <Button type="submit" disabled={submitting}>
-              {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {submitting}
               {isEdit ? "저장" : "추가"}
             </Button>
           </DialogFooter>
@@ -256,7 +256,7 @@ export function ScoringDialog({
                 취소
               </Button>
               <Button type="submit" disabled={submitting}>
-                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                {submitting}
                 제출
               </Button>
             </DialogFooter>
@@ -372,7 +372,7 @@ export function AwardDialog({
               취소
             </Button>
             <Button type="submit" disabled={submitting}>
-              {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {submitting}
               {isEdit ? "저장" : "등록"}
             </Button>
           </DialogFooter>
@@ -419,7 +419,7 @@ export function ConfirmDeleteDialog({
             disabled={submitting}
             onClick={onConfirm}
           >
-            {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+            {submitting}
             삭제
           </Button>
         </DialogFooter>

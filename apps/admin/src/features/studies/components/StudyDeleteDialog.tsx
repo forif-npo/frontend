@@ -49,7 +49,7 @@ export function StudyDeleteDialog({
               disabled={isDeleting}
               onClick={() => onConfirm()}
             >
-              {isDeleting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isDeleting}
               삭제
             </Button>
           )}
