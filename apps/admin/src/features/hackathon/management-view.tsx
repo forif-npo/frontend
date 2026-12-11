@@ -375,7 +375,7 @@ export function ManagementView({
     <div className="space-y-6 p-4 sm:p-6 md:p-8">
       <PageHeader
         title={hackathon.title || `${hackathon.event_round}회 해커톤`}
-        description={`${hackathon.held_year}-${hackathon.held_semester} / ${hackathon.event_round}회 · 평가 기준, 심사, 수상을 관리합니다.`}
+        description={`${hackathon.held_year}학년 ${hackathon.held_semester}학기 해커톤의 평가 기준, 심사, 수상을 관리합니다.`}
         leadingAction={
           <Button
             type="button"
@@ -396,7 +396,7 @@ export function ManagementView({
           <TabsTrigger value="participants">참가자</TabsTrigger>
           <TabsTrigger value="teams">팀</TabsTrigger>
           <TabsTrigger value="criteria">평가 기준</TabsTrigger>
-          <TabsTrigger value="evaluation">심사 · 집계</TabsTrigger>
+          <TabsTrigger value="evaluation">심사 및 집계</TabsTrigger>
           <TabsTrigger value="awards">수상</TabsTrigger>
           <TabsTrigger value="results">결과 발표</TabsTrigger>
         </TabsList>

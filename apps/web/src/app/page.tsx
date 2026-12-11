@@ -12,9 +12,14 @@ import { Heading } from "@ui/components/server";
 import Image from "next/image";
 import { getCurrentStaffRecruitment } from "@/features/staff-recruitment/api";
 import { StaffRecruitmentBanner } from "@/features/staff-recruitment/StaffRecruitmentBanner";
+import { getCurrentHackathonForBanner } from "@/features/hackathon/api";
+import { HackathonCarouselBanner } from "@/features/hackathon/HackathonCarouselBanner";
 
 export default async function Page() {
-  const recruitment = await getCurrentStaffRecruitment().catch(() => null);
+  const [recruitment, hackathon] = await Promise.all([
+    getCurrentStaffRecruitment().catch(() => null),
+    getCurrentHackathonForBanner().catch(() => null),
+  ]);
   const staticCarouselItems: CarouselItem[] = HOME_CAROUSEL_BANNERS.filter(
     (banner) => !banner.disabled,
   ).map((banner) => {
@@ -35,16 +40,28 @@ export default async function Page() {
       desktopAspect: banner.desktopAspect,
     };
   });
-  const carouselItems: CarouselItem[] = recruitment
-    ? [
-        {
-          id: `staff-recruitment-${recruitment.recruitment_id}`,
-          content: <StaffRecruitmentBanner recruitment={recruitment} />,
-          mobileAspect: "desktop",
-        },
-        ...staticCarouselItems,
-      ]
-    : staticCarouselItems;
+  const carouselItems: CarouselItem[] = [
+    ...(recruitment
+      ? [
+          {
+            id: `staff-recruitment-${recruitment.recruitment_id}`,
+            content: <StaffRecruitmentBanner recruitment={recruitment} />,
+            mobileAspect: "desktop" as const,
+          },
+        ]
+      : []),
+    ...(hackathon
+      ? [
+          {
+            id: `hackathon-${hackathon.hackathon_id}`,
+            content: <HackathonCarouselBanner hackathon={hackathon} />,
+            mobileAspect: "desktop" as const,
+            desktopAspect: "wide" as const,
+          },
+        ]
+      : []),
+    ...staticCarouselItems,
+  ];
   const mobileCarouselItems = carouselItems.filter(
     (banner) => banner.id !== "forif-intro",
   );

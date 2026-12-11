@@ -343,7 +343,7 @@ export function HackathonView({ initialData }: HackathonViewProps) {
             </DialogTitle>
             <DialogDescription>
               {editingHackathon
-                ? "해커톤 정보를 수정합니다. (기수 정보는 변경할 수 없습니다)"
+                ? "해커톤 정보를 수정합니다."
                 : "새 해커톤을 생성합니다."}
             </DialogDescription>
           </DialogHeader>
