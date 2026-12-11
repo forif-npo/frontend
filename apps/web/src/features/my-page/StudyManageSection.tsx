@@ -226,9 +226,7 @@ function IssuedMentorConfirmations({
               disabled={downloadingStudyId != null}
               onClick={() => handleDownload(confirmation.study_id)}
             >
-              {downloadingStudyId === confirmation.study_id
-                ? "다운로드 중..."
-                : "멘토 확인서 다운로드"}
+                멘토 확인서 다운로드
             </Button>
           </div>
         ))}

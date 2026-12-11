@@ -234,7 +234,7 @@ export function ApprovalView({
             }
             onClick={() => void handleBatchApprove()}
           >
-            {isBatchSubmitting ? "처리 중..." : "선택 승낙"}
+            선택 승낙
           </Button>
         </div>
 

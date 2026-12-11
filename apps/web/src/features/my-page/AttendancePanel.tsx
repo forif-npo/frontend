@@ -206,9 +206,7 @@ export function AttendancePanel({
           }
           onClick={handleDownloadMentorConfirmation}
         >
-          {isDownloadingConfirmation
-            ? "다운로드 중..."
-            : "멘토 확인서 다운로드"}
+          멘토 확인서 다운로드
         </Button>
       </div>
 

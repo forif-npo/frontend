@@ -138,7 +138,7 @@ export function HallOfFameFormDialog({
                   disabled={searching}
                 >
                   <Search className="mr-2 h-4 w-4" />
-                  {searching ? "검색 중" : "검색"}
+                  검색
                 </Button>
               </div>
               {form.userId && (
@@ -432,7 +432,7 @@ export function HallOfFameFormDialog({
             취소
           </Button>
           <Button type="button" onClick={submit} disabled={saving}>
-            {saving ? "저장 중..." : "초안 저장"}
+            초안 저장
           </Button>
         </DialogFooter>
       </DialogContent>

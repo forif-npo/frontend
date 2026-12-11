@@ -339,7 +339,7 @@ export function EditEventDialog({ children, event }: IProps) {
           </DialogClose>
 
           <Button form="event-form" type="submit" disabled={isLoading}>
-            {isLoading ? "저장 중..." : "변경사항 저장"}
+            변경사항 저장
           </Button>
         </DialogFooter>
       </DialogContent>
