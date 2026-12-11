@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { addHoursToDateTime, formatDateTimeLabel, toDateTimeMs, toLocalDateTime } from "@/utils/datetime";
+import type { Semester } from "@core/api/semester";
 import { handleApiError } from "@core/utils/api-client";
 import { getObjectParticle } from "@core/utils/korean-particle";
 import { InlineLoadingState } from "@ui/components/server";
@@ -26,6 +27,7 @@ import { ACTION_VISIBILITY, EMPTY_FORM, filterHackathons, getNextStatus, toDateI
 
 interface HackathonViewProps {
   initialData: Hackathon[];
+  activeSemester?: Semester;
 }
 
 function formatDateOnlyLabel(value?: string) {
@@ -33,7 +35,10 @@ function formatDateOnlyLabel(value?: string) {
   return value.split("T")[0]?.replaceAll("-", ". ") ?? "-";
 }
 
-export function HackathonView({ initialData }: HackathonViewProps) {
+export function HackathonView({
+  initialData,
+  activeSemester,
+}: HackathonViewProps) {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -76,7 +81,15 @@ export function HackathonView({ initialData }: HackathonViewProps) {
 
   const handleOpenCreate = () => {
     setEditingHackathon(null);
-    setForm({ ...EMPTY_FORM });
+    setForm({
+      ...EMPTY_FORM,
+      ...(activeSemester
+        ? {
+            held_year: String(activeSemester.act_year),
+            held_semester: String(activeSemester.act_semester),
+          }
+        : {}),
+    });
     setFormError(null);
     setIsFormOpen(true);
   };
@@ -174,6 +187,17 @@ export function HackathonView({ initialData }: HackathonViewProps) {
           heldSemester > 2
         ) {
           setFormError("연도와 학기를 올바르게 입력해주세요.");
+          setSubmitting(false);
+          return;
+        }
+        if (
+          activeSemester &&
+          (heldYear !== activeSemester.act_year ||
+            heldSemester !== activeSemester.act_semester)
+        ) {
+          setFormError(
+            `해커톤은 현재 활동 학기 대회만 생성할 수 있습니다.`,
+          );
           setSubmitting(false);
           return;
         }

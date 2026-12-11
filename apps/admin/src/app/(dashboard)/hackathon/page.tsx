@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { getCurrentSemester } from "@core/api/semester";
 import { PageState } from "@ui/components/server";
 import { fetchHackathons } from "@/features/hackathon/api";
 import { HackathonView } from "@/features/hackathon/hackathon-view";
@@ -18,8 +19,13 @@ export default async function Page() {
   }
 
   try {
-    const hackathons = await fetchHackathons(accessToken);
-    return <HackathonView initialData={hackathons} />;
+    const [hackathons, activeSemester] = await Promise.all([
+      fetchHackathons(accessToken),
+      getCurrentSemester(),
+    ]);
+    return (
+      <HackathonView initialData={hackathons} activeSemester={activeSemester} />
+    );
   } catch (error) {
     console.error("[Hackathon Page Error]", error);
     return (
