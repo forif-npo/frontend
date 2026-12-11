@@ -681,7 +681,6 @@ export function CertificatesView({
                 }
               />
             )}
-            showPagination={false}
           />
         </div>
       )}

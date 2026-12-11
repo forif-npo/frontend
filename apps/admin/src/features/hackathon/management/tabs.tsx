@@ -254,29 +254,22 @@ export function ParticipantsTab({
         </div>
       </div>
 
-      {participants.length === 0 ? (
-        <EmptyState
-          title="참가자가 없습니다."
-          className="rounded-md border py-10"
-          textClassName="text-muted-foreground"
-        />
-      ) : filteredParticipants.length === 0 ? (
-        <EmptyState
-          title="조건에 맞는 참가자가 없습니다."
-          className="rounded-md border py-10"
-          textClassName="text-muted-foreground"
-        />
-      ) : (
-        <DataTable
-          columns={columns}
-          data={filteredParticipants}
-          getRowId={(participant) => String(participant.participant_id)}
-          showPagination={false}
-        />
-      )}
-      <div className="text-muted-foreground text-sm">
-        총 {filteredParticipants.length}명 / 전체 {participants.length}명
-      </div>
+      <DataTable
+        columns={columns}
+        data={filteredParticipants}
+        getRowId={(participant) => String(participant.participant_id)}
+        emptyMessage={
+          <EmptyState
+            title={
+              participants.length === 0
+                ? "참가자가 없습니다."
+                : "조건에 맞는 참가자가 없습니다."
+            }
+            className="py-10"
+            textClassName="text-muted-foreground"
+          />
+        }
+      />
     </>
   );
 }
@@ -401,10 +394,8 @@ export function TeamsTab({
               삭제
             </DropdownMenuItem>
           )}
-          showPagination={false}
         />
       )}
-      <div className="text-muted-foreground text-sm">총 {teams.length}팀</div>
     </>
   );
 }
@@ -516,7 +507,6 @@ export function CriteriaTab({
               </DropdownMenuItem>
             </>
           )}
-          showPagination={false}
         />
       )}
       <div data-inline-error-actions className="flex flex-wrap justify-end gap-2">
@@ -629,7 +619,6 @@ export function EvaluationTab({
           점수 입력
         </DropdownMenuItem>
       )}
-      showPagination={false}
     />
   );
 }
@@ -724,7 +713,6 @@ export function AwardsTab({
               </DropdownMenuItem>
             </>
           )}
-          showPagination={false}
         />
       )}
       <div className="flex justify-end">

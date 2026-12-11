@@ -340,7 +340,6 @@ export function MentorConfirmationsView({
           enableRowSelection
           rowSelection={rowSelection}
           onRowSelectionChange={updateRowSelection}
-          showPagination={false}
         />
       )}
     </div>

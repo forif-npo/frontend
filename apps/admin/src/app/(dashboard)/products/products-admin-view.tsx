@@ -268,7 +268,6 @@ export function ProductsAdminView() {
         data={isLoading ? [] : filtered}
         getRowId={(product) => String(product.product_id)}
         renderRowActions={renderProductActions}
-        showPagination={false}
         emptyMessage={
           isLoading ? (
             <InlineLoadingState
