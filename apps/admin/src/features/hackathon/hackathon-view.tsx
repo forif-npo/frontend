@@ -28,6 +28,11 @@ interface HackathonViewProps {
   initialData: Hackathon[];
 }
 
+function formatDateOnlyLabel(value?: string) {
+  if (!value) return "-";
+  return value.split("T")[0]?.replaceAll("-", ". ") ?? "-";
+}
+
 export function HackathonView({ initialData }: HackathonViewProps) {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
@@ -268,6 +273,28 @@ export function HackathonView({ initialData }: HackathonViewProps) {
       ? addHoursToDateTime(form.starts_at, formDurationHours)
       : undefined;
 
+  const scheduleSummary = [
+    {
+      label: "참가자 모집 시작",
+      value: formatDateOnlyLabel(form.recruit_starts_at),
+    },
+    {
+      label: "참가자 모집 종료",
+      value: formatDateOnlyLabel(
+        toDateTimeAtEndOfDay(form.team_building_starts_at),
+      ),
+    },
+    {
+      label: "팀 구성 시작",
+      value: formatDateOnlyLabel(form.team_building_starts_at),
+    },
+    {
+      label: "팀 구성 종료",
+      value: formatDateOnlyLabel(form.starts_at),
+    },
+    { label: "대회 시작", value: formatDateTimeLabel(form.starts_at) },
+    { label: "대회 종료", value: formatDateTimeLabel(calculatedHackathonEndsAt) },
+  ];
   return (
     <div className="space-y-6 p-4 sm:p-6 md:p-8">
       <PageHeader
@@ -499,26 +526,12 @@ export function HackathonView({ initialData }: HackathonViewProps) {
 
             <div className="bg-muted/40 rounded-md border p-4">
               <div className="grid gap-3 text-sm md:grid-cols-3">
-                <div className="space-y-1">
-                  <p className="text-muted-foreground">모집 종료</p>
-                  <p className="font-medium">
-                    {formatDateTimeLabel(
-                      toDateTimeAtEndOfDay(form.team_building_starts_at),
-                    )}
-                  </p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-muted-foreground">팀 구성 종료</p>
-                  <p className="font-medium">
-                    {formatDateTimeLabel(form.starts_at)}
-                  </p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-muted-foreground">종료 일시</p>
-                  <p className="font-medium">
-                    {formatDateTimeLabel(calculatedHackathonEndsAt)}
-                  </p>
-                </div>
+                {scheduleSummary.map(({ label, value }) => (
+                  <div key={label} className="space-y-1">
+                    <p className="text-muted-foreground">{label}</p>
+                    <p className="font-medium">{value}</p>
+                  </div>
+                ))}
               </div>
             </div>
 
