@@ -105,11 +105,11 @@ export function HackathonView({ initialData }: HackathonViewProps) {
 
     if (
       !Number.isFinite(durationHours) ||
-      durationHours <= 0 ||
+      durationHours < 1 ||
       !Number.isInteger(durationHours * 2) ||
       !endsAt
     ) {
-      setFormError("진행 시간은 0.5시간 단위의 양수로 입력해주세요.");
+      setFormError("진행 시간은 1시간 이상의 0.5시간 단위로 입력해주세요.");
       return;
     }
 
@@ -158,7 +158,13 @@ export function HackathonView({ initialData }: HackathonViewProps) {
         const heldSemester = Number(form.held_semester);
         const title = form.title.trim();
 
-        if (!heldYear || !heldSemester) {
+        if (
+          !Number.isInteger(heldYear) ||
+          heldYear < 1 ||
+          !Number.isInteger(heldSemester) ||
+          heldSemester < 1 ||
+          heldSemester > 2
+        ) {
           setFormError("연도와 학기를 올바르게 입력해주세요.");
           setSubmitting(false);
           return;

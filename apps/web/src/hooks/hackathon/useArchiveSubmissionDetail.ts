@@ -2,6 +2,7 @@
 import { apiClient } from "@core/utils/api-client";
 import type { ApiResponse } from "@core/types/api";
 import type { ArchiveSubmissionDetail } from "@core/types/hackathon";
+import { HTTPError } from "ky";
 import { useEffect, useState } from "react";
 
 /**
@@ -34,8 +35,11 @@ export const useArchiveSubmissionDetail = (submissionId: number | null) => {
       })
       .catch((e) => {
         if (!mounted) return;
+        // 요청 URL 등 내부 정보가 담긴 원본 메시지는 화면에 노출하지 않는다.
         setError(
-          e instanceof Error ? e.message : "제출물 정보를 불러오지 못했습니다.",
+          e instanceof HTTPError && e.response.status === 404
+            ? "제출물을 찾을 수 없습니다."
+            : "제출물 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.",
         );
       })
       .finally(() => {
