@@ -34,7 +34,7 @@ export const Chip: React.FC<ChipProps> = ({
   // Base visual container uses peer-checked classes to reflect state with no JS.
   const baseClasses = `inline-flex items-center gap-1 rounded-2 border transition-colors duration-200 ${sizeClasses.container}`;
   const stateClasses = disabled
-    ? "bg-surface-gray-subtle text-text-disabled border-border-gray cursor-not-allowed"
+    ? "bg-surface-gray-subtle text-text-disabled border-border-gray cursor-default"
     : `bg-surface-white text-text-subtle border-border-gray hover:bg-surface-gray-subtle cursor-pointer
        peer-checked:bg-action-primary-selected peer-checked:text-text-primary peer-checked:border-border-primary peer-checked:hover:bg-action-primary-hover`;
   const iconColorClasses = disabled
@@ -71,7 +71,7 @@ export const Chip: React.FC<ChipProps> = ({
         </svg>
         <Label
           size={sizeClasses.label}
-          className={disabled ? "cursor-not-allowed" : "cursor-pointer"}
+          className={disabled ? "cursor-default" : "cursor-pointer"}
         >
           {label}
         </Label>

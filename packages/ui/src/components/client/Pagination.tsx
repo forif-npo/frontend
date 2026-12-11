@@ -166,7 +166,7 @@ export const Pagination: React.FC<PaginationProps> = ({
       disabled={currentPage === 1}
       className={`rounded-2 flex h-10 items-center justify-center gap-1 pl-1 pr-2 text-[17px] leading-[1.5] transition-colors ${
         currentPage === 1
-          ? "text-text-disabled cursor-not-allowed"
+          ? "text-text-disabled cursor-default"
           : "text-text-subtle hover:bg-gray-200"
       }`}
       aria-label="이전 페이지"
@@ -182,7 +182,7 @@ export const Pagination: React.FC<PaginationProps> = ({
       disabled={currentPage === totalPages}
       className={`rounded-2 flex h-10 items-center justify-center gap-1 pl-2 pr-1 text-[17px] leading-[1.5] transition-colors ${
         currentPage === totalPages
-          ? "text-text-disabled cursor-not-allowed"
+          ? "text-text-disabled cursor-default"
           : "text-text-subtle hover:bg-gray-200"
       }`}
       aria-label="다음 페이지"

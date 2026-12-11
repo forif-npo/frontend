@@ -389,7 +389,6 @@ export function HackathonView({ initialData }: HackathonViewProps) {
                 <Input
                   id="held-year"
                   type="number"
-                  className="disabled:cursor-default"
                   value={form.held_year}
                   disabled={submitting || editingHackathon !== null}
                   onChange={(e) => updateForm("held_year", e.target.value)}
@@ -402,7 +401,7 @@ export function HackathonView({ initialData }: HackathonViewProps) {
                   disabled={submitting || editingHackathon !== null}
                   onValueChange={(value) => updateForm("held_semester", value)}
                 >
-                  <SelectTrigger className="disabled:cursor-default">
+                  <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
