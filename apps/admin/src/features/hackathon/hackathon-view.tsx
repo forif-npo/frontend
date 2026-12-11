@@ -103,8 +103,13 @@ export function HackathonView({ initialData }: HackathonViewProps) {
       return;
     }
 
-    if (!Number.isFinite(durationHours) || durationHours <= 0 || !endsAt) {
-      setFormError("진행 시간을 올바르게 입력해주세요.");
+    if (
+      !Number.isFinite(durationHours) ||
+      durationHours < 1 ||
+      !Number.isInteger(durationHours * 2) ||
+      !endsAt
+    ) {
+      setFormError("진행 시간은 1시간 이상의 0.5시간 단위로 입력해주세요.");
       return;
     }
 
@@ -147,12 +152,19 @@ export function HackathonView({ initialData }: HackathonViewProps) {
           ends_at: endsAt,
         };
         await updateHackathon(editingHackathon.hackathon_id, body);
+        toast.success("해커톤 정보를 수정했습니다.");
       } else {
         const heldYear = Number(form.held_year);
         const heldSemester = Number(form.held_semester);
         const title = form.title.trim();
 
-        if (!heldYear || !heldSemester) {
+        if (
+          !Number.isInteger(heldYear) ||
+          heldYear < 1 ||
+          !Number.isInteger(heldSemester) ||
+          heldSemester < 1 ||
+          heldSemester > 2
+        ) {
           setFormError("연도와 학기를 올바르게 입력해주세요.");
           setSubmitting(false);
           return;
@@ -177,6 +189,7 @@ export function HackathonView({ initialData }: HackathonViewProps) {
           ends_at: endsAt,
         };
         await createHackathon(body);
+        toast.success("해커톤을 생성했습니다.");
       }
 
       handleFormOpenChange(false);
@@ -204,6 +217,9 @@ export function HackathonView({ initialData }: HackathonViewProps) {
       setSubmittingStatus(true);
       await updateHackathonStatus(statusTarget.hackathon_id, selectedStatus);
       setStatusTarget(null);
+      toast.success("해커톤 상태를 변경했습니다.", {
+        description: HACKATHON_STATUS_LABELS[selectedStatus],
+      });
       router.refresh();
     } catch (error) {
       toast.inlineError(await handleApiError(error));
@@ -218,6 +234,7 @@ export function HackathonView({ initialData }: HackathonViewProps) {
       setDeleting(true);
       await deleteHackathon(deleteTarget.hackathon_id);
       setDeleteTarget(null);
+      toast.success("해커톤을 삭제했습니다.");
       router.refresh();
     } catch (error) {
       toast.inlineError(await handleApiError(error));
@@ -329,6 +346,7 @@ export function HackathonView({ initialData }: HackathonViewProps) {
           </DialogHeader>
 
           <form
+            noValidate
             className="space-y-5"
             onSubmit={(event) => {
               event.preventDefault();

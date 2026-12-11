@@ -86,6 +86,8 @@ export function RecruitingMain({
         isOpen={isCancelConfirmOpen}
         target="해커톤 참가 신청"
         action="취소"
+        cancelLabel="닫기"
+        confirmLabel="신청 취소"
         onClose={() => setIsCancelConfirmOpen(false)}
         onConfirm={() => void onCancelRegistration().catch(() => {})}
       />

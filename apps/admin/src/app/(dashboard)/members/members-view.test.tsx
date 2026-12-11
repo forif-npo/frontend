@@ -127,11 +127,7 @@ jest.mock("@/features/members/returning-member-roster", () => ({
   fetchReturningMemberRoster: jest.fn(),
   downloadReturningMemberRoster: jest.fn(),
 }));
-import {
-  downloadReturningMemberRoster,
-  fetchReturningMemberRoster,
-  type ReturningMemberRoster,
-} from "@/features/members/returning-member-roster";
+import { downloadReturningMemberRoster, fetchReturningMemberRoster, type ReturningMemberRoster } from "@/features/members/returning-member-roster";
 import { handleApiError } from "@core/utils/api-client";
 import { toast } from "@/components/ui/Toast";
 import { confirmDialog } from "@/components/ui/ConfirmDialog";
