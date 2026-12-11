@@ -60,10 +60,7 @@ jest.mock("@/features/semester/schedule-api", () => ({
   getSemesterSchedules: jest.fn(),
   saveSemesterSchedules: jest.fn(),
 }));
-import {
-  getSemesterSchedules,
-  saveSemesterSchedules,
-} from "@/features/semester/schedule-api";
+import { getSemesterSchedules, saveSemesterSchedules } from "@/features/semester/schedule-api";
 import { confirmDialog } from "@/components/ui/ConfirmDialog";
 import { ScheduleSection } from "./schedule-section";
 

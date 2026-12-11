@@ -1,9 +1,5 @@
 import { authorizeAdminRequest } from "@/lib/admin-authorization";
-import {
-  deleteCalendarEvent,
-  getCalendarEvent,
-  updateCalendarEvent,
-} from "@/lib/calendar-service";
+import { deleteCalendarEvent, getCalendarEvent, updateCalendarEvent } from "@/lib/calendar-service";
 import { NextResponse } from "next/server";
 import type { TEventColor } from "@repo/big-calendar";
 
