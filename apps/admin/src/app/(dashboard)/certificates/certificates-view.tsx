@@ -922,7 +922,7 @@ export function CertificatesView({
                   onClick={handleMemberSearch}
                   disabled={isMemberSearching}
                 >
-                  {isMemberSearching ? "검색 중..." : "검색"}
+                  검색
                 </Button>
               </div>
               {memberResults.length > 0 && (
@@ -1099,7 +1099,7 @@ export function CertificatesView({
               닫기
             </Button>
             <Button onClick={handleManualIssue} disabled={isManualIssuing}>
-              {isManualIssuing ? "생성 중..." : "발급"}
+              발급
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -219,7 +219,7 @@ export function ApplicationDetailView({
             size="large"
             disabled={!canCancel || isSubmitting || isCancelling}
           >
-            {isCancelling ? "취소 중..." : "신청 취소"}
+            신청 취소
           </Button>
           <Button
             variant="primary"
@@ -233,7 +233,7 @@ export function ApplicationDetailView({
             }
             onClick={requestModify}
           >
-            {isSubmitting ? "수정 중..." : "수정"}
+            수정
           </Button>
         </div>
       </div>

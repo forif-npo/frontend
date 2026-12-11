@@ -206,7 +206,7 @@ export function AddOperatorDialog({
             onClick={handleSubmit}
             disabled={isSubmitting || blockedLeadershipTitle}
           >
-            {isSubmitting ? "추가 중..." : "추가"}
+            추가
           </Button>
         </DialogFooter>
       </DialogContent>

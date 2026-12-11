@@ -317,7 +317,7 @@ export function ProductApplyView({ application }: ProductApplyViewProps) {
                 onClick={() => setConfirmAction("delete")}
                 disabled={isSubmitting || isDeleting}
               >
-                {isDeleting ? "취소 중..." : "신청 취소"}
+                신청 취소
               </Button>
             )}
             <Button

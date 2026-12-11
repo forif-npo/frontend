@@ -671,7 +671,7 @@ export function StaffApplicationForm({
             disabled={isSubmitting || isCancelling}
             onClick={() => setConfirmAction("cancel")}
           >
-            {isCancelling ? "취소 중..." : "지원 취소"}
+            지원 취소
           </Button>
         )}
         <Button

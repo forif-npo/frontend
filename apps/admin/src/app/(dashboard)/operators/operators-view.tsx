@@ -535,7 +535,7 @@ export function OperatorsView({
               onClick={handleUpdateSubmit}
               disabled={isSubmitting || blockedLeadershipTitleChange || blockedTeamLeaderAssignment}
             >
-              {isSubmitting ? "저장 중..." : "저장"}
+              저장
             </Button>
           </DialogFooter>
         </DialogContent>

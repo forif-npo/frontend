@@ -567,7 +567,7 @@ export function StudyApplicationEditor({
             onClick={() => setConfirmAction("cancel")}
             disabled={!application.can_cancel || isSubmitting || isCancelling}
           >
-            {isCancelling ? "취소 중..." : "신청 취소"}
+            신청 취소
           </Button>
           <div className="flex w-full items-center gap-3 sm:w-auto sm:gap-4">
             <Button
@@ -576,7 +576,7 @@ export function StudyApplicationEditor({
               type="submit"
               disabled={!canSubmit}
             >
-              {isSubmitting ? "수정 중..." : "수정"}
+              수정
             </Button>
             <Button
               variant="secondary"

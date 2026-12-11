@@ -422,7 +422,12 @@ export function HackathonView({ initialData }: HackathonViewProps) {
 
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="recruit-start">모집 시작 *</Label>
+                <Label htmlFor="recruit-start">
+                  모집 시작{" "}
+                  <span className="text-destructive" aria-hidden="true">
+                    *
+                  </span>
+                </Label>
                 <Input
                   id="recruit-start"
                   type="date"
@@ -434,7 +439,12 @@ export function HackathonView({ initialData }: HackathonViewProps) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="team-start">팀 구성 시작 *</Label>
+                <Label htmlFor="team-start">
+                  팀 구성 시작{" "}
+                  <span className="text-destructive" aria-hidden="true">
+                    *
+                  </span>
+                </Label>
                 <Input
                   id="team-start"
                   type="date"
@@ -446,7 +456,12 @@ export function HackathonView({ initialData }: HackathonViewProps) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="starts-at">시작 일시 *</Label>
+                <Label htmlFor="starts-at">
+                  시작 일시{" "}
+                  <span className="text-destructive" aria-hidden="true">
+                    *
+                  </span>
+                </Label>
                 <Input
                   id="starts-at"
                   type="datetime-local"
@@ -456,7 +471,12 @@ export function HackathonView({ initialData }: HackathonViewProps) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="duration-hours">진행 시간 *</Label>
+                <Label htmlFor="duration-hours">
+                  진행 시간{" "}
+                  <span className="text-destructive" aria-hidden="true">
+                    *
+                  </span>
+                </Label>
                 <div className="relative">
                   <Input
                     id="duration-hours"

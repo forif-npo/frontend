@@ -41,7 +41,7 @@ export function StaffApplicationEntryButton({
         disabled={checking}
         onClick={() => void openApplication()}
       >
-        {checking ? "지원 여부 확인 중..." : "지원서 작성"}
+        지원서 작성
       </Button>
       <DuplicateStaffApplicationModal
         isOpen={duplicate}

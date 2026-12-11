@@ -445,7 +445,7 @@ export function AdminAccountsView({
               취소
             </Button>
             <Button onClick={handleCreate} disabled={isSubmitting}>
-              {isSubmitting ? "생성 중..." : "생성"}
+              생성
             </Button>
           </DialogFooter>
         </DialogContent>
