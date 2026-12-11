@@ -279,20 +279,20 @@ export function HackathonView({ initialData }: HackathonViewProps) {
       value: formatDateOnlyLabel(form.recruit_starts_at),
     },
     {
+      label: "팀 구성 시작",
+      value: formatDateOnlyLabel(form.team_building_starts_at),
+    },
+    { label: "대회 시작", value: formatDateTimeLabel(form.starts_at) },
+    {
       label: "참가자 모집 종료",
       value: formatDateOnlyLabel(
         toDateTimeAtEndOfDay(form.team_building_starts_at),
       ),
     },
     {
-      label: "팀 구성 시작",
-      value: formatDateOnlyLabel(form.team_building_starts_at),
-    },
-    {
       label: "팀 구성 종료",
       value: formatDateOnlyLabel(form.starts_at),
     },
-    { label: "대회 시작", value: formatDateTimeLabel(form.starts_at) },
     { label: "대회 종료", value: formatDateTimeLabel(calculatedHackathonEndsAt) },
   ];
   return (
@@ -389,6 +389,7 @@ export function HackathonView({ initialData }: HackathonViewProps) {
                 <Input
                   id="held-year"
                   type="number"
+                  className="disabled:cursor-default"
                   value={form.held_year}
                   disabled={submitting || editingHackathon !== null}
                   onChange={(e) => updateForm("held_year", e.target.value)}
@@ -401,7 +402,7 @@ export function HackathonView({ initialData }: HackathonViewProps) {
                   disabled={submitting || editingHackathon !== null}
                   onValueChange={(value) => updateForm("held_semester", value)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="disabled:cursor-default">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -427,14 +428,11 @@ export function HackathonView({ initialData }: HackathonViewProps) {
               <Textarea
                 id="description"
                 className="min-h-24"
-                aria-describedby="description-hint"
+                placeholder="마크다운 문법을 사용할 수 있습니다."
                 value={form.description}
                 disabled={submitting}
                 onChange={(e) => updateForm("description", e.target.value)}
               />
-              <p id="description-hint" className="text-text-subtle text-sm">
-                마크다운 문법을 사용할 수 있습니다.
-              </p>
             </div>
 
             <div className="space-y-2">
