@@ -104,9 +104,6 @@ export function ManagementView({
 
   const [submitting, setSubmitting] = useState(false);
 
-  const teamName = (teamId: number) =>
-    teams.find((t) => t.hackathon_team_id === teamId)?.name ?? `팀 ${teamId}`;
-
   const scoringCriteria = scoringTeam
     ? criteria.filter((criterion) => criterion.competition_type === scoringTeam.competition_type)
     : [];
@@ -140,12 +137,22 @@ export function ManagementView({
 
   const submitCriterion = async () => {
     const displayOrder = Number(criterionForm.display_order);
+    const maxScore = Number(criterionForm.max_score);
+    const weight = Number(criterionForm.weight);
     if (!criterionForm.name.trim()) {
-      setCriterionError("심사 기준명을 입력해주세요.");
+      setCriterionError("평가 기준명을 입력해주세요.");
       return;
     }
-    if (Number.isNaN(displayOrder)) {
-      setCriterionError("표시 순서를 숫자로 입력해주세요.");
+    if (criterionForm.max_score && (!Number.isInteger(maxScore) || maxScore < 1)) {
+      setCriterionError("만점은 1 이상의 정수로 입력해주세요.");
+      return;
+    }
+    if (criterionForm.weight && (!Number.isFinite(weight) || weight < 0)) {
+      setCriterionError("배점은 0 이상의 숫자로 입력해주세요.");
+      return;
+    }
+    if (!Number.isInteger(displayOrder) || displayOrder < 1) {
+      setCriterionError("표시 순서는 1 이상의 정수로 입력해주세요.");
       return;
     }
 
@@ -153,10 +160,8 @@ export function ManagementView({
       competition_type: criterionForm.competition_type,
       name: criterionForm.name.trim(),
       description: criterionForm.description.trim() || undefined,
-      max_score: criterionForm.max_score
-        ? Number(criterionForm.max_score)
-        : undefined,
-      weight: criterionForm.weight ? Number(criterionForm.weight) : undefined,
+      max_score: criterionForm.max_score ? maxScore : undefined,
+      weight: criterionForm.weight ? weight : undefined,
       display_order: displayOrder,
     };
 
@@ -168,6 +173,7 @@ export function ManagementView({
         await createCriterion(hackathonId, body);
       }
       setCriterionOpen(false);
+      toast.success(editingCriterion ? "평가 기준을 수정했습니다." : "평가 기준을 추가했습니다.");
       router.refresh();
     } catch (error) {
       toast.inlineError(await handleApiError(error));
@@ -182,19 +188,21 @@ export function ManagementView({
       : hackathon.held_year;
     const previousSemester = hackathon.held_semester === 1 ? 2 : 1;
     let importedCount = 0;
+    // 처리 중 버튼이 비활성화되어 포커스를 잃으므로 오류 위치 기준을 미리 잡아 둔다.
+    const anchor = document.activeElement;
 
     try {
       setSubmitting(true);
       const previousHackathons = await fetchHackathonsBySemester(previousYear, previousSemester);
       const previousHackathon = previousHackathons[0];
       if (!previousHackathon) {
-        toast.inlineError("직전 학기 대회를 찾을 수 없습니다.");
+        toast.inlineError("직전 학기 대회를 찾을 수 없습니다.", { anchor });
         return;
       }
 
       const previousCriteria = await fetchCriteria(previousHackathon.hackathon_id);
       if (previousCriteria.length === 0) {
-        toast.inlineError("직전 학기에 등록된 평가 기준이 없습니다.");
+        toast.inlineError("직전 학기에 등록된 평가 기준이 없습니다.", { anchor });
         return;
       }
 
@@ -224,7 +232,7 @@ export function ManagementView({
       }
 
       if (importedCount === 0) {
-        toast.inlineError("불러올 새 평가 기준이 없습니다.");
+        toast.inlineError("불러올 새 평가 기준이 없습니다.", { anchor });
         return;
       }
 
@@ -232,7 +240,7 @@ export function ManagementView({
       toast.success(`${importedCount}개 평가 기준을 불러왔습니다.`);
     } catch (error) {
       if (importedCount > 0) router.refresh();
-      toast.inlineError(await handleApiError(error));
+      toast.inlineError(await handleApiError(error), { anchor });
     } finally {
       setSubmitting(false);
     }
@@ -244,6 +252,7 @@ export function ManagementView({
       setSubmitting(true);
       await deleteCriterion(hackathonId, criterionDeleteTarget.criterion_id);
       setCriterionDeleteTarget(null);
+      toast.success("평가 기준을 삭제했습니다.");
       router.refresh();
     } catch (error) {
       toast.inlineError(await handleApiError(error));
@@ -279,9 +288,9 @@ export function ManagementView({
         setScoringError(`'${criterion.name}' 점수를 입력해주세요.`);
         return;
       }
-      if (value < 1 || value > criterion.max_score) {
+      if (!Number.isInteger(value) || value < 1 || value > criterion.max_score) {
         setScoringError(
-          `'${criterion.name}' 점수는 1~${criterion.max_score} 사이여야 합니다.`,
+          `'${criterion.name}' 점수는 1~${criterion.max_score} 사이의 정수여야 합니다.`,
         );
         return;
       }
@@ -299,6 +308,7 @@ export function ManagementView({
         evaluationScores,
       );
       setScoringTeam(null);
+      toast.success(`${scoringTeam.name} 팀 심사 점수를 제출했습니다.`);
       router.refresh();
     } catch (error) {
       toast.inlineError(await handleApiError(error));
@@ -338,13 +348,16 @@ export function ManagementView({
       setAwardError("수상명을 입력해주세요.");
       return;
     }
+    const awardRank = Number(awardForm.award_rank);
+    if (awardForm.award_rank && (!Number.isInteger(awardRank) || awardRank < 1)) {
+      setAwardError("순위는 1 이상의 정수로 입력해주세요.");
+      return;
+    }
 
     const body: AwardRequest = {
       hackathon_team_id: teamId,
       award_name: awardName,
-      award_rank: awardForm.award_rank
-        ? Number(awardForm.award_rank)
-        : undefined,
+      award_rank: awardForm.award_rank ? awardRank : undefined,
     };
 
     try {
@@ -355,6 +368,7 @@ export function ManagementView({
         await createAward(hackathonId, body);
       }
       setAwardOpen(false);
+      toast.success(editingAward ? "수상 내역을 수정했습니다." : "수상 내역을 등록했습니다.");
       router.refresh();
     } catch (error) {
       toast.inlineError(await handleApiError(error));
@@ -369,6 +383,7 @@ export function ManagementView({
       setSubmitting(true);
       await deleteAward(hackathonId, awardDeleteTarget.award_id);
       setAwardDeleteTarget(null);
+      toast.success("수상 내역을 삭제했습니다.");
       router.refresh();
     } catch (error) {
       toast.inlineError(await handleApiError(error));
@@ -384,6 +399,7 @@ export function ManagementView({
       setSubmitting(true);
       await deleteTeam(hackathonId, teamDeleteTarget.hackathon_team_id);
       setTeamDeleteTarget(null);
+      toast.success("팀을 삭제했습니다.");
       router.refresh();
     } catch (error) {
       toast.inlineError(await handleApiError(error));
@@ -452,7 +468,7 @@ export function ManagementView({
         <TabsContent value="awards" className="space-y-4 pt-4">
           <AwardsTab
             awards={awards}
-            teamName={teamName}
+            teams={teams}
             onCreate={openCreateAward}
             onEdit={openEditAward}
             onDelete={setAwardDeleteTarget}
@@ -474,7 +490,10 @@ export function ManagementView({
         isEdit={editingCriterion !== null}
         criteria={criteria}
         form={criterionForm}
-        setForm={setCriterionForm}
+        setForm={(value) => {
+          setCriterionError(null);
+          setCriterionForm(value);
+        }}
         submitting={submitting}
         error={criterionError}
         onSubmit={() => void submitCriterion()}
@@ -497,7 +516,10 @@ export function ManagementView({
         team={scoringTeam}
         criteria={scoringCriteria}
         scores={scores}
-        setScores={setScores}
+        setScores={(value) => {
+          setScoringError(null);
+          setScores(value);
+        }}
         submitting={submitting}
         error={scoringError}
         onClose={() => setScoringTeam(null)}
@@ -509,7 +531,10 @@ export function ManagementView({
         onOpenChange={setAwardOpen}
         isEdit={editingAward !== null}
         form={awardForm}
-        setForm={setAwardForm}
+        setForm={(value) => {
+          setAwardError(null);
+          setAwardForm(value);
+        }}
         teams={teams}
         submitting={submitting}
         error={awardError}

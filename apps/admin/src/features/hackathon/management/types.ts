@@ -12,6 +12,15 @@ export const TEAM_STATUS_LABELS: Record<Team["status"], string> = {
   DISBANDED: "해산",
 };
 
+export const COMPETITION_TYPE_LABELS: Record<CompetitionType, string> = {
+  HACKATHON: "해커톤",
+  IDEATHON: "아이디어톤",
+};
+
+export function formatScore(value: number) {
+  return value.toFixed(2);
+}
+
 export function formatDate(value?: string) {
   if (!value) return "-";
   return value.replace("T", " ").slice(0, 16);

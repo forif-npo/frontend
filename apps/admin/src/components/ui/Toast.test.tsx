@@ -66,4 +66,41 @@ describe("Toast", () => {
 
     expect(screen.queryByText("저장했습니다.")).toBeNull();
   });
+
+  it("버튼 영역 근처에 오류를 표시하고 다이얼로그 입력이 바뀌면 지운다", () => {
+    render(
+      <>
+        <div data-testid="actions" data-inline-error-actions>
+          <button type="button">불러오기</button>
+        </div>
+        <div role="dialog">
+          <input aria-label="제목" />
+          <DialogFooter>
+            <button type="button">생성</button>
+          </DialogFooter>
+        </div>
+        <Toast />
+      </>,
+    );
+
+    const importButton = screen.getByRole("button", { name: "불러오기" });
+    act(() => {
+      toast.inlineError("불러올 기준이 없습니다.", { anchor: importButton });
+    });
+    expect(screen.getByRole("alert").parentElement).toBe(
+      screen.getByTestId("actions"),
+    );
+
+    screen.getByRole("button", { name: "생성" }).focus();
+    act(() => {
+      toast.inlineError("이미 등록된 해커톤입니다.");
+    });
+    expect(screen.getByRole("alert").textContent).toBe("이미 등록된 해커톤입니다.");
+
+    fireEvent.input(screen.getByRole("textbox", { name: "제목" }), {
+      target: { value: "새 제목" },
+    });
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
 });
+
