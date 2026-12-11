@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { Award, Criterion, EvaluationSummary, Participant, ParticipantStatus, Team } from "@core/types/hackathon";
 import { Plus, RotateCcw } from "lucide-react";
 import { useMemo, useState } from "react";
-import { PARTICIPANT_STATUS_LABELS, TEAM_STATUS_LABELS, formatDate } from "./types";
+import { COMPETITION_TYPE_LABELS, PARTICIPANT_STATUS_LABELS, TEAM_STATUS_LABELS, formatDate, formatScore } from "./types";
 
 function getSortedTeamMembers(members: Team["members"]) {
   return [...members].sort((left, right) => {
@@ -274,7 +274,14 @@ export function TeamsTab({
         header: ({ column }) => (
           <SortableHeader column={column}>팀</SortableHeader>
         ),
-        cell: ({ row }) => row.original.name,
+        cell: ({ row }) => (
+          <>
+            <p>{row.original.name}</p>
+            <p className="text-muted-foreground text-xs">
+              {COMPETITION_TYPE_LABELS[row.original.competition_type]}
+            </p>
+          </>
+        ),
       },
       {
         accessorKey: "topic",
@@ -379,7 +386,7 @@ export function CriteriaTab({
         ),
         cell: ({ row }) => (
           <div className="text-center">
-            {row.original.competition_type === "IDEATHON" ? "아이디어톤" : "해커톤"}
+            {COMPETITION_TYPE_LABELS[row.original.competition_type]}
           </div>
         ),
       },
@@ -457,7 +464,7 @@ export function CriteriaTab({
           showPagination={false}
         />
       )}
-      <div className="flex justify-end gap-2">
+      <div data-inline-error-actions className="flex flex-wrap justify-end gap-2">
         <Button
           variant="outline"
           onClick={onImportPreviousSemester}
@@ -494,6 +501,7 @@ export function EvaluationTab({
           <>
             <p>{row.original.name}</p>
             <p>
+              {COMPETITION_TYPE_LABELS[row.original.competition_type]} ·{" "}
               {row.original.leader_name} · {row.original.member_count}명
             </p>
           </>
@@ -525,7 +533,7 @@ export function EvaluationTab({
           const summary = summaryByTeam.get(row.original.hackathon_team_id);
           return (
             <div className="text-center">
-              {summary ? summary.average_total_score.toFixed(2) : "-"}
+              {summary ? formatScore(summary.average_total_score) : "-"}
             </div>
           );
         },
@@ -541,7 +549,7 @@ export function EvaluationTab({
           const summary = summaryByTeam.get(row.original.hackathon_team_id);
           return (
             <div className="text-center">
-              {summary ? summary.sum_total_score.toFixed(1) : "-"}
+              {summary ? formatScore(summary.sum_total_score) : "-"}
             </div>
           );
         },
@@ -573,19 +581,27 @@ export function EvaluationTab({
 
 export function AwardsTab({
   awards,
-  teamName,
+  teams,
   onCreate,
   onEdit,
   onDelete,
 }: {
   awards: Award[];
-  teamName: (teamId: number) => string;
+  teams: Team[];
   onCreate: () => void;
   onEdit: (award: Award) => void;
   onDelete: (award: Award) => void;
 }) {
-  const columns = useMemo<ColumnDef<Award>[]>(
-    () => [
+  const columns = useMemo<ColumnDef<Award>[]>(() => {
+    const teamById = new Map(teams.map((team) => [team.hackathon_team_id, team]));
+    const teamName = (award: Award) =>
+      award.team_name || teamById.get(award.hackathon_team_id)?.name || `팀 ${award.hackathon_team_id}`;
+    const teamType = (award: Award) => {
+      const type = teamById.get(award.hackathon_team_id)?.competition_type;
+      return type ? COMPETITION_TYPE_LABELS[type] : "-";
+    };
+
+    return [
       {
         accessorKey: "award_name",
         header: ({ column }) => (
@@ -608,17 +624,24 @@ export function AwardsTab({
       },
       {
         id: "team_name",
-        accessorFn: (award) =>
-          award.team_name || teamName(award.hackathon_team_id),
+        accessorFn: teamName,
         header: ({ column }) => (
           <SortableHeader column={column}>수상 팀</SortableHeader>
         ),
-        cell: ({ row }) =>
-          row.original.team_name || teamName(row.original.hackathon_team_id),
+        cell: ({ row }) => teamName(row.original),
       },
-    ],
-    [teamName],
-  );
+      {
+        id: "competition_type",
+        accessorFn: teamType,
+        header: ({ column }) => (
+          <SortableHeader column={column}>대회 유형</SortableHeader>
+        ),
+        cell: ({ row }) => (
+          <div className="text-center">{teamType(row.original)}</div>
+        ),
+      },
+    ];
+  }, [teams]);
 
   return (
     <>

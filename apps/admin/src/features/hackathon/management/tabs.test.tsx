@@ -2,7 +2,7 @@
 import { describe, expect, it } from "@jest/globals";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { Participant, Team } from "@core/types/hackathon";
-import { ParticipantsTab, TeamsTab } from "./tabs";
+import { AwardsTab, ParticipantsTab, TeamsTab } from "./tabs";
 
 const participantForDisplay: Participant = {
   participant_id: 1,
@@ -174,5 +174,41 @@ describe("TeamsTab", () => {
     const rows = within(screen.getByRole("table")).getAllByRole("row");
     expect(rows[1].textContent).toContain("두 번째 팀");
     expect(rows[2].textContent).toContain("테스트 팀");
+  });
+
+  it("shows each team's competition type", () => {
+    render(<TeamsTab teams={teams} onDeleteTeam={() => undefined} />);
+
+    const row = within(screen.getByRole("table")).getAllByRole("row")[1];
+    expect(row.textContent).toContain(
+      teams[0].competition_type === "IDEATHON" ? "아이디어톤" : "해커톤",
+    );
+  });
+});
+
+describe("AwardsTab", () => {
+  it("shows the awarded team's competition type from the team list", () => {
+    render(
+      <AwardsTab
+        awards={[
+          {
+            award_id: 1,
+            hackathon_id: 9901,
+            hackathon_team_id: teams[0].hackathon_team_id,
+            team_name: teams[0].name,
+            award_name: "대상",
+            award_rank: 1,
+          },
+        ]}
+        teams={[{ ...teams[0], competition_type: "IDEATHON" }]}
+        onCreate={() => undefined}
+        onEdit={() => undefined}
+        onDelete={() => undefined}
+      />,
+    );
+
+    const row = within(screen.getByRole("table")).getAllByRole("row")[1];
+    expect(row.textContent).toContain(teams[0].name);
+    expect(row.textContent).toContain("아이디어톤");
   });
 });
