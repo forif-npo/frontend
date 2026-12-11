@@ -17,7 +17,7 @@ import { handleApiError } from "@core/utils/api-client";
 import { getObjectParticle } from "@core/utils/korean-particle";
 import { InlineLoadingState } from "@ui/components/server";
 import type { CreateHackathonRequest, HackathonStatus, UpdateHackathonRequest } from "@core/types/hackathon";
-import { ClipboardList, Download, Loader2, Plus } from "lucide-react";
+import { ClipboardList, Download, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createHackathon, deleteHackathon, fetchSubmissionStatuses, updateHackathon, updateHackathonStatus } from "./api";

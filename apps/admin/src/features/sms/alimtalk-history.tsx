@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Loader2, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { formatPhoneNumber } from "@core/utils/phone-number";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -76,11 +76,7 @@ export function AlimTalkHistory({
           disabled={isLoading || isLoadingMore}
           onClick={() => void loadHistory()}
         >
-          {isLoading ? (
-            <Loader2 className="mr-1 h-4 w-4 animate-spin" />
-          ) : (
-            <RefreshCw className="mr-1 h-4 w-4" />
-          )}
+          <RefreshCw className="mr-1 h-4 w-4" />
           새로고침
         </Button>
       </div>
@@ -145,9 +141,6 @@ export function AlimTalkHistory({
                 disabled={isLoadingMore}
                 onClick={() => void loadHistory(nextCursor)}
               >
-                {isLoadingMore && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                )}
                 더 불러오기
               </Button>
             </div>
