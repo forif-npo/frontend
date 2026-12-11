@@ -25,6 +25,8 @@ interface InlineErrorItem {
 
 interface InlineErrorOptions {
   field?: HTMLElement;
+  /** 비동기 처리 중 버튼이 비활성화되어 포커스를 잃는 경우, 클릭한 요소를 미리 넘긴다. */
+  anchor?: Element | null;
   page?: boolean;
 }
 
@@ -61,13 +63,16 @@ function show(kind: ToastKind, title: string, options: ToastOptions = {}) {
 function showInlineError(message: string, options: InlineErrorOptions = {}) {
   if (typeof document === "undefined") return -1;
 
-  const activeElement = document.activeElement;
+  const activeElement = options.anchor ?? document.activeElement;
   const field = options.field ?? null;
   const dialog = activeElement instanceof HTMLElement
     ? activeElement.closest<HTMLElement>("[role='dialog']")
     : null;
   const currentDialog = dialog ?? document.querySelector<HTMLElement>("[role='dialog']");
-  const footer = currentDialog?.querySelector<HTMLElement>("[data-inline-error-actions]");
+  const actionsContainer = activeElement instanceof HTMLElement
+    ? activeElement.closest<HTMLElement>("[data-inline-error-actions]")
+    : null;
+  const footer = actionsContainer ?? currentDialog?.querySelector<HTMLElement>("[data-inline-error-actions]");
   const pageContext = activeElement instanceof HTMLElement
     ? activeElement.closest<HTMLElement>("form, section")
     : null;
@@ -96,22 +101,10 @@ function clearInlineError() {
   emit();
 }
 
-function clearInlineErrorForCurrentContext() {
-  const activeElement = document.activeElement;
-  if (
-    inlineError &&
-    activeElement instanceof Node &&
-    inlineError.target.contains(activeElement)
-  ) {
-    clearInlineError();
-  }
-}
-
 export const toast = {
   success: (title: string, options?: ToastOptions) => {
-    if (typeof document !== "undefined") {
-      clearInlineErrorForCurrentContext();
-    }
+    // 성공했다면 직전 실패 메시지는 더 이상 유효하지 않다.
+    clearInlineError();
     return show("success", title, options);
   },
   inlineError: showInlineError,
@@ -195,11 +188,14 @@ export function Toast() {
   useEffect(() => {
     const clearEditedFieldError = (event: Event) => {
       const editedElement = event.target;
-      if (
-        inlineError?.location === "field" &&
-        editedElement instanceof Node &&
-        inlineError.target.contains(editedElement)
-      ) {
+      if (!inlineError || !(editedElement instanceof Node)) return;
+      // 필드 오류는 해당 필드, 다이얼로그 하단 오류는 같은 다이얼로그 안의 입력이 바뀌면 지운다.
+      const scope = inlineError.location === "field"
+        ? inlineError.target
+        : inlineError.location === "actions"
+          ? inlineError.target.closest("[role='dialog']")
+          : null;
+      if (scope?.contains(editedElement)) {
         clearInlineError();
       }
     };
