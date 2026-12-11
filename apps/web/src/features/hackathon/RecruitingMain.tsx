@@ -1,11 +1,12 @@
 "use client";
 import type { Hackathon } from "@core/types/hackathon";
-import { Body, Heading } from "@ui/components/server";
+import { Heading } from "@ui/components/server";
 import { Button } from "@ui/components/client";
 import { useState } from "react";
 import { ActionConfirmModal } from "@/components/ActionConfirmModal";
+import { MarkdownContent } from "@/components/MarkdownContent";
 import { formatDateTime } from "./utils";
-import { InfoRow, Panel, PanelHeader } from "./shared";
+import { InfoRow, Panel } from "./shared";
 
 interface RecruitingMainProps {
   hackathon: Hackathon;
@@ -26,14 +27,19 @@ export function RecruitingMain({
     <>
       <section className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_320px]">
         <Panel>
-          <PanelHeader
-            eyebrow="참가 신청"
-            title="현재 학기 활동 부원이라면 누구나 신청할 수 있습니다"
-          />
-          <Body size="m" className="text-text-subtle mt-2">
-            참가 신청이 끝나면 해커톤 시작 전까지 행사 안내와 준비 공지가 이
-            페이지에 표시됩니다.
-          </Body>
+          <div className="mb-4">
+            <Heading size="xxs" className="text-text-basic mb-2">
+              참가 신청
+            </Heading>
+            <h2 className="text-heading-s-mobile sm:text-heading-s text-text-basic font-bold">
+              현재 학기 활동 부원이라면 누구나 신청할 수 있습니다
+            </h2>
+          </div>
+          {hackathon.description?.trim() && (
+            <div className="text-text-subtle mt-2">
+              <MarkdownContent content={hackathon.description.trim()} />
+            </div>
+          )}
           <div className="mt-6 flex flex-wrap gap-3">
             {isRegistered ? (
               <>
