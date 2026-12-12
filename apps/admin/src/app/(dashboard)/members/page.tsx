@@ -11,6 +11,7 @@ interface PageProps {
   searchParams: Promise<{
     semester?: string;
     search?: string;
+    new_member_only?: string;
     page?: string;
     sort?: string | string[];
   }>;
@@ -19,6 +20,7 @@ interface PageProps {
 export default async function Page({ searchParams }: PageProps) {
   const params = await searchParams;
   const search = params.search;
+  const newMemberOnly = params.new_member_only === "true";
   const parsedPage = params.page ? parseInt(params.page, 10) : 0;
   const page = Number.isNaN(parsedPage) ? 0 : Math.max(parsedPage, 0);
 
@@ -48,6 +50,7 @@ export default async function Page({ searchParams }: PageProps) {
       size: 20,
       page,
       search,
+      newMemberOnly,
       semester: activeSemester,
       accessToken,
       sorting,
@@ -62,6 +65,7 @@ export default async function Page({ searchParams }: PageProps) {
         totalPages={membersData.totalPages}
         pageSize={membersData.pageSize}
         initialSearch={search ?? ""}
+        initialNewMemberOnly={newMemberOnly}
         initialSorting={sorting}
         activeSemesterLabel={currentSemester.label}
         departments={departments}

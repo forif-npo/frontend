@@ -16,8 +16,6 @@ interface DataTableProps<TData, TValue> {
   renderActionCell?: (row: TData) => React.ReactNode;
   actionColumnSize?: number;
   showPagination?: boolean;
-  /** 페이지네이션 없이 현재 데이터 행수를 공통 목록 형식으로 표시한다. */
-  showRowCount?: boolean;
   /** 선택 결과를 사용하는 화면에서만 선택 열을 노출한다. */
   enableRowSelection?: boolean;
   getRowId?: (row: TData, index: number) => string;
@@ -39,7 +37,6 @@ export function DataTable<TData, TValue>({
   renderActionCell,
   actionColumnSize,
   showPagination = true,
-  showRowCount = true,
   enableRowSelection = false,
   getRowId,
   onSelectedRowsChange,
@@ -314,11 +311,6 @@ export function DataTable<TData, TValue>({
             pageSize={table.getState().pagination.pageSize}
             onPageChange={table.setPageIndex}
           />
-        </div>
-      )}
-      {!showPagination && showRowCount && (
-        <div className="text-muted-foreground pt-4 text-sm">
-          총 {table.getPrePaginationRowModel().rows.length}건
         </div>
       )}
     </div>

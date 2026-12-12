@@ -80,6 +80,42 @@ describe("members api", () => {
     });
   });
 
+  it("requests only new members for the selected semester", async () => {
+    mockedGet.mockReturnValue({
+      json: <T>() =>
+        Promise.resolve({
+          data: { content: [], total_elements: 0, current_page: 0, total_pages: 0 },
+        } as T),
+    });
+
+    await fetchMembers({ size: 20, semester: "26-2", newMemberOnly: true });
+
+    const [, options] = (apiClient.get as jest.Mock).mock.calls[0] as [
+      string,
+      { searchParams: URLSearchParams },
+    ];
+    expect(apiClient.get).toHaveBeenCalledWith(
+      "api/v1/admin/users/2026/2",
+      expect.objectContaining({ searchParams: expect.any(URLSearchParams) }),
+    );
+    expect(options.searchParams.get("new_member_only")).toBe("true");
+  });
+
+  it("does not send the semester filter for the all-members tab", async () => {
+    mockedGet.mockReturnValue({
+      json: <T>() =>
+        Promise.resolve({ data: { content: [] } } as T),
+    });
+
+    await fetchMembers({ size: 20, semester: "전체", newMemberOnly: true });
+
+    const [, options] = (apiClient.get as jest.Mock).mock.calls[0] as [
+      string,
+      { searchParams: URLSearchParams },
+    ];
+    expect(options.searchParams.has("new_member_only")).toBe(false);
+  });
+
   it("deletes exactly the selected current-semester member", async () => {
     mockedDelete.mockReturnValue({
       json: <T>() => Promise.resolve({ data: null } as T),
