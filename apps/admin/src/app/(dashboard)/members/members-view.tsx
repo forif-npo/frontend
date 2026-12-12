@@ -247,9 +247,7 @@ export function MembersView({
             title="현재 학기의 재등록원 전체 명부를 다운로드합니다."
           >
             <Download className="h-4 w-4" />
-            {isReturningDownloading
-              ? "재등록원 명부 다운로드 중..."
-              : "재등록원 명부 다운로드"}
+            재등록원 명부 다운로드
           </Button>
           <Button
             variant="outline"
@@ -258,7 +256,7 @@ export function MembersView({
             onClick={handleDownloadExcel}
           >
             <Download className="h-4 w-4" />
-            {isDownloading ? "다운로드 중..." : "엑셀로 다운로드"}
+            엑셀로 다운로드
           </Button>
         </div>
       </div>
@@ -388,7 +386,7 @@ export function MembersView({
               취소
             </Button>
             <Button disabled={isUpdating} onClick={handleUpdateMember}>
-              {isUpdating ? "저장 중..." : "저장"}
+              저장
             </Button>
           </DialogFooter>
         </DialogContent>

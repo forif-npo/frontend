@@ -92,7 +92,7 @@ export function AlimTalkPreview({ template, variables }: AlimTalkPreviewProps) {
               ) : (
                 <span
                   aria-disabled="true"
-                  className="border-border bg-muted/40 text-muted-foreground flex min-h-11 w-full cursor-not-allowed items-center justify-center rounded-md border px-3 py-2 text-sm font-medium"
+                  className="border-border bg-muted/40 text-muted-foreground flex min-h-11 w-full cursor-default items-center justify-center rounded-md border px-3 py-2 text-sm font-medium"
                 >
                   링크 바로가기
                 </span>

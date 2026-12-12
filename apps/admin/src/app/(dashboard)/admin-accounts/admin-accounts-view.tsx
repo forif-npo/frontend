@@ -445,7 +445,7 @@ export function AdminAccountsView({
               취소
             </Button>
             <Button onClick={handleCreate} disabled={isSubmitting}>
-              {isSubmitting ? "생성 중..." : "생성"}
+              생성
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -519,7 +519,7 @@ export function AdminAccountsView({
               취소
             </Button>
             <Button onClick={handleUpdate} disabled={isSubmitting}>
-              {isSubmitting ? "저장 중..." : "저장"}
+              저장
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -553,7 +553,7 @@ export function AdminAccountsView({
               취소
             </Button>
             <Button onClick={handleDelegate} disabled={isSubmitting}>
-              {isSubmitting ? "처리 중..." : "확인"}
+              확인
             </Button>
           </DialogFooter>
         </DialogContent>

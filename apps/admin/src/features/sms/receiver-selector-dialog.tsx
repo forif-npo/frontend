@@ -387,7 +387,7 @@ export function ReceiverSelectorDialog({
                 });
               }}
             >
-              {isReceiversLoading ? "불러오는 중..." : "더 불러오기"}
+              더 불러오기
             </Button>
           )}
         </div>

@@ -42,7 +42,7 @@ const TimeInput = forwardRef<TTimeInputRef, TTimeInputProps>(
           className={cn(
             "bg-background peer inline-flex h-9 w-full items-center overflow-hidden whitespace-nowrap rounded-md border px-3 py-2 text-sm shadow-black",
             "data-[focus-within]:ring-ring data-[focus-within]:outline-none data-[focus-within]:ring-1",
-            "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
+            "data-[disabled]:cursor-default data-[disabled]:opacity-50",
             dateInputClassName,
           )}
         >
@@ -53,7 +53,7 @@ const TimeInput = forwardRef<TTimeInputRef, TTimeInputProps>(
                 "inline rounded p-0.5 caret-transparent outline outline-0",
                 "data-[focused]:bg-foreground/10 data-[focused]:text-foreground",
                 "data-[placeholder]:text-muted-foreground",
-                "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
+                "data-[disabled]:cursor-default data-[disabled]:opacity-50",
                 segmentClassName,
               )}
             />

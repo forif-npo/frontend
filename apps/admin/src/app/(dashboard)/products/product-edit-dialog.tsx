@@ -357,7 +357,7 @@ export function ProductEditDialog({
                 취소
               </Button>
               <Button onClick={handleSave} disabled={isSubmitting}>
-                {isSubmitting ? "저장 중..." : "저장"}
+                저장
               </Button>
             </DialogFooter>
           </>

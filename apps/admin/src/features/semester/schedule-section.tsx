@@ -424,7 +424,7 @@ export function ScheduleSection({
 
       <div className="flex items-center gap-3">
         <Button onClick={handleSave} disabled={isLoading || isSubmitting}>
-          {isSubmitting ? "저장 중..." : "학기 일정 저장"}
+          학기 일정 저장
         </Button>
         <span className="text-muted-foreground text-xs">
           {configuredCount}/5개 일정 설정됨

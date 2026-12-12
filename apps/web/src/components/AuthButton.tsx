@@ -78,10 +78,10 @@ export const AuthButton = <E extends React.ElementType = "button">({
   const sizeStyles = sizeStyleMap[size];
 
   const buttonStyles = clsx(
-    "inline-flex items-center justify-center gap-2 rounded-2 focus:outline-none focus:ring-1 focus:ring-offset-1 transition-colors duration-200 cursor-pointer",
+    "inline-flex items-center justify-center gap-2 rounded-2 focus:outline-none focus:ring-1 focus:ring-offset-1 transition-colors duration-200",
     sizeStyles.style,
     disabled ? variantStyles.disabledStyle : variantStyles.style,
-    { "cursor-not-allowed": disabled },
+    disabled ? "cursor-default" : "cursor-pointer",
     className,
   );
 
@@ -96,7 +96,7 @@ export const AuthButton = <E extends React.ElementType = "button">({
 
   const labelStyles = clsx(
     textColorMap[variant],
-    disabled ? "cursor-not-allowed text-text-disabled" : "cursor-pointer",
+    disabled ? "text-text-disabled" : "cursor-pointer",
   );
 
   return (

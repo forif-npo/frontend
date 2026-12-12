@@ -12,23 +12,33 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { addHoursToDateTime, formatDateTimeLabel, toDateTimeMs, toLocalDateTime } from "@/utils/datetime";
+import type { Semester } from "@core/api/semester";
 import { handleApiError } from "@core/utils/api-client";
 import { getObjectParticle } from "@core/utils/korean-particle";
 import { InlineLoadingState } from "@ui/components/server";
 import type { CreateHackathonRequest, HackathonStatus, UpdateHackathonRequest } from "@core/types/hackathon";
-import { ClipboardList, Download, Loader2, Plus } from "lucide-react";
+import { ClipboardList, Download, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createHackathon, deleteHackathon, fetchSubmissionStatuses, updateHackathon, updateHackathonStatus } from "./api";
 import { columns } from "./columns";
 import { HACKATHON_STATUS_LABELS, type Hackathon, type HackathonFormState, type SubmissionStatus } from "./types";
-import { ACTION_VISIBILITY, EMPTY_FORM, filterHackathons, getNextStatus, toFormState, toPresentationDownloadUrl } from "./utils";
+import { ACTION_VISIBILITY, EMPTY_FORM, filterHackathons, getNextStatus, toDateInputValue, toDateTimeAtEndOfDay, toDateTimeAtStartOfDay, toFormState, toPresentationDownloadUrl } from "./utils";
 
 interface HackathonViewProps {
   initialData: Hackathon[];
+  activeSemester?: Semester;
 }
 
-export function HackathonView({ initialData }: HackathonViewProps) {
+function formatDateOnlyLabel(value?: string) {
+  if (!value) return "-";
+  return value.split("T")[0]?.replaceAll("-", ". ") ?? "-";
+}
+
+export function HackathonView({
+  initialData,
+  activeSemester,
+}: HackathonViewProps) {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -71,7 +81,15 @@ export function HackathonView({ initialData }: HackathonViewProps) {
 
   const handleOpenCreate = () => {
     setEditingHackathon(null);
-    setForm({ ...EMPTY_FORM });
+    setForm({
+      ...EMPTY_FORM,
+      ...(activeSemester
+        ? {
+            held_year: String(activeSemester.act_year),
+            held_semester: String(activeSemester.act_semester),
+          }
+        : {}),
+    });
     setFormError(null);
     setIsFormOpen(true);
   };
@@ -92,8 +110,11 @@ export function HackathonView({ initialData }: HackathonViewProps) {
   };
 
   const handleSubmitForm = async () => {
-    const recruitStartsAt = toLocalDateTime(form.recruit_starts_at);
-    const teamBuildingStartsAt = toLocalDateTime(form.team_building_starts_at);
+    const recruitStartsAt = toDateTimeAtStartOfDay(form.recruit_starts_at);
+    const recruitEndsAt = toDateTimeAtEndOfDay(form.team_building_starts_at);
+    const teamBuildingStartsAt = toDateTimeAtStartOfDay(
+      form.team_building_starts_at,
+    );
     const startsAt = toLocalDateTime(form.starts_at);
     const durationHours = Number(form.duration_hours);
     const endsAt = addHoursToDateTime(form.starts_at, durationHours);
@@ -113,8 +134,8 @@ export function HackathonView({ initialData }: HackathonViewProps) {
       return;
     }
 
-    const recruitStartsAtMs = toDateTimeMs(form.recruit_starts_at);
-    const teamBuildingStartsAtMs = toDateTimeMs(form.team_building_starts_at);
+    const recruitStartsAtMs = toDateTimeMs(recruitStartsAt ?? "");
+    const teamBuildingStartsAtMs = toDateTimeMs(teamBuildingStartsAt ?? "");
     const startsAtMs = toDateTimeMs(form.starts_at);
 
     if (
@@ -145,7 +166,7 @@ export function HackathonView({ initialData }: HackathonViewProps) {
           description: form.description.trim() || undefined,
           location: form.location.trim() || undefined,
           recruit_starts_at: recruitStartsAt,
-          recruit_ends_at: teamBuildingStartsAt,
+          recruit_ends_at: recruitEndsAt,
           team_building_starts_at: teamBuildingStartsAt,
           team_building_ends_at: startsAt,
           starts_at: startsAt,
@@ -169,6 +190,17 @@ export function HackathonView({ initialData }: HackathonViewProps) {
           setSubmitting(false);
           return;
         }
+        if (
+          activeSemester &&
+          (heldYear !== activeSemester.act_year ||
+            heldSemester !== activeSemester.act_semester)
+        ) {
+          setFormError(
+            `해커톤은 현재 활동 학기 대회만 생성할 수 있습니다.`,
+          );
+          setSubmitting(false);
+          return;
+        }
         if (!title) {
           setFormError("해커톤명을 입력해주세요.");
           setSubmitting(false);
@@ -182,7 +214,7 @@ export function HackathonView({ initialData }: HackathonViewProps) {
           description: form.description.trim() || undefined,
           location: form.location.trim() || undefined,
           recruit_starts_at: recruitStartsAt,
-          recruit_ends_at: teamBuildingStartsAt,
+          recruit_ends_at: recruitEndsAt,
           team_building_starts_at: teamBuildingStartsAt,
           team_building_ends_at: startsAt,
           starts_at: startsAt,
@@ -265,6 +297,28 @@ export function HackathonView({ initialData }: HackathonViewProps) {
       ? addHoursToDateTime(form.starts_at, formDurationHours)
       : undefined;
 
+  const scheduleSummary = [
+    {
+      label: "참가자 모집 시작",
+      value: formatDateOnlyLabel(form.recruit_starts_at),
+    },
+    {
+      label: "팀 구성 시작",
+      value: formatDateOnlyLabel(form.team_building_starts_at),
+    },
+    { label: "대회 시작", value: formatDateTimeLabel(form.starts_at) },
+    {
+      label: "참가자 모집 종료",
+      value: formatDateOnlyLabel(
+        toDateTimeAtEndOfDay(form.team_building_starts_at),
+      ),
+    },
+    {
+      label: "팀 구성 종료",
+      value: formatDateOnlyLabel(form.starts_at),
+    },
+    { label: "대회 종료", value: formatDateTimeLabel(calculatedHackathonEndsAt) },
+  ];
   return (
     <div className="space-y-6 p-4 sm:p-6 md:p-8">
       <PageHeader
@@ -340,7 +394,7 @@ export function HackathonView({ initialData }: HackathonViewProps) {
             </DialogTitle>
             <DialogDescription>
               {editingHackathon
-                ? "해커톤 정보를 수정합니다. (기수 정보는 변경할 수 없습니다)"
+                ? "해커톤 정보를 수정합니다."
                 : "새 해커톤을 생성합니다."}
             </DialogDescription>
           </DialogHeader>
@@ -397,6 +451,7 @@ export function HackathonView({ initialData }: HackathonViewProps) {
               <Textarea
                 id="description"
                 className="min-h-24"
+                placeholder="마크다운 문법을 사용할 수 있습니다."
                 value={form.description}
                 disabled={submitting}
                 onChange={(e) => updateForm("description", e.target.value)}
@@ -415,11 +470,16 @@ export function HackathonView({ initialData }: HackathonViewProps) {
 
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="recruit-start">모집 시작 *</Label>
+                <Label htmlFor="recruit-start">
+                  모집 시작{" "}
+                  <span className="text-destructive" aria-hidden="true">
+                    *
+                  </span>
+                </Label>
                 <Input
                   id="recruit-start"
-                  type="datetime-local"
-                  value={form.recruit_starts_at}
+                  type="date"
+                  value={toDateInputValue(form.recruit_starts_at)}
                   disabled={submitting}
                   onChange={(e) =>
                     updateForm("recruit_starts_at", e.target.value)
@@ -427,11 +487,16 @@ export function HackathonView({ initialData }: HackathonViewProps) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="team-start">팀 구성 시작 *</Label>
+                <Label htmlFor="team-start">
+                  팀 구성 시작{" "}
+                  <span className="text-destructive" aria-hidden="true">
+                    *
+                  </span>
+                </Label>
                 <Input
                   id="team-start"
-                  type="datetime-local"
-                  value={form.team_building_starts_at}
+                  type="date"
+                  value={toDateInputValue(form.team_building_starts_at)}
                   disabled={submitting}
                   onChange={(e) =>
                     updateForm("team_building_starts_at", e.target.value)
@@ -439,7 +504,12 @@ export function HackathonView({ initialData }: HackathonViewProps) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="starts-at">시작 일시 *</Label>
+                <Label htmlFor="starts-at">
+                  시작 일시{" "}
+                  <span className="text-destructive" aria-hidden="true">
+                    *
+                  </span>
+                </Label>
                 <Input
                   id="starts-at"
                   type="datetime-local"
@@ -449,7 +519,12 @@ export function HackathonView({ initialData }: HackathonViewProps) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="duration-hours">진행 시간 *</Label>
+                <Label htmlFor="duration-hours">
+                  진행 시간{" "}
+                  <span className="text-destructive" aria-hidden="true">
+                    *
+                  </span>
+                </Label>
                 <div className="relative">
                   <Input
                     id="duration-hours"
@@ -472,32 +547,17 @@ export function HackathonView({ initialData }: HackathonViewProps) {
 
             <div className="bg-muted/40 rounded-md border p-4">
               <div className="grid gap-3 text-sm md:grid-cols-3">
-                <div className="space-y-1">
-                  <p className="text-muted-foreground">모집 종료</p>
-                  <p className="font-medium">
-                    {formatDateTimeLabel(form.team_building_starts_at)}
-                  </p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-muted-foreground">팀 구성 종료</p>
-                  <p className="font-medium">
-                    {formatDateTimeLabel(form.starts_at)}
-                  </p>
-                </div>
-                <div className="space-y-1">
-                  <p className="text-muted-foreground">종료 일시</p>
-                  <p className="font-medium">
-                    {formatDateTimeLabel(calculatedHackathonEndsAt)}
-                  </p>
-                </div>
+                {scheduleSummary.map(({ label, value }) => (
+                  <div key={label} className="space-y-1">
+                    <p className="text-muted-foreground">{label}</p>
+                    <p className="font-medium">{value}</p>
+                  </div>
+                ))}
               </div>
             </div>
 
             {formError && (
-              <p
-                role="alert"
-                className="text-destructive text-sm"
-              >
+              <p role="alert" className="text-destructive text-sm">
                 {formError}
               </p>
             )}
@@ -512,7 +572,6 @@ export function HackathonView({ initialData }: HackathonViewProps) {
                 취소
               </Button>
               <Button type="submit" disabled={submitting}>
-                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 {editingHackathon ? "저장" : "생성"}
               </Button>
             </DialogFooter>
@@ -574,7 +633,6 @@ export function HackathonView({ initialData }: HackathonViewProps) {
               disabled={submittingStatus}
               onClick={() => void handleSubmitStatus()}
             >
-              {submittingStatus && <Loader2 className="h-4 w-4 animate-spin" />}
               변경
             </Button>
           </DialogFooter>
@@ -610,7 +668,6 @@ export function HackathonView({ initialData }: HackathonViewProps) {
               disabled={deleting}
               onClick={() => void handleConfirmDelete()}
             >
-              {deleting && <Loader2 className="h-4 w-4 animate-spin" />}
               삭제
             </Button>
           </DialogFooter>

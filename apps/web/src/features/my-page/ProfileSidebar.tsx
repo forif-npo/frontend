@@ -87,7 +87,7 @@ export function ProfileSidebar({
                 isActive
                   ? "border-text-primary text-text-primary"
                   : item.disabled
-                    ? "text-text-disabled cursor-not-allowed border-transparent"
+                    ? "text-text-disabled cursor-default border-transparent"
                     : "text-text-subtle hover:text-text-basic border-transparent"
               }`}
             >
@@ -149,7 +149,7 @@ export function ProfileSidebar({
                   isActive
                     ? "text-text-primary"
                     : item.disabled
-                      ? "text-text-disabled cursor-not-allowed"
+                      ? "text-text-disabled cursor-default"
                       : "text-text-subtle hover:text-text-basic"
                 }`}
               >

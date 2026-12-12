@@ -27,7 +27,7 @@ export const Tag: React.FC<TagProps> = ({
     <span
       className={`inline-flex items-center ${sizeStyle.style} rounded-full ${
         disabled
-          ? "border-gray-40 bg-gray-20 cursor-not-allowed border text-gray-50"
+          ? "border-gray-40 bg-gray-20 cursor-default border text-gray-50"
           : "border-gray-40 bg-gray-0 text-gray-90 border"
       } ${className}`}
       aria-disabled={disabled || undefined}
@@ -35,7 +35,7 @@ export const Tag: React.FC<TagProps> = ({
       <Label
         size={sizeStyle.size}
         color={disabled ? "gray-50" : "gray-90"}
-        className={disabled ? "cursor-not-allowed" : "cursor-default"}
+        className="cursor-default"
       >
         {label}
       </Label>

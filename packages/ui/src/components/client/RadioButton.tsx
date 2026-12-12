@@ -60,7 +60,7 @@ const RadioButton: React.FC<RadioButtonProps> = ({
   `;
 
   const stateClasses = disabled
-    ? "bg-gray-10 border-gray-30 cursor-not-allowed"
+    ? "bg-gray-10 border-gray-30 cursor-default"
     : checked
       ? "bg-surface-white border-border-primary cursor-pointer"
       : "bg-surface-white border-border-gray hover:border-border-primary cursor-pointer";
@@ -101,7 +101,7 @@ const RadioButton: React.FC<RadioButtonProps> = ({
         size={labelSizeClasses[size]}
         className={`${
           disabled
-            ? "text-gray-40 cursor-not-allowed"
+            ? "text-gray-40"
             : "text-gray-90 cursor-pointer"
         } transition-colors duration-300`}
       >

@@ -307,9 +307,7 @@ export function MentorConfirmationsView({
           onClick={handleIssue}
           disabled={selectedTargetKeys.size === 0 || isIssuing}
         >
-          {isIssuing
-            ? "발급 중..."
-            : `선택 ${selectedTargetKeys.size}명 확인서 발급`}
+          {`선택 ${selectedTargetKeys.size}명 확인서 발급`}
         </Button>
       </div>
 
@@ -342,7 +340,6 @@ export function MentorConfirmationsView({
           enableRowSelection
           rowSelection={rowSelection}
           onRowSelectionChange={updateRowSelection}
-          showPagination={false}
         />
       )}
     </div>

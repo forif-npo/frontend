@@ -12,7 +12,7 @@ import { Form, FormField, FormItem, FormLabel, FormControl, FormDescription, For
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Send, Loader2, CheckCircle, XCircle, UserPlus } from "lucide-react";
+import { Send, CheckCircle, XCircle, UserPlus } from "lucide-react";
 import { handleApiError } from "@core/utils/api-client";
 import { formatPhoneNumber } from "@core/utils/phone-number";
 import { getObjectParticle } from "@core/utils/korean-particle";
@@ -363,17 +363,8 @@ export function SmsView() {
                 className="w-full gap-2"
                 disabled={isSubmitting}
               >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    발송 중...
-                  </>
-                ) : (
-                  <>
-                    <Send className="h-4 w-4" />
-                    알림톡 발송
-                  </>
-                )}
+                <Send className="h-4 w-4" />
+                알림톡 발송
               </Button>
             </form>
           </Form>

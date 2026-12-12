@@ -44,7 +44,7 @@ export const Switch = ({
       />
       <span
         aria-hidden="true"
-        className={`rounded-full transition-colors duration-200 ${sizeConf.track} ${disabled ? "cursor-not-allowed" : "cursor-pointer"} bg-gray-30 peer-checked:bg-primary-50 peer-disabled:opacity-50`}
+        className={`rounded-full transition-colors duration-200 ${sizeConf.track} ${disabled ? "cursor-default" : "cursor-pointer"} bg-gray-30 peer-checked:bg-primary-50 peer-disabled:opacity-50`}
       />
       <span
         aria-hidden="true"
@@ -66,7 +66,7 @@ export const Switch = ({
         <Label
           htmlFor={id}
           size={sizeLabel}
-          className={disabled ? "cursor-not-allowed" : "cursor-pointer"}
+          className={disabled ? "cursor-default" : "cursor-pointer"}
         >
           {label}
         </Label>
@@ -76,7 +76,7 @@ export const Switch = ({
         <Label
           htmlFor={id}
           size={sizeLabel}
-          className={disabled ? "cursor-not-allowed" : "cursor-pointer"}
+          className={disabled ? "cursor-default" : "cursor-pointer"}
         >
           {label}
         </Label>

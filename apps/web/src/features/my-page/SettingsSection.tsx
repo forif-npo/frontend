@@ -277,7 +277,7 @@ export function SettingsSection({
                       onClick={logout}
                       disabled={isLoggingOut}
                     >
-                      {isLoggingOut ? "로그아웃 중..." : "로그아웃"}
+                      로그아웃
                     </Button>
                   )}
                   {isEditing ? (

@@ -120,7 +120,7 @@ export function MentorsView({
           onClick={handleDownloadExcel}
         >
           <Download className="h-4 w-4" />
-          {isDownloading ? "다운로드 중..." : "엑셀로 다운로드"}
+          엑셀로 다운로드
         </Button>
       </div>
 

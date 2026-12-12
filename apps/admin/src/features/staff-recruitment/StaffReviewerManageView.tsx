@@ -379,7 +379,7 @@ export function StaffReviewerManageView({
               취소
             </Button>
             <Button disabled={submitting} onClick={() => void revoke()}>
-              {submitting ? "회수 중..." : "권한 회수"}
+              권한 회수
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -425,7 +425,7 @@ export function StaffReviewerManageView({
               취소
             </Button>
             <Button disabled={submitting} onClick={() => void grant()}>
-              {submitting ? "부여 중..." : "부여"}
+              부여
             </Button>
           </DialogFooter>
         </DialogContent>

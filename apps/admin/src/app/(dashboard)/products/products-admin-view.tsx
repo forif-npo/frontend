@@ -268,7 +268,6 @@ export function ProductsAdminView() {
         data={isLoading ? [] : filtered}
         getRowId={(product) => String(product.product_id)}
         renderRowActions={renderProductActions}
-        showPagination={false}
         emptyMessage={
           isLoading ? (
             <InlineLoadingState
@@ -489,7 +488,7 @@ export function ProductsAdminView() {
               취소
             </Button>
             <Button onClick={handleApprove} disabled={isSubmitting}>
-              {isSubmitting ? "처리 중..." : "승인하기"}
+              승인
             </Button>
           </DialogFooter>
         </DialogContent>

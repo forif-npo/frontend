@@ -9,9 +9,24 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@ui/components/server";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Award, Criterion, EvaluationSummary, Participant, ParticipantStatus, Team } from "@core/types/hackathon";
-import { Plus, RotateCcw } from "lucide-react";
+import { Download, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
+import { toast } from "@/components/ui/Toast";
+import * as XLSX from "xlsx";
 import { COMPETITION_TYPE_LABELS, PARTICIPANT_STATUS_LABELS, TEAM_STATUS_LABELS, formatDate, formatScore } from "./types";
+
+function downloadExcel(rows: Record<string, string | number>[], sheetName: string, filePrefix: string) {
+  if (rows.length === 0) {
+    toast.inlineError("다운로드할 데이터가 없습니다.");
+    return;
+  }
+
+  const worksheet = XLSX.utils.json_to_sheet(rows);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
+  const date = new Date().toISOString().slice(0, 10);
+  XLSX.writeFile(workbook, `${filePrefix}_${date}.xlsx`);
+}
 
 function getSortedTeamMembers(members: Team["members"]) {
   return [...members].sort((left, right) => {
@@ -81,13 +96,23 @@ export function ParticipantsTab({
     });
   }, [participants, search, statusFilter, studyFilter]);
 
-  const hasFilter =
-    search.trim().length > 0 || statusFilter !== "ALL" || studyFilter !== "ALL";
-
-  const resetFilters = () => {
-    setSearch("");
-    setStatusFilter("ALL");
-    setStudyFilter("ALL");
+  const handleDownloadExcel = () => {
+    downloadExcel(
+      filteredParticipants.map((participant) => ({
+        이름: participant.user_name ?? "-",
+        학번: participant.user_id,
+        스터디: (participant.studies ?? [])
+          .map(
+            (study) =>
+              `${study.study_name ?? "-"}${study.role === "MENTOR" ? "(멘토)" : ""}`,
+          )
+          .join(", ") || "-",
+        상태: PARTICIPANT_STATUS_LABELS[participant.status],
+        등록일: formatDate(participant.registered_at),
+      })),
+      "참가자",
+      "hackathon_participants",
+    );
   };
 
   const columns = useMemo<ColumnDef<Participant>[]>(
@@ -218,44 +243,33 @@ export function ParticipantsTab({
               <SelectItem value="CANCELED">취소</SelectItem>
             </SelectContent>
           </Select>
-          {hasFilter && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-10"
-              onClick={resetFilters}
-            >
-              <RotateCcw className="mr-2 h-4 w-4" />
-              초기화
-            </Button>
-          )}
+          <Button
+            variant="outline"
+            className="gap-2"
+            onClick={handleDownloadExcel}
+          >
+            <Download className="h-4 w-4" />
+            엑셀로 다운로드
+          </Button>
         </div>
       </div>
 
-      {participants.length === 0 ? (
-        <EmptyState
-          title="참가자가 없습니다."
-          className="rounded-md border py-10"
-          textClassName="text-muted-foreground"
-        />
-      ) : filteredParticipants.length === 0 ? (
-        <EmptyState
-          title="조건에 맞는 참가자가 없습니다."
-          className="rounded-md border py-10"
-          textClassName="text-muted-foreground"
-        />
-      ) : (
-        <DataTable
-          columns={columns}
-          data={filteredParticipants}
-          getRowId={(participant) => String(participant.participant_id)}
-          showPagination={false}
-        />
-      )}
-      <div className="text-muted-foreground text-sm">
-        총 {filteredParticipants.length}명 / 전체 {participants.length}명
-      </div>
+      <DataTable
+        columns={columns}
+        data={filteredParticipants}
+        getRowId={(participant) => String(participant.participant_id)}
+        emptyMessage={
+          <EmptyState
+            title={
+              participants.length === 0
+                ? "참가자가 없습니다."
+                : "조건에 맞는 참가자가 없습니다."
+            }
+            className="py-10"
+            textClassName="text-muted-foreground"
+          />
+        }
+      />
     </>
   );
 }
@@ -267,6 +281,22 @@ export function TeamsTab({
   teams: Team[];
   onDeleteTeam: (team: Team) => void;
 }) {
+  const handleDownloadExcel = () => {
+    downloadExcel(
+      teams.map((team) => ({
+        팀: team.name,
+        대회유형: COMPETITION_TYPE_LABELS[team.competition_type],
+        주제: team.topic || "-",
+        팀장: team.leader_name,
+        인원: `${team.member_count}명`,
+        상태: TEAM_STATUS_LABELS[team.status],
+        구성원: formatTeamMembers(team.members) || "-",
+      })),
+      "팀",
+      "hackathon_teams",
+    );
+  };
+
   const columns = useMemo<ColumnDef<Team>[]>(
     () => [
       {
@@ -335,29 +365,36 @@ export function TeamsTab({
 
   return (
     <>
-      {teams.length === 0 ? (
-        <EmptyState
-          title="등록된 팀이 없습니다."
-          className="rounded-md border py-10"
-          textClassName="text-muted-foreground"
-        />
-      ) : (
-        <DataTable
-          columns={columns}
-          data={teams}
-          getRowId={(team) => String(team.hackathon_team_id)}
-          renderRowActions={(team) => (
-            <DropdownMenuItem
-              className="text-destructive focus:text-destructive"
-              onClick={() => onDeleteTeam(team)}
-            >
-              삭제
-            </DropdownMenuItem>
-          )}
-          showPagination={false}
-        />
-      )}
-      <div className="text-muted-foreground text-sm">총 {teams.length}팀</div>
+      <div className="flex justify-end">
+        <Button
+          variant="outline"
+          className="gap-2"
+          onClick={handleDownloadExcel}
+        >
+          <Download className="h-4 w-4" />
+          엑셀로 다운로드
+        </Button>
+      </div>
+      <DataTable
+        columns={columns}
+        data={teams}
+        getRowId={(team) => String(team.hackathon_team_id)}
+        emptyMessage={
+          <EmptyState
+            title="등록된 팀이 없습니다."
+            className="py-10"
+            textClassName="text-muted-foreground"
+          />
+        }
+        renderRowActions={(team) => (
+          <DropdownMenuItem
+            className="text-destructive focus:text-destructive"
+            onClick={() => onDeleteTeam(team)}
+          >
+            삭제
+          </DropdownMenuItem>
+        )}
+      />
     </>
   );
 }
@@ -402,16 +439,24 @@ export function CriteriaTab({
       {
         accessorKey: "name",
         header: ({ column }) => (
-          <SortableHeader column={column}>평가 기준</SortableHeader>
+          <SortableHeader column={column}>항목명</SortableHeader>
+        ),
+        cell: ({ row }) => row.original.name,
+        size: 220,
+        minSize: 200,
+      },
+      {
+        accessorKey: "description",
+        header: ({ column }) => (
+          <SortableHeader column={column}>기준</SortableHeader>
         ),
         cell: ({ row }) => (
-          <div>
-            <p>{row.original.name}</p>
-            {row.original.description && (
-              <p className="mt-1 text-left">{row.original.description}</p>
-            )}
+          <div className="whitespace-normal text-left">
+            {row.original.description || "-"}
           </div>
         ),
+        size: 600,
+        minSize: 500,
       },
       {
         accessorKey: "max_score",
@@ -437,33 +482,6 @@ export function CriteriaTab({
 
   return (
     <>
-      {criteria.length === 0 ? (
-        <EmptyState
-          title="등록된 평가 기준이 없습니다."
-          className="rounded-md border py-10"
-          textClassName="text-muted-foreground"
-        />
-      ) : (
-        <DataTable
-          columns={columns}
-          data={criteria}
-          getRowId={(criterion) => String(criterion.criterion_id)}
-          renderRowActions={(criterion) => (
-            <>
-              <DropdownMenuItem onClick={() => onEdit(criterion)}>
-                수정
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
-                onClick={() => onDelete(criterion)}
-              >
-                삭제
-              </DropdownMenuItem>
-            </>
-          )}
-          showPagination={false}
-        />
-      )}
       <div data-inline-error-actions className="flex flex-wrap justify-end gap-2">
         <Button
           variant="outline"
@@ -477,6 +495,31 @@ export function CriteriaTab({
           평가 기준 추가
         </Button>
       </div>
+      <DataTable
+        columns={columns}
+        data={criteria}
+        getRowId={(criterion) => String(criterion.criterion_id)}
+        emptyMessage={
+          <EmptyState
+            title="등록된 평가 기준이 없습니다."
+            className="py-10"
+            textClassName="text-muted-foreground"
+          />
+        }
+        renderRowActions={(criterion) => (
+          <>
+            <DropdownMenuItem onClick={() => onEdit(criterion)}>
+              수정
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="text-destructive focus:text-destructive"
+              onClick={() => onDelete(criterion)}
+            >
+              삭제
+            </DropdownMenuItem>
+          </>
+        )}
+      />
     </>
   );
 }
@@ -558,23 +601,23 @@ export function EvaluationTab({
     [summaryByTeam],
   );
 
-  return teams.length === 0 ? (
-    <EmptyState
-      title="등록된 팀이 없습니다."
-      className="rounded-md border py-10"
-      textClassName="text-muted-foreground"
-    />
-  ) : (
+  return (
     <DataTable
       columns={columns}
       data={teams}
       getRowId={(team) => String(team.hackathon_team_id)}
+      emptyMessage={
+        <EmptyState
+          title="등록된 팀이 없습니다."
+          className="py-10"
+          textClassName="text-muted-foreground"
+        />
+      }
       renderRowActions={(team) => (
         <DropdownMenuItem onClick={() => onScore(team)}>
           점수 입력
         </DropdownMenuItem>
       )}
-      showPagination={false}
     />
   );
 }
@@ -645,33 +688,31 @@ export function AwardsTab({
 
   return (
     <>
-      {awards.length === 0 ? (
-        <EmptyState
-          title="등록된 수상 내역이 없습니다."
-          className="rounded-md border py-10"
-          textClassName="text-muted-foreground"
-        />
-      ) : (
-        <DataTable
-          columns={columns}
-          data={awards}
-          getRowId={(award) => String(award.award_id)}
-          renderRowActions={(award) => (
-            <>
-              <DropdownMenuItem onClick={() => onEdit(award)}>
-                수정
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
-                onClick={() => onDelete(award)}
-              >
-                삭제
-              </DropdownMenuItem>
-            </>
-          )}
-          showPagination={false}
-        />
-      )}
+      <DataTable
+        columns={columns}
+        data={awards}
+        getRowId={(award) => String(award.award_id)}
+        emptyMessage={
+          <EmptyState
+            title="등록된 수상 내역이 없습니다."
+            className="py-10"
+            textClassName="text-muted-foreground"
+          />
+        }
+        renderRowActions={(award) => (
+          <>
+            <DropdownMenuItem onClick={() => onEdit(award)}>
+              수정
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="text-destructive focus:text-destructive"
+              onClick={() => onDelete(award)}
+            >
+              삭제
+            </DropdownMenuItem>
+          </>
+        )}
+      />
       <div className="flex justify-end">
         <Button onClick={onCreate}>
           <Plus className="mr-2 h-4 w-4" />

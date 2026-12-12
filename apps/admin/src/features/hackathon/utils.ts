@@ -17,6 +17,21 @@ export const EMPTY_FORM: HackathonFormState = {
   duration_hours: "8",
 };
 
+/** 날짜 입력값을 서버 LocalDateTime의 시작 시각으로 변환한다. */
+export function toDateTimeAtStartOfDay(date: string) {
+  return date ? `${date}T00:00` : undefined;
+}
+
+/** 날짜 입력값을 서버 LocalDateTime의 종료 시각으로 변환한다. */
+export function toDateTimeAtEndOfDay(date: string) {
+  return date ? `${date}T23:59` : undefined;
+}
+
+/** LocalDateTime 응답에서 날짜 입력값을 만든다. */
+export function toDateInputValue(dateTime?: string) {
+  return dateTime?.split("T")[0] ?? "";
+}
+
 export function filterHackathons(hackathons: Hackathon[], searchQuery: string) {
   const query = searchQuery.trim().toLowerCase();
   if (!query) return hackathons;
@@ -121,9 +136,11 @@ export function toFormState(hackathon: Hackathon): HackathonFormState {
     title: hackathon.title ?? "",
     description: hackathon.description ?? "",
     location: hackathon.location ?? "",
-    recruit_starts_at: toInputDateTime(hackathon.recruit_starts_at),
+    recruit_starts_at: toDateInputValue(hackathon.recruit_starts_at),
     recruit_ends_at: toInputDateTime(hackathon.recruit_ends_at),
-    team_building_starts_at: toInputDateTime(hackathon.team_building_starts_at),
+    team_building_starts_at: toDateInputValue(
+      hackathon.team_building_starts_at,
+    ),
     team_building_ends_at: toInputDateTime(hackathon.team_building_ends_at),
     starts_at: startsAt,
     ends_at: endsAt,
