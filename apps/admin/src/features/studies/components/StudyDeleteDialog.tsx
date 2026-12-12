@@ -1,7 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Loader2 } from "lucide-react";
 import type { Study } from "../types";
 
 interface StudyDeleteDialogProps {
@@ -49,7 +48,6 @@ export function StudyDeleteDialog({
               disabled={isDeleting}
               onClick={() => onConfirm()}
             >
-              {isDeleting && <Loader2 className="h-4 w-4 animate-spin" />}
               삭제
             </Button>
           )}

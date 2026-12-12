@@ -1,4 +1,5 @@
 import { Body, Heading, Label } from "@ui/components/server";
+import { MarkdownContent } from "@/components/MarkdownContent";
 
 const STEPS = [
   { num: 1, title: "참가 신청", desc: "현재 학기 부원 누구나" },
@@ -9,12 +10,14 @@ const STEPS = [
 ];
 
 /**
- * 해커톤 소개 콘텐츠 (소개 문구 + 진행 방식)
+ * 해커톤 소개 콘텐츠 (설명 + 진행 방식)
  *
  * 해커톤 메인(/hackathon)의 타이머 아래, 그리고 진행중인 해커톤이 없을 때의
- * 안내 화면에서 공통으로 사용한다. 특정 해커톤 데이터에 의존하지 않는 정적 소개.
+ * 안내 화면에서 공통으로 사용한다. 설명이 없으면 기본 소개 문구를 표시한다.
  */
-export function HackathonAbout() {
+export function HackathonAbout({ description }: { description?: string }) {
+  const renderedDescription = description?.trim();
+
   return (
     <div className="flex flex-col gap-8">
       {/* 소개 */}
@@ -30,11 +33,17 @@ export function HackathonAbout() {
           <Heading size="l" className="text-text-basic mb-4">
             아이디어를 팀 프로젝트로 완성하는 하루
           </Heading>
-          <Body size="m" className="text-text-subtle max-w-lg">
-            FORIF 해커톤은 학기 중 쌓은 기술과 관심사를 바탕으로 팀을 꾸려,
-            <br />
-            짧은 시간 안에 기획, 개발 및 결과물 발표까지 경험하는 행사입니다.
-          </Body>
+          {renderedDescription ? (
+            <div className="text-text-subtle max-w-lg">
+              <MarkdownContent content={renderedDescription} />
+            </div>
+          ) : (
+            <Body size="m" className="text-text-subtle max-w-lg">
+              FORIF 해커톤은 학기 중 쌓은 기술과 관심사를 바탕으로 팀을 꾸려,
+              <br />
+              짧은 시간 안에 기획, 개발 및 결과물 발표까지 경험하는 행사입니다.
+            </Body>
+          )}
         </div>
       </section>
 

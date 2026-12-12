@@ -80,7 +80,7 @@ export function InstagramSectionClient({ posts }: { posts: InstagramPost[] }) {
                 onClick={() => selectPage(safeCurrentPage - 1)}
                 disabled={safeCurrentPage === 0}
                 aria-label="이전 인스타그램 게시물"
-                className="text-text-basic border-border-gray-light bg-surface-white hover:bg-action-secondary-hover flex h-10 w-10 items-center justify-center rounded-full border transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                className="text-text-basic border-border-gray-light bg-surface-white hover:bg-action-secondary-hover flex h-10 w-10 items-center justify-center rounded-full border transition-colors disabled:cursor-default disabled:opacity-40"
               >
                 <ArrowLeft size={20} />
               </button>
@@ -110,7 +110,7 @@ export function InstagramSectionClient({ posts }: { posts: InstagramPost[] }) {
                 onClick={() => selectPage(safeCurrentPage + 1)}
                 disabled={safeCurrentPage === totalPages - 1}
                 aria-label="다음 인스타그램 게시물"
-                className="text-text-basic border-border-gray-light bg-surface-white hover:bg-action-secondary-hover flex h-10 w-10 items-center justify-center rounded-full border transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                    className="text-text-basic border-border-gray-light bg-surface-white hover:bg-action-secondary-hover flex h-10 w-10 items-center justify-center rounded-full border transition-colors disabled:cursor-default disabled:opacity-40"
               >
                 <ArrowRight size={20} />
               </button>

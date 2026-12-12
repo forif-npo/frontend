@@ -7,7 +7,7 @@ export function LogoutButton() {
 
   return (
     <Button type="button" onClick={logout} disabled={isPending}>
-      {isPending ? "로그아웃 중..." : "로그아웃"}
+      로그아웃
     </Button>
   );
 }

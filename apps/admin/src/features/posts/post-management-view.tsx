@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { handleApiError } from "@core/utils/api-client";
-import { Loader2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "@/components/ui/Toast";
@@ -318,7 +318,6 @@ export function PostManagementView({
                 취소
               </Button>
               <Button type="submit" disabled={submitting}>
-                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 저장
               </Button>
             </DialogFooter>
@@ -353,7 +352,6 @@ export function PostManagementView({
               disabled={deleting}
               onClick={() => void handleConfirmDelete()}
             >
-              {deleting && <Loader2 className="h-4 w-4 animate-spin" />}
               삭제
             </Button>
           </DialogFooter>

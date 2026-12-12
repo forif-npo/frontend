@@ -387,7 +387,7 @@ export function DuesView({
               disabled={isWithdrawing}
               onClick={() => void withdrawRegistration()}
             >
-              {isWithdrawing ? "철회 중..." : "등록 철회"}
+              등록 철회
             </Button>
           </DialogFooter>
         </DialogContent>

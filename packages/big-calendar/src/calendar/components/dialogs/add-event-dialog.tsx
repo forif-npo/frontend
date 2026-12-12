@@ -337,7 +337,7 @@ export function AddEventDialog({ children, startDate, startTime }: IProps) {
           </DialogClose>
 
           <Button form="event-form" type="submit" disabled={isLoading}>
-            {isLoading ? "생성 중..." : "일정 추가"}
+            일정 추가
           </Button>
         </DialogFooter>
       </DialogContent>

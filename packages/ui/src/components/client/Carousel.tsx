@@ -164,7 +164,7 @@ export function CarouselArrow({
       aria-label={title}
       aria-hidden={isHidden || undefined}
       className={cn(
-        "border-border-gray-light bg-surface-white hover:bg-surface-white-subtler flex shrink-0 cursor-pointer items-center justify-center rounded-full border p-2 disabled:cursor-not-allowed disabled:opacity-40",
+        "border-border-gray-light bg-surface-white hover:bg-surface-white-subtler flex shrink-0 cursor-pointer items-center justify-center rounded-full border p-2 disabled:cursor-default disabled:opacity-40",
         isHidden && "pointer-events-none invisible",
         className,
       )}

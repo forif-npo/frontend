@@ -33,14 +33,14 @@ const Tab: React.FC<{
         isSelected ? "border-border-secondary" : "border-transparent"
       } ${
         disabled
-          ? "cursor-not-allowed opacity-50"
+          ? "cursor-default opacity-50"
           : "hover:border-border-secondary/30 cursor-pointer"
       }`}
     >
       <Label
         className={
           disabled
-            ? "text-disabled-on cursor-not-allowed"
+            ? "text-disabled-on"
             : isSelected
               ? "text-text-secondary cursor-pointer"
               : "text-text-secondary hover:text-text-subtle cursor-pointer"

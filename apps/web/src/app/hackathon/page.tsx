@@ -50,7 +50,7 @@ export default function HackathonPage() {
       <main className="max-w-main mx-auto flex w-full flex-col gap-8 px-4 py-10 lg:px-0">
         <EventFacts hackathon={hackathon} />
 
-        <HackathonAbout />
+        <HackathonAbout description={hackathon.description} />
 
         {/* 상세 페이지(지원·진행상황·심사)로 이동 */}
         <section className="rounded-3 border-primary-20 from-primary-5 to-primary-5 via-surface-white flex flex-col items-center gap-4 border bg-gradient-to-br p-8 text-center">

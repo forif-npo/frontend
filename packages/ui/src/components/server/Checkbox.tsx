@@ -53,7 +53,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({
         />
         <span
           aria-hidden="true"
-          className={`flex items-center justify-center rounded border transition-colors duration-200 ${sizeClasses.box} ${disabled ? "cursor-not-allowed" : "cursor-pointer"} bg-surface-white border-border-gray peer-hover:border-border-primary peer-checked:bg-button-primary-fill peer-checked:border-border-primary peer-disabled:bg-surface-gray-subtle peer-disabled:border-border-gray peer-disabled:text-text-disabled`}
+          className={`flex items-center justify-center rounded border transition-colors duration-200 ${sizeClasses.box} ${disabled ? "cursor-default" : "cursor-pointer"} bg-surface-white border-border-gray peer-hover:border-border-primary peer-checked:bg-button-primary-fill peer-checked:border-border-primary peer-disabled:bg-surface-gray-subtle peer-disabled:border-border-gray peer-disabled:text-text-disabled`}
         />
         {/* Check icon */}
         <svg
@@ -88,7 +88,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({
           htmlFor={id}
           className={
             disabled
-              ? "text-text-subtle cursor-not-allowed"
+              ? "text-text-subtle"
               : "text-text-basic cursor-pointer"
           }
         >

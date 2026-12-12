@@ -419,7 +419,7 @@ export function StaffRecruitmentFormDialog({
             취소
           </Button>
           <Button onClick={submit} disabled={submitting}>
-            {submitting ? "저장 중..." : "초안 저장"}
+            초안 저장
           </Button>
         </DialogFooter>
       </DialogContent>

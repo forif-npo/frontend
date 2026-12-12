@@ -71,7 +71,7 @@ export function SignInForm() {
       />
       {error && <p className="text-destructive text-sm">{error}</p>}
       <Button type="submit" size="large" disabled={isLoading}>
-        {isLoading ? "로그인 중..." : "로그인"}
+        로그인
       </Button>
     </form>
   );

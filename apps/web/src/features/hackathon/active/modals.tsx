@@ -324,7 +324,7 @@ export function SubmissionModal({
                       selected
                         ? "border-border-primary bg-action-primary-selected text-text-primary"
                         : "border-border-gray bg-surface-white text-text-subtle hover:bg-surface-gray-subtle",
-                      disabled ? "cursor-not-allowed opacity-45" : "",
+                      disabled ? "cursor-default opacity-45" : "",
                     ].join(" ")}
                   >
                     {techStack}

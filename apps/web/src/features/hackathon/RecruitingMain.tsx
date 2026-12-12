@@ -1,11 +1,12 @@
 "use client";
 import type { Hackathon } from "@core/types/hackathon";
-import { Body, Heading } from "@ui/components/server";
+import { Heading } from "@ui/components/server";
 import { Button } from "@ui/components/client";
 import { useState } from "react";
 import { ActionConfirmModal } from "@/components/ActionConfirmModal";
+import { MarkdownContent } from "@/components/MarkdownContent";
 import { formatDateTime } from "./utils";
-import { InfoRow, Panel, PanelHeader } from "./shared";
+import { InfoRow, Panel } from "./shared";
 
 interface RecruitingMainProps {
   hackathon: Hackathon;
@@ -20,20 +21,26 @@ export function RecruitingMain({
   onCancelRegistration,
   isRegistered,
 }: RecruitingMainProps) {
+  const [isRegisterConfirmOpen, setIsRegisterConfirmOpen] = useState(false);
   const [isCancelConfirmOpen, setIsCancelConfirmOpen] = useState(false);
 
   return (
     <>
       <section className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_320px]">
         <Panel>
-          <PanelHeader
-            eyebrow="참가 신청"
-            title="현재 학기 활동 부원이라면 누구나 신청할 수 있습니다"
-          />
-          <Body size="m" className="text-text-subtle mt-2">
-            참가 신청이 끝나면 해커톤 시작 전까지 행사 안내와 준비 공지가 이
-            페이지에 표시됩니다.
-          </Body>
+          <div className="mb-4">
+            <Heading size="xxs" className="text-text-basic mb-2">
+              참가 신청
+            </Heading>
+            <h2 className="text-heading-s-mobile sm:text-heading-s text-text-basic font-bold">
+              현재 학기 활동 부원이라면 누구나 신청할 수 있습니다
+            </h2>
+          </div>
+          {hackathon.description?.trim() && (
+            <div className="text-text-subtle mt-2">
+              <MarkdownContent content={hackathon.description.trim()} />
+            </div>
+          )}
           <div className="mt-6 flex flex-wrap gap-3">
             {isRegistered ? (
               <>
@@ -52,7 +59,7 @@ export function RecruitingMain({
               <Button
                 variant="primary"
                 size="medium"
-                onClick={() => void onRegister().catch(() => {})}
+                onClick={() => setIsRegisterConfirmOpen(true)}
               >
                 참가 신청
               </Button>
@@ -83,9 +90,22 @@ export function RecruitingMain({
         </Panel>
       </section>
       <ActionConfirmModal
+        isOpen={isRegisterConfirmOpen}
+        target="해커톤 참가 신청"
+        action="신청"
+        description="해커톤 참가를 신청하시겠습니까?"
+        cancelLabel="닫기"
+        confirmLabel="참가 신청"
+        onClose={() => setIsRegisterConfirmOpen(false)}
+        onConfirm={() => void onRegister().catch(() => {})}
+      />
+      <ActionConfirmModal
         isOpen={isCancelConfirmOpen}
         target="해커톤 참가 신청"
         action="취소"
+        description={
+          "아쉬워요! 정말 해커톤 참가 신청을 취소하시겠어요?\n해커톤 미참여 시 수료증 발급이 어렵습니다."
+        }
         cancelLabel="닫기"
         confirmLabel="신청 취소"
         onClose={() => setIsCancelConfirmOpen(false)}

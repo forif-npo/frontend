@@ -323,7 +323,7 @@ export function OperatorsView({
             onClick={handleDownloadExcel}
           >
             <Download className="h-4 w-4" />
-            {isDownloading ? "다운로드 중..." : "엑셀로 다운로드"}
+            엑셀로 다운로드
           </Button>
         </div>
       </div>
@@ -535,7 +535,7 @@ export function OperatorsView({
               onClick={handleUpdateSubmit}
               disabled={isSubmitting || blockedLeadershipTitleChange || blockedTeamLeaderAssignment}
             >
-              {isSubmitting ? "저장 중..." : "저장"}
+              저장
             </Button>
           </DialogFooter>
         </DialogContent>

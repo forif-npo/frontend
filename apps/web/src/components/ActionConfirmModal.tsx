@@ -6,6 +6,7 @@ interface ActionConfirmModalProps {
   isOpen: boolean;
   target: string;
   action: string;
+  description?: string;
   onClose: () => void;
   onConfirm: () => void;
   cancelLabel?: string;
@@ -17,6 +18,7 @@ export function ActionConfirmModal({
   isOpen,
   target,
   action,
+  description,
   onClose,
   onConfirm,
   cancelLabel = "취소",
@@ -27,7 +29,9 @@ export function ActionConfirmModal({
   return (
     <AlertModal
       isOpen={isOpen}
-      description={`${target}${objectParticle} ${action}하시겠습니까?`}
+      description={
+        description ?? `${target}${objectParticle} ${action}하시겠습니까?`
+      }
       descriptionClassName="w-full text-center"
       onClose={onClose}
       onConfirm={onConfirm}
