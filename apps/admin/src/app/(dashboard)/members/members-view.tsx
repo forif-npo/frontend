@@ -17,7 +17,7 @@ import { formatPhoneNumber } from "@core/utils/phone-number";
 import type { SortingState } from "@tanstack/react-table";
 import { Download } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { DepartmentOption } from "@/features/departments/api";
 import { downloadReturningMemberRoster, fetchReturningMemberRoster } from "@/features/members/returning-member-roster";
 import { toast } from "@/components/ui/Toast";
@@ -35,6 +35,7 @@ interface MembersViewProps {
   totalPages?: number;
   pageSize?: number;
   initialSearch?: string;
+  initialNewMemberOnly?: boolean;
   activeSemesterLabel: string;
   initialSorting?: SortingState;
   departments: DepartmentOption[];
@@ -48,6 +49,7 @@ export function MembersView({
   totalPages = 1,
   pageSize = 20,
   initialSearch = "",
+  initialNewMemberOnly = false,
   activeSemesterLabel,
   initialSorting = [],
   departments,
@@ -68,6 +70,10 @@ export function MembersView({
   const [selectedMembers, setSelectedMembers] = useState<Member[]>([]);
   const [isDownloading, setIsDownloading] = useState(false);
   const [isReturningDownloading, setIsReturningDownloading] = useState(false);
+  const [newMemberOnly, setNewMemberOnly] = useState(initialNewMemberOnly);
+  useEffect(() => {
+    setNewMemberOnly(currentSemester === "그 외" ? false : initialNewMemberOnly);
+  }, [currentSemester, initialNewMemberOnly]);
   const {
     searchQuery,
     setSearchQuery,
@@ -81,7 +87,24 @@ export function MembersView({
     currentSemester,
     initialSearch,
     initialSorting,
+    preservedParams: {
+      new_member_only: newMemberOnly ? "true" : undefined,
+    },
   });
+
+  const handleMemberSemesterChange = (semester: string) => {
+    if (semester === "그 외") {
+      setNewMemberOnly(false);
+      const params = new URLSearchParams(window.location.search);
+      params.set("semester", semester);
+      params.set("page", "0");
+      params.delete("new_member_only");
+      params.delete("sort");
+      router.push(`/members?${params.toString()}`);
+      return;
+    }
+    handleSemesterChange(semester);
+  };
 
   const handleDownloadExcel = async () => {
     if (isDownloading) return;
@@ -97,6 +120,7 @@ export function MembersView({
                 page: 0,
                 semester: currentSemester,
                 search: initialSearch || undefined,
+                newMemberOnly,
                 sorting,
               })
             ).content;
@@ -237,7 +261,7 @@ export function MembersView({
         <div className="min-w-0 flex-1">
           <SemesterTabs
             currentSemester={currentSemester}
-            onSemesterChange={handleSemesterChange}
+            onSemesterChange={handleMemberSemesterChange}
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -262,12 +286,35 @@ export function MembersView({
       </div>
 
       <div className="space-y-4">
-        <SearchBar
-          value={searchQuery}
-          onChange={setSearchQuery}
-          onSearch={handleSearch}
-          placeholder="이름 또는 학과를 검색해보세요"
-        />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <SearchBar
+            value={searchQuery}
+            onChange={setSearchQuery}
+            onSearch={handleSearch}
+            placeholder="이름 또는 학과를 검색해보세요"
+          />
+          <label
+            className={`inline-flex items-center gap-2 text-sm ${currentSemester === "그 외" ? "cursor-not-allowed text-muted-foreground" : "cursor-pointer"}`}
+            title={currentSemester === "그 외" ? "학기를 선택하면 신규 부원을 필터링할 수 있습니다." : undefined}
+          >
+            <input
+              type="checkbox"
+              checked={newMemberOnly}
+              disabled={currentSemester === "그 외"}
+              onChange={(event) => {
+                const checked = event.currentTarget.checked;
+                setNewMemberOnly(checked);
+                const params = new URLSearchParams(window.location.search);
+                if (checked) params.set("new_member_only", "true");
+                else params.delete("new_member_only");
+                params.set("page", "0");
+                router.push(`/members?${params.toString()}`);
+              }}
+              className="size-4 accent-primary"
+            />
+            신규 부원만 보기
+          </label>
+        </div>
 
         <DataTable
           columns={columns}
