@@ -181,6 +181,15 @@ function renderMembersView(currentSemester = "26-2") {
 }
 
 describe("MembersView", () => {
+  it("disables the new-member filter for the all-members tab", () => {
+    renderMembersView("전체");
+
+    expect(
+      (screen.getByRole("checkbox", { name: "신규 부원만 보기" }) as HTMLInputElement)
+        .disabled,
+    ).toBe(true);
+  });
+
   it("downloads the active roster even while viewing a previous semester and disables repeated clicks", async () => {
     let resolve!: (value: ReturningMemberRoster) => void;
     jest.mocked(fetchReturningMemberRoster).mockReturnValue(

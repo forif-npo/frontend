@@ -29,6 +29,7 @@ interface FetchMembersParams {
   size: number;
   page?: number;
   search?: string;
+  newMemberOnly?: boolean;
   semester?: MemberSemesterLabel;
   accessToken?: string;
   sorting?: SortingState;
@@ -95,6 +96,7 @@ export async function fetchMembers({
   size,
   page = 0,
   search,
+  newMemberOnly = false,
   semester,
   accessToken,
   sorting = [],
@@ -109,12 +111,16 @@ export async function fetchMembers({
   if (search) {
     searchParams.set("search", search);
   }
+  if (newMemberOnly && semester && /^\d+-\d+$/.test(semester)) {
+    searchParams.set("new_member_only", "true");
+  }
   appendSortingParams(searchParams, sorting);
 
   if (semester === "그 외") {
     const allSearchParams = new URLSearchParams(searchParams);
     allSearchParams.set("page", "0");
     allSearchParams.set("size", "10000");
+    allSearchParams.delete("new_member_only");
     const response = await apiClient
       .get(endpoint, {
         searchParams: allSearchParams,

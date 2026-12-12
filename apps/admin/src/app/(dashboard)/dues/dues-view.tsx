@@ -241,8 +241,8 @@ export function DuesView({
       {initialSearch && (
         <p className="text-muted-foreground text-sm">
           <span className="text-foreground font-medium">“{initialSearch}”</span>
-          검색 결과 {initialData.totalElements}명입니다. 이름, 학번, 학과를
-          확인한 뒤 입금 확인 처리하세요.
+          검색 결과를 확인한 뒤 이름, 학번, 학과를 확인하고 입금 확인
+          처리하세요.
         </p>
       )}
 
