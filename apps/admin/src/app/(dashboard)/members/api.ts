@@ -111,7 +111,7 @@ export async function fetchMembers({
   if (search) {
     searchParams.set("search", search);
   }
-  if (newMemberOnly) {
+  if (newMemberOnly && semester && /^\d+-\d+$/.test(semester)) {
     searchParams.set("new_member_only", "true");
   }
   appendSortingParams(searchParams, sorting);

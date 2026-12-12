@@ -101,6 +101,21 @@ describe("members api", () => {
     expect(options.searchParams.get("new_member_only")).toBe("true");
   });
 
+  it("does not send the semester filter for the all-members tab", async () => {
+    mockedGet.mockReturnValue({
+      json: <T>() =>
+        Promise.resolve({ data: { content: [] } } as T),
+    });
+
+    await fetchMembers({ size: 20, semester: "전체", newMemberOnly: true });
+
+    const [, options] = (apiClient.get as jest.Mock).mock.calls[0] as [
+      string,
+      { searchParams: URLSearchParams },
+    ];
+    expect(options.searchParams.has("new_member_only")).toBe(false);
+  });
+
   it("deletes exactly the selected current-semester member", async () => {
     mockedDelete.mockReturnValue({
       json: <T>() => Promise.resolve({ data: null } as T),

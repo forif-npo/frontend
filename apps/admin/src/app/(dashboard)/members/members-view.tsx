@@ -70,10 +70,11 @@ export function MembersView({
   const [selectedMembers, setSelectedMembers] = useState<Member[]>([]);
   const [isDownloading, setIsDownloading] = useState(false);
   const [isReturningDownloading, setIsReturningDownloading] = useState(false);
+  const canFilterNewMembers = currentSemester !== "전체" && currentSemester !== "그 외";
   const [newMemberOnly, setNewMemberOnly] = useState(initialNewMemberOnly);
   useEffect(() => {
-    setNewMemberOnly(currentSemester === "그 외" ? false : initialNewMemberOnly);
-  }, [currentSemester, initialNewMemberOnly]);
+    setNewMemberOnly(canFilterNewMembers ? initialNewMemberOnly : false);
+  }, [canFilterNewMembers, initialNewMemberOnly]);
   const {
     searchQuery,
     setSearchQuery,
@@ -93,7 +94,7 @@ export function MembersView({
   });
 
   const handleMemberSemesterChange = (semester: string) => {
-    if (semester === "그 외") {
+    if (semester === "전체" || semester === "그 외") {
       setNewMemberOnly(false);
       const params = new URLSearchParams(window.location.search);
       params.set("semester", semester);
@@ -294,13 +295,13 @@ export function MembersView({
             placeholder="이름 또는 학과를 검색해보세요"
           />
           <label
-            className={`inline-flex items-center gap-2 text-sm ${currentSemester === "그 외" ? "cursor-not-allowed text-muted-foreground" : "cursor-pointer"}`}
-            title={currentSemester === "그 외" ? "학기를 선택하면 신규 부원을 필터링할 수 있습니다." : undefined}
+            className={`inline-flex items-center gap-2 text-sm ${canFilterNewMembers ? "cursor-pointer" : "cursor-not-allowed text-muted-foreground"}`}
+            title={!canFilterNewMembers ? "학기를 선택하면 신규 부원을 필터링할 수 있습니다." : undefined}
           >
             <input
               type="checkbox"
               checked={newMemberOnly}
-              disabled={currentSemester === "그 외"}
+              disabled={!canFilterNewMembers}
               onChange={(event) => {
                 const checked = event.currentTarget.checked;
                 setNewMemberOnly(checked);
