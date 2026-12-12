@@ -21,6 +21,7 @@ export function RecruitingMain({
   onCancelRegistration,
   isRegistered,
 }: RecruitingMainProps) {
+  const [isRegisterConfirmOpen, setIsRegisterConfirmOpen] = useState(false);
   const [isCancelConfirmOpen, setIsCancelConfirmOpen] = useState(false);
 
   return (
@@ -58,7 +59,7 @@ export function RecruitingMain({
               <Button
                 variant="primary"
                 size="medium"
-                onClick={() => void onRegister().catch(() => {})}
+                onClick={() => setIsRegisterConfirmOpen(true)}
               >
                 참가 신청
               </Button>
@@ -89,10 +90,22 @@ export function RecruitingMain({
         </Panel>
       </section>
       <ActionConfirmModal
+        isOpen={isRegisterConfirmOpen}
+        target="해커톤 참가 신청"
+        action="신청"
+        description="해커톤 참가를 신청하시겠습니까?"
+        cancelLabel="닫기"
+        confirmLabel="참가 신청"
+        onClose={() => setIsRegisterConfirmOpen(false)}
+        onConfirm={() => void onRegister().catch(() => {})}
+      />
+      <ActionConfirmModal
         isOpen={isCancelConfirmOpen}
         target="해커톤 참가 신청"
         action="취소"
-        description="아쉬워요! 정말 해커톤 참가 신청을 취소하시겠어요?"
+        description={
+          "아쉬워요! 정말 해커톤 참가 신청을 취소하시겠어요?\n해커톤 미참여시 수료증 발급이 어렵습니다."
+        }
         cancelLabel="닫기"
         confirmLabel="신청 취소"
         onClose={() => setIsCancelConfirmOpen(false)}
