@@ -483,6 +483,19 @@ export function CriteriaTab({
 
   return (
     <>
+      <div data-inline-error-actions className="flex flex-wrap justify-end gap-2">
+        <Button
+          variant="outline"
+          onClick={onImportPreviousSemester}
+          disabled={importing}
+        >
+          직전 학기 기준 불러오기
+        </Button>
+        <Button onClick={onCreate}>
+          <Plus className="mr-2 h-4 w-4" />
+          평가 기준 추가
+        </Button>
+      </div>
       {criteria.length === 0 ? (
         <EmptyState
           title="등록된 평가 기준이 없습니다."
@@ -509,19 +522,6 @@ export function CriteriaTab({
           )}
         />
       )}
-      <div data-inline-error-actions className="flex flex-wrap justify-end gap-2">
-        <Button
-          variant="outline"
-          onClick={onImportPreviousSemester}
-          disabled={importing}
-        >
-          직전 학기 기준 불러오기
-        </Button>
-        <Button onClick={onCreate}>
-          <Plus className="mr-2 h-4 w-4" />
-          평가 기준 추가
-        </Button>
-      </div>
     </>
   );
 }
