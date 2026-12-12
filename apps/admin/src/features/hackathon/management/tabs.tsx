@@ -375,27 +375,26 @@ export function TeamsTab({
           엑셀로 다운로드
         </Button>
       </div>
-      {teams.length === 0 ? (
-        <EmptyState
-          title="등록된 팀이 없습니다."
-          className="rounded-md border py-10"
-          textClassName="text-muted-foreground"
-        />
-      ) : (
-        <DataTable
-          columns={columns}
-          data={teams}
-          getRowId={(team) => String(team.hackathon_team_id)}
-          renderRowActions={(team) => (
-            <DropdownMenuItem
-              className="text-destructive focus:text-destructive"
-              onClick={() => onDeleteTeam(team)}
-            >
-              삭제
-            </DropdownMenuItem>
-          )}
-        />
-      )}
+      <DataTable
+        columns={columns}
+        data={teams}
+        getRowId={(team) => String(team.hackathon_team_id)}
+        emptyMessage={
+          <EmptyState
+            title="등록된 팀이 없습니다."
+            className="py-10"
+            textClassName="text-muted-foreground"
+          />
+        }
+        renderRowActions={(team) => (
+          <DropdownMenuItem
+            className="text-destructive focus:text-destructive"
+            onClick={() => onDeleteTeam(team)}
+          >
+            삭제
+          </DropdownMenuItem>
+        )}
+      />
     </>
   );
 }
@@ -496,32 +495,31 @@ export function CriteriaTab({
           평가 기준 추가
         </Button>
       </div>
-      {criteria.length === 0 ? (
-        <EmptyState
-          title="등록된 평가 기준이 없습니다."
-          className="rounded-md border py-10"
-          textClassName="text-muted-foreground"
-        />
-      ) : (
-        <DataTable
-          columns={columns}
-          data={criteria}
-          getRowId={(criterion) => String(criterion.criterion_id)}
-          renderRowActions={(criterion) => (
-            <>
-              <DropdownMenuItem onClick={() => onEdit(criterion)}>
-                수정
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
-                onClick={() => onDelete(criterion)}
-              >
-                삭제
-              </DropdownMenuItem>
-            </>
-          )}
-        />
-      )}
+      <DataTable
+        columns={columns}
+        data={criteria}
+        getRowId={(criterion) => String(criterion.criterion_id)}
+        emptyMessage={
+          <EmptyState
+            title="등록된 평가 기준이 없습니다."
+            className="py-10"
+            textClassName="text-muted-foreground"
+          />
+        }
+        renderRowActions={(criterion) => (
+          <>
+            <DropdownMenuItem onClick={() => onEdit(criterion)}>
+              수정
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="text-destructive focus:text-destructive"
+              onClick={() => onDelete(criterion)}
+            >
+              삭제
+            </DropdownMenuItem>
+          </>
+        )}
+      />
     </>
   );
 }
@@ -603,17 +601,18 @@ export function EvaluationTab({
     [summaryByTeam],
   );
 
-  return teams.length === 0 ? (
-    <EmptyState
-      title="등록된 팀이 없습니다."
-      className="rounded-md border py-10"
-      textClassName="text-muted-foreground"
-    />
-  ) : (
+  return (
     <DataTable
       columns={columns}
       data={teams}
       getRowId={(team) => String(team.hackathon_team_id)}
+      emptyMessage={
+        <EmptyState
+          title="등록된 팀이 없습니다."
+          className="py-10"
+          textClassName="text-muted-foreground"
+        />
+      }
       renderRowActions={(team) => (
         <DropdownMenuItem onClick={() => onScore(team)}>
           점수 입력
@@ -689,32 +688,31 @@ export function AwardsTab({
 
   return (
     <>
-      {awards.length === 0 ? (
-        <EmptyState
-          title="등록된 수상 내역이 없습니다."
-          className="rounded-md border py-10"
-          textClassName="text-muted-foreground"
-        />
-      ) : (
-        <DataTable
-          columns={columns}
-          data={awards}
-          getRowId={(award) => String(award.award_id)}
-          renderRowActions={(award) => (
-            <>
-              <DropdownMenuItem onClick={() => onEdit(award)}>
-                수정
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
-                onClick={() => onDelete(award)}
-              >
-                삭제
-              </DropdownMenuItem>
-            </>
-          )}
-        />
-      )}
+      <DataTable
+        columns={columns}
+        data={awards}
+        getRowId={(award) => String(award.award_id)}
+        emptyMessage={
+          <EmptyState
+            title="등록된 수상 내역이 없습니다."
+            className="py-10"
+            textClassName="text-muted-foreground"
+          />
+        }
+        renderRowActions={(award) => (
+          <>
+            <DropdownMenuItem onClick={() => onEdit(award)}>
+              수정
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="text-destructive focus:text-destructive"
+              onClick={() => onDelete(award)}
+            >
+              삭제
+            </DropdownMenuItem>
+          </>
+        )}
+      />
       <div className="flex justify-end">
         <Button onClick={onCreate}>
           <Plus className="mr-2 h-4 w-4" />

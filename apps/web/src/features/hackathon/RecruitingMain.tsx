@@ -104,7 +104,7 @@ export function RecruitingMain({
         target="해커톤 참가 신청"
         action="취소"
         description={
-          "아쉬워요! 정말 해커톤 참가 신청을 취소하시겠어요?\n해커톤 미참여시 수료증 발급이 어렵습니다."
+          "아쉬워요! 정말 해커톤 참가 신청을 취소하시겠어요?\n해커톤 미참여 시 수료증 발급이 어렵습니다."
         }
         cancelLabel="닫기"
         confirmLabel="신청 취소"

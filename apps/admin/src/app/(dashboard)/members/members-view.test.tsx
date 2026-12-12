@@ -192,11 +192,11 @@ describe("MembersView", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "재등록원 명부 다운로드" }),
     );
-    const loadingButton = screen.getByRole("button", {
-      name: "재등록원 명부 다운로드 중...",
+    const disabledButton = screen.getByRole("button", {
+      name: "재등록원 명부 다운로드",
     }) as HTMLButtonElement;
-    expect(loadingButton.disabled).toBe(true);
-    fireEvent.click(loadingButton);
+    expect(disabledButton.disabled).toBe(true);
+    fireEvent.click(disabledButton);
     expect(fetchReturningMemberRoster).toHaveBeenCalledTimes(1);
     const roster: ReturningMemberRoster = {
       act_year: 2026,
