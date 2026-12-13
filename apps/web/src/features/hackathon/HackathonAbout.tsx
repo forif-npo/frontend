@@ -23,7 +23,7 @@ export function HackathonAbout({ description }: { description?: string }) {
       {/* 소개 */}
       <section className="rounded-3 border-primary-20 from-primary-5 to-primary-5 via-surface-white relative overflow-hidden border bg-gradient-to-br p-8 sm:p-12">
         <div className="bg-primary-10 absolute right-0 top-0 h-72 w-72 -translate-y-1/2 translate-x-1/3 rounded-full opacity-50 blur-3xl" />
-        <div className="relative z-10 max-w-2xl">
+        <div className="relative z-10 w-full min-w-0">
           <Label
             size="xs"
             className="text-text-primary mb-3 block font-bold uppercase tracking-[0.15em]"
@@ -31,14 +31,14 @@ export function HackathonAbout({ description }: { description?: string }) {
             FORIF Hackathon
           </Label>
           <Heading size="l" className="text-text-basic mb-4">
-            아이디어를 팀 프로젝트로 완성하는 하루
+            아이디어를 나누고, 가능성을 펼치는 시간
           </Heading>
           {renderedDescription ? (
-            <div className="text-text-subtle max-w-lg">
+            <div className="text-text-subtle w-full min-w-0">
               <MarkdownContent content={renderedDescription} />
             </div>
           ) : (
-            <Body size="m" className="text-text-subtle max-w-lg">
+            <Body size="m" className="text-text-subtle w-full">
               FORIF 해커톤은 학기 중 쌓은 기술과 관심사를 바탕으로 팀을 꾸려,
               <br />
               짧은 시간 안에 기획, 개발 및 결과물 발표까지 경험하는 행사입니다.
