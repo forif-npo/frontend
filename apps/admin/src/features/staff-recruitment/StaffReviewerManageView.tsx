@@ -193,7 +193,6 @@ export function StaffReviewerManageView({
             <Link
               href="/staff-recruitments"
               aria-label="모집 관리로 돌아가기"
-              title="모집 관리로 돌아가기"
             >
               <ArrowLeft className="size-5" />
             </Link>

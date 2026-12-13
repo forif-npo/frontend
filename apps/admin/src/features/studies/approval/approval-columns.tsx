@@ -159,8 +159,7 @@ export const approvalColumns: ColumnDef<Study>[] = [
     header: () => <div className="text-center text-xs">한 줄 소개</div>,
     cell: ({ row }) => (
       <div
-        className="max-w-[320px] truncate text-left"
-        title={row.getValue("one_liner")}
+        className="max-w-[320px] break-words whitespace-normal text-left"
       >
         {row.getValue("one_liner")}
       </div>

@@ -1,7 +1,7 @@
 /** @jest-environment jsdom */
 import { describe, expect, it } from "@jest/globals";
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import type { Participant, Team } from "@core/types/hackathon";
+import type { AdminTeam, Participant } from "@core/types/hackathon";
 import { AwardsTab, ParticipantsTab, TeamsTab } from "./tabs";
 
 const participantForDisplay: Participant = {
@@ -10,6 +10,8 @@ const participantForDisplay: Participant = {
   user_id: 10000000,
   user_name: "테스트 사용자",
   status: "REGISTERED",
+  competition_type: "HACKATHON",
+  independent_team: false,
   registered_at: "2026-06-10T00:00:00.000Z",
   studies: [
     { study_id: 1, study_name: "자율스터디", role: "MENTEE" },
@@ -24,6 +26,8 @@ const participantsForSorting: Participant[] = [
     user_id: 2,
     user_name: "나다라",
     status: "REGISTERED",
+    competition_type: "HACKATHON",
+    independent_team: false,
     registered_at: "2026-09-02T00:00:00.000Z",
     studies: [],
   },
@@ -33,6 +37,8 @@ const participantsForSorting: Participant[] = [
     user_id: 1,
     user_name: "가나다",
     status: "REGISTERED",
+    competition_type: "HACKATHON",
+    independent_team: false,
     registered_at: "2026-09-01T00:00:00.000Z",
     studies: [],
   },
@@ -45,6 +51,8 @@ const participantsForStatusSorting: Participant[] = [
     user_id: 4,
     user_name: "취소 참가자",
     status: "CANCELED",
+    competition_type: "HACKATHON",
+    independent_team: false,
     registered_at: "2026-09-02T00:00:00.000Z",
     studies: [],
   },
@@ -54,6 +62,8 @@ const participantsForStatusSorting: Participant[] = [
     user_id: 5,
     user_name: "참가 참가자",
     status: "REGISTERED",
+    competition_type: "HACKATHON",
+    independent_team: false,
     registered_at: "2026-09-01T00:00:00.000Z",
     studies: [],
   },
@@ -89,11 +99,12 @@ describe("ParticipantsTab", () => {
   });
 });
 
-const teams: Team[] = [
+const teams: AdminTeam[] = [
   {
     hackathon_team_id: 1,
     hackathon_id: 9901,
     name: "테스트 팀",
+    management_label: "자율1팀",
     topic: "테스트 주제",
     competition_type: "HACKATHON",
     leader_id: 2,
@@ -123,12 +134,13 @@ const teams: Team[] = [
   },
 ];
 
-const teamsForMemberSorting: Team[] = [
+const teamsForMemberSorting: AdminTeam[] = [
   ...teams,
   {
     hackathon_team_id: 2,
     hackathon_id: 9901,
     name: "두 번째 팀",
+    management_label: "자율2팀",
     topic: "테스트 주제",
     competition_type: "HACKATHON",
     leader_id: 5,
@@ -172,8 +184,8 @@ describe("TeamsTab", () => {
     fireEvent.click(screen.getByRole("button", { name: "구성원" }));
 
     const rows = within(screen.getByRole("table")).getAllByRole("row");
-    expect(rows[1].textContent).toContain("두 번째 팀");
-    expect(rows[2].textContent).toContain("테스트 팀");
+    expect(rows[1].textContent).toContain("자율2팀");
+    expect(rows[2].textContent).toContain("자율1팀");
   });
 
   it("shows each team's competition type", () => {
@@ -195,7 +207,7 @@ describe("AwardsTab", () => {
             award_id: 1,
             hackathon_id: 9901,
             hackathon_team_id: teams[0].hackathon_team_id,
-            team_name: teams[0].name,
+            team_name: teams[0].management_label,
             award_name: "대상",
             award_rank: 1,
           },
@@ -208,7 +220,7 @@ describe("AwardsTab", () => {
     );
 
     const row = within(screen.getByRole("table")).getAllByRole("row")[1];
-    expect(row.textContent).toContain(teams[0].name);
+    expect(row.textContent).toContain(teams[0].management_label);
     expect(row.textContent).toContain("아이디어톤");
   });
 });

@@ -1,6 +1,6 @@
 import { apiClient } from "@core/utils/api-client";
 import type { ApiResponse, OffsetPageResponse } from "@core/types/api";
-import type { Award, AwardRequest, CompetitionType, CreateHackathonRequest, Criterion, CriterionRequest, EvaluationScore, EvaluationSummary, Hackathon, HackathonStatus, Participant, SubmissionStatus, Team, UpdateHackathonRequest } from "@core/types/hackathon";
+import type { AdminTeam, Award, AwardRequest, CompetitionType, CreateHackathonRequest, CreateManagedTeamRequest, Criterion, CriterionRequest, EvaluationScore, EvaluationSummary, Hackathon, HackathonStatus, Participant, SetManagedTeamMembersRequest, SubmissionStatus, UpdateHackathonRequest } from "@core/types/hackathon";
 
 /**
  * 해커톤 목록 조회 (서버 컴포넌트용 - 토큰 명시)
@@ -129,15 +129,61 @@ export async function fetchHackathon(
 export async function fetchTeams(
   hackathonId: number,
   token?: string,
-): Promise<Team[]> {
+): Promise<AdminTeam[]> {
   const res = await apiClient
-    .get(`api/v1/admin/hackathons/${hackathonId}/teams`, {
-      searchParams: { page: "0", size: "100" },
+    .get(`api/v1/admin/hackathons/${hackathonId}/management-teams`, {
       ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}),
     })
-    .json<ApiResponse<OffsetPageResponse<Team>>>();
+    .json<ApiResponse<AdminTeam[]>>();
 
-  return res.data?.content ?? [];
+  return res.data ?? [];
+}
+
+export async function createManagedTeam(
+  hackathonId: number,
+  body: CreateManagedTeamRequest,
+): Promise<AdminTeam> {
+  const res = await apiClient
+    .post(`api/v1/admin/hackathons/${hackathonId}/management-teams`, { json: body })
+    .json<ApiResponse<AdminTeam>>();
+  return res.data!;
+}
+
+export async function updateManagedTeamLabel(
+  hackathonId: number,
+  teamId: number,
+  managementLabel: string,
+): Promise<AdminTeam> {
+  const res = await apiClient
+    .patch(`api/v1/admin/hackathons/${hackathonId}/management-teams/${teamId}`, {
+      json: { management_label: managementLabel },
+    })
+    .json<ApiResponse<AdminTeam>>();
+  return res.data!;
+}
+
+export async function setManagedTeamMembers(
+  hackathonId: number,
+  teamId: number,
+  body: SetManagedTeamMembersRequest,
+): Promise<AdminTeam> {
+  const res = await apiClient
+    .put(`api/v1/admin/hackathons/${hackathonId}/management-teams/${teamId}/members`, { json: body })
+    .json<ApiResponse<AdminTeam>>();
+  return res.data!;
+}
+
+export async function updateTeamConfirmation(
+  hackathonId: number,
+  teamId: number,
+  confirmed: boolean,
+): Promise<AdminTeam> {
+  const res = await apiClient
+    .patch(`api/v1/admin/hackathons/${hackathonId}/management-teams/${teamId}/confirmation`, {
+      json: { confirmed },
+    })
+    .json<ApiResponse<AdminTeam>>();
+  return res.data!;
 }
 
 /**

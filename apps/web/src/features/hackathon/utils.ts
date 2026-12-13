@@ -11,7 +11,7 @@ export function sortTeamMembersLeaderFirst(members: TeamMember[]) {
 export type MainStage =
   | "BEFORE_CREATED"
   | "RECRUITING"
-  | "TEAM_BUILDING"
+  | "RECRUITMENT_CLOSED"
   | "IN_PROGRESS"
   | "JUDGING"
   | "ENDED";
@@ -21,7 +21,6 @@ export const statusBadgeVariant: Record<
   "primary" | "success" | "warning" | "danger" | "disabled"
 > = {
   RECRUITING: "success",
-  TEAM_BUILDING: "primary",
   IN_PROGRESS: "danger",
   JUDGING: "warning",
   ENDED: "disabled",
@@ -29,6 +28,13 @@ export const statusBadgeVariant: Record<
 
 export function getMainStage(hackathon: Hackathon | null): MainStage {
   if (!hackathon) return "BEFORE_CREATED";
+  if (
+    hackathon.status === "RECRUITING" &&
+    hackathon.recruit_ends_at &&
+    Date.now() >= new Date(hackathon.recruit_ends_at).getTime()
+  ) {
+    return "RECRUITMENT_CLOSED";
+  }
   return hackathon.status;
 }
 
@@ -36,11 +42,8 @@ export function getCountdownTarget(hackathon: Hackathon, stage: MainStage) {
   if (stage === "RECRUITING" && hackathon.recruit_ends_at) {
     return { label: "모집 마감까지", date: hackathon.recruit_ends_at };
   }
-  if (stage === "TEAM_BUILDING") {
-    return {
-      label: "팀 구성 마감까지",
-      date: hackathon.team_building_ends_at ?? hackathon.starts_at,
-    };
+  if (stage === "RECRUITMENT_CLOSED") {
+    return { label: "대회 시작까지", date: hackathon.starts_at };
   }
   if (stage === "IN_PROGRESS") {
     return { label: "제출 마감까지", date: hackathon.ends_at };

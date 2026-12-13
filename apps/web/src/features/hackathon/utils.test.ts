@@ -32,13 +32,13 @@ describe("hackathon utils", () => {
     expect(getMainStage({ ...hackathon, status: "JUDGING" })).toBe("JUDGING");
   });
 
-  it("uses the stage-specific countdown deadline and team-building fallback", () => {
+  it("uses the recruitment and event countdown deadlines", () => {
     expect(getCountdownTarget(hackathon, "RECRUITING")).toEqual({
       label: "모집 마감까지",
       date: "2026-09-10T12:00:00.000Z",
     });
-    expect(getCountdownTarget(hackathon, "TEAM_BUILDING")).toEqual({
-      label: "팀 구성 마감까지",
+    expect(getCountdownTarget(hackathon, "RECRUITMENT_CLOSED")).toEqual({
+      label: "대회 시작까지",
       date: "2026-09-20T12:00:00.000Z",
     });
     expect(getCountdownTarget(hackathon, "IN_PROGRESS")).toEqual({

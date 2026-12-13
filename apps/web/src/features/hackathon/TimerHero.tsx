@@ -23,8 +23,8 @@ export function TimerHero({ hackathon, stage }: TimerHeroProps) {
 
       <div className="relative z-10 flex w-full max-w-5xl flex-col items-center gap-8 text-center">
         <Badge
-          label={statusLabel[hackathon.status]}
-          variant={statusBadgeVariant[hackathon.status]}
+          label={stage === "RECRUITMENT_CLOSED" ? "모집 마감" : statusLabel[hackathon.status]}
+          variant={stage === "RECRUITMENT_CLOSED" ? "primary" : statusBadgeVariant[hackathon.status]}
           appearance="solid-pastel"
           size="medium"
         />

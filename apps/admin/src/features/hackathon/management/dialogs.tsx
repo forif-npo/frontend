@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import type { CompetitionType, Criterion, Team } from "@core/types/hackathon";
+import type { AdminTeam, CompetitionType, Criterion } from "@core/types/hackathon";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { COMPETITION_TYPE_LABELS, type AwardForm, type CriterionForm } from "./types";
 
@@ -174,7 +174,7 @@ export function ScoringDialog({
   onClose,
   onSubmit,
 }: {
-  team: Team | null;
+  team: AdminTeam | null;
   criteria: Criterion[];
   scores: Record<number, string>;
   setScores: Dispatch<SetStateAction<Record<number, string>>>;
@@ -194,7 +194,7 @@ export function ScoringDialog({
         <DialogHeader>
           <DialogTitle>심사 점수 입력</DialogTitle>
           <DialogDescription>
-            {team?.name} 팀 · {team ? COMPETITION_TYPE_LABELS[team.competition_type] : ""} 심사 점수를 입력합니다.
+            {team?.management_label} 팀 · {team ? COMPETITION_TYPE_LABELS[team.competition_type] : ""} 심사 점수를 입력합니다.
           </DialogDescription>
         </DialogHeader>
 
@@ -280,7 +280,7 @@ export function AwardDialog({
   isEdit: boolean;
   form: AwardForm;
   setForm: Dispatch<SetStateAction<AwardForm>>;
-  teams: Team[];
+  teams: AdminTeam[];
   submitting: boolean;
   error?: string | null;
   onSubmit: () => void;
@@ -319,7 +319,7 @@ export function AwardDialog({
                     key={team.hackathon_team_id}
                     value={String(team.hackathon_team_id)}
                   >
-                    {team.name} · {COMPETITION_TYPE_LABELS[team.competition_type]}
+                    {team.management_label} · {COMPETITION_TYPE_LABELS[team.competition_type]}
                   </SelectItem>
                 ))}
               </SelectContent>

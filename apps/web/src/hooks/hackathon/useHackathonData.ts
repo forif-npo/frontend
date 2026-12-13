@@ -1,6 +1,6 @@
 import { apiClient } from "@core/utils/api-client";
 import type { ApiResponse, CursorPageResponse } from "@core/types/api";
-import type { ArchiveHackathonDetail, CreateTeamRequest, Criterion, Evaluation, EvaluationScore, Hackathon, JoinRequest, JoinRequestStatus, Participant, Submission, SubmissionRequest, Team, UpdateTeamRequest } from "@core/types/hackathon";
+import type { ArchiveHackathonDetail, CreateTeamRequest, Criterion, Evaluation, EvaluationScore, Hackathon, JoinRequest, JoinRequestStatus, Participant, RegisterParticipantRequest, Submission, SubmissionRequest, Team, UpdateTeamRequest } from "@core/types/hackathon";
 import { useCallback, useEffect, useState } from "react";
 
 interface UseHackathonDataReturn {
@@ -13,7 +13,7 @@ interface UseHackathonDataReturn {
   loading: boolean;
   error: string | null;
   refetch: () => Promise<void>;
-  registerParticipant: () => Promise<void>;
+  registerParticipant: (body: RegisterParticipantRequest) => Promise<void>;
   cancelParticipant: () => Promise<void>;
   createTeam: (body: CreateTeamRequest) => Promise<void>;
   updateTeam: (teamId: number, body: UpdateTeamRequest) => Promise<void>;
@@ -144,13 +144,18 @@ export const useHackathonData = (
     fetchData();
   }, [fetchData]);
 
-  const registerParticipant = useCallback(async () => {
-    if (!hackathonId) return;
-    const res = await apiClient
-      .post(`api/v1/hackathons/${hackathonId}/participants/me`)
-      .json<ApiResponse<Participant>>();
-    setParticipant(res.data);
-  }, [hackathonId]);
+  const registerParticipant = useCallback(
+    async (body: RegisterParticipantRequest) => {
+      if (!hackathonId) return;
+      const res = await apiClient
+        .post(`api/v1/hackathons/${hackathonId}/participants/me`, {
+          json: body,
+        })
+        .json<ApiResponse<Participant>>();
+      setParticipant(res.data);
+    },
+    [hackathonId],
+  );
 
   const cancelParticipant = useCallback(async () => {
     if (!hackathonId) return;

@@ -50,7 +50,7 @@ export function HackathonCarouselBanner({
           </div>
           <div className="col-start-1 row-start-2 mt-3 hidden w-fit max-w-full items-center gap-4 md:flex">
             <p className="w-fit whitespace-nowrap text-[19px] leading-snug text-[#315c70] xl:text-[23px]">
-              아이디어를 팀 프로젝트로 완성하는 하루
+              아이디어를 나누고, 가능성을 펼치는 시간
             </p>
             <HackathonBannerLink className="shrink-0" />
           </div>

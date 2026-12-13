@@ -25,6 +25,7 @@ describe("RecruitingMain", () => {
       <RecruitingMain
         hackathon={hackathon}
         isRegistered={false}
+        participant={null}
         onRegister={onRegister}
         onCancelRegistration={() => Promise.resolve()}
       />,
@@ -49,6 +50,7 @@ describe("RecruitingMain", () => {
       <RecruitingMain
         hackathon={hackathon}
         isRegistered
+        participant={null}
         onRegister={() => Promise.resolve()}
         onCancelRegistration={onCancelRegistration}
       />,

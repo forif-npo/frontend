@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { Team } from "@core/types/hackathon";
+import type { AdminTeam } from "@core/types/hackathon";
 import { Trash2 } from "lucide-react";
 import type { AwardResult } from "../types";
 
@@ -13,7 +13,7 @@ const RANK_OPTIONS = [1, 2, 3, 4, 5];
 interface ResultRowProps {
   result: AwardResult;
   index: number;
-  teams: Team[];
+  teams: AdminTeam[];
   showTeamError: boolean;
   onChange: (patch: Partial<AwardResult>) => void;
   onDelete: () => void;
@@ -36,7 +36,7 @@ export function ResultRow({
     if (!team) return;
     onChange({
       hackathonTeamId: team.hackathon_team_id,
-      teamName: team.name,
+      teamName: team.management_label,
       members: team.members.map((m) => m.user_name),
     });
   };
@@ -90,7 +90,7 @@ export function ResultRow({
                     key={team.hackathon_team_id}
                     value={String(team.hackathon_team_id)}
                   >
-                    {team.name}
+                    {team.management_label}
                   </SelectItem>
                 ))}
               </SelectContent>
