@@ -6,9 +6,6 @@ import { Button } from "@big-calendar/components/ui/button";
 import { Switch } from "@big-calendar/components/ui/switch";
 import { TimeInput } from "@big-calendar/components/ui/time-input";
 import type { TimeValue } from "react-aria-components";
-import { TooltipContent } from "@big-calendar/components/ui/tooltip";
-import { Tooltip, TooltipTrigger } from "@big-calendar/components/ui/tooltip";
-import { TooltipProvider } from "@big-calendar/components/ui/tooltip";
 
 const DAYS_OF_WEEK = [
   { index: 0, name: "Sunday" },
@@ -80,21 +77,12 @@ export function ChangeWorkingHoursInput() {
       <div className="flex items-center gap-2">
         <p className="text-sm font-semibold">Change working hours</p>
 
-        <TooltipProvider delayDuration={100}>
-          <Tooltip>
-            <TooltipTrigger>
-              <Info className="size-3" />
-            </TooltipTrigger>
-
-            <TooltipContent className="max-w-80 text-center">
-              <p>
-                This will apply a dashed background to the hour cells that fall
-                outside the working hours — only for week and day views.
-              </p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
       </div>
+      <p className="text-muted-foreground flex items-start gap-2 text-xs">
+        <Info className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
+        Hours outside this range appear with a dashed background in week and
+        day views.
+      </p>
 
       <div className="space-y-4">
         {DAYS_OF_WEEK.map((day) => {

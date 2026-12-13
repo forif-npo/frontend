@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ResultsEditor } from "@/features/hackathon-results/components/results-editor";
 import { handleApiError } from "@core/utils/api-client";
-import type { AdminTeam, Award, AwardRequest, CompetitionType, Criterion, CriterionRequest, EvaluationScore, EvaluationSummary, Hackathon, Participant } from "@core/types/hackathon";
+import type { AdminTeam, Award, AwardRequest, Criterion, CriterionRequest, EvaluationScore, EvaluationSummary, Hackathon, Participant } from "@core/types/hackathon";
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -425,7 +425,6 @@ export function ManagementView({
             size="icon"
             className="size-11"
             aria-label="해커톤 목록으로 돌아가기"
-            title="해커톤 목록으로 돌아가기"
             onClick={() => router.push("/hackathon")}
           >
             <ArrowLeft className="size-5" />

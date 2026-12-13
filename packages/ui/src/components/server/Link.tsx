@@ -38,7 +38,6 @@ export const Link = <E extends React.ElementType = "a">({
         weightClass,
         className,
       )}
-      title={title}
       aria-label={title}
       {...props}
     >

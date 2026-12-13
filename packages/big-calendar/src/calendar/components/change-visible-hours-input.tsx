@@ -4,7 +4,6 @@ import { Info } from "lucide-react";
 import { useCalendar } from "@big-calendar/calendar/contexts/calendar-context";
 import { Button } from "@big-calendar/components/ui/button";
 import { TimeInput } from "@big-calendar/components/ui/time-input";
-import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, } from "@big-calendar/components/ui/tooltip";
 import type { TimeValue } from "react-aria-components";
 
 export function ChangeVisibleHoursInput() {
@@ -29,21 +28,12 @@ export function ChangeVisibleHoursInput() {
       <div className="flex items-center gap-2">
         <p className="text-sm font-semibold">Change visible hours</p>
 
-        <TooltipProvider delayDuration={100}>
-          <Tooltip>
-            <TooltipTrigger>
-              <Info className="size-3" />
-            </TooltipTrigger>
-
-            <TooltipContent className="max-w-80 text-center">
-              <p>
-                If an event falls outside the specified visible hours, the
-                visible hours will automatically adjust to include that event.
-              </p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
       </div>
+      <p className="text-muted-foreground flex items-start gap-2 text-xs">
+        <Info className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
+        Events outside this range automatically expand the visible hours to
+        include them.
+      </p>
 
       <div className="flex items-center gap-4">
         <p>From</p>

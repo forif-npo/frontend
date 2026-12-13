@@ -198,29 +198,33 @@ export function StaffInterviewBoardSection({
           </p>
         </div>
         {isPresidentTeam && (
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              disabled={board.results_finalized || finalizing || board.cards.length === 0 || undecidedCount > 0}
-              onClick={() => void finalizeResults()}
-            >
-              면접 결과 확정
-            </Button>
-            <Button
-              disabled={!board.results_finalized || board.staff_registration_completed || registering || passedCount === 0}
-              title={
-                board.staff_registration_completed
+          <div className="flex flex-col items-end gap-2">
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                disabled={board.results_finalized || finalizing || board.cards.length === 0 || undecidedCount > 0}
+                onClick={() => void finalizeResults()}
+              >
+                면접 결과 확정
+              </Button>
+              <Button
+                disabled={!board.results_finalized || board.staff_registration_completed || registering || passedCount === 0}
+                onClick={() => void registerStaff()}
+              >
+                합격자 운영진 등록
+              </Button>
+            </div>
+            {(board.staff_registration_completed ||
+              !board.results_finalized ||
+              passedCount === 0) && (
+              <p className="text-muted-foreground text-sm">
+                {board.staff_registration_completed
                   ? "운영진 등록을 이미 완료했습니다."
                   : !board.results_finalized
                     ? "면접 결과를 먼저 최종 확정해 주세요."
-                    : passedCount === 0
-                      ? "합격자가 없습니다."
-                      : undefined
-              }
-              onClick={() => void registerStaff()}
-            >
-              합격자 운영진 등록
-            </Button>
+                    : "합격자가 없습니다."}
+              </p>
+            )}
           </div>
         )}
       </div>

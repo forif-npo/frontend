@@ -122,8 +122,6 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
         applicant,
       ]),
   );
-  const unassignedCount = applicants.filter((applicant) => !applicant.assigned_slot).length;
-
   return (
     <div className="space-y-10 p-4 sm:p-6 md:p-8">
       <PageHeader
@@ -135,7 +133,7 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
         }
         leadingAction={
           <Button variant="ghost" size="icon" className="size-11" asChild>
-            <Link href="/staff-recruitments" aria-label="모집 관리로 돌아가기" title="모집 관리로 돌아가기">
+            <Link href="/staff-recruitments" aria-label="모집 관리로 돌아가기">
               <ArrowLeft className="size-5" />
             </Link>
           </Button>
@@ -311,10 +309,16 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
       </section>
 
       <footer className="flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between">
+        {(hostDirty || !schedule.confirmed_at) && (
+          <p className="text-muted-foreground text-sm">
+            {hostDirty
+              ? "회장단 가능 시간을 먼저 저장해 주세요."
+              : "면접 일정을 확정한 뒤 면접 관리를 사용할 수 있습니다."}
+          </p>
+        )}
         <div className="flex justify-end gap-2 sm:ml-auto">
           <Button
             disabled={busy || hostDirty}
-            title={hostDirty ? "회장단 가능 시간을 먼저 저장해 주세요." : undefined}
             onClick={() =>
               void run(() => confirmStaffInterviewSchedule(recruitmentId), "면접 일정을 확정했습니다.")
             }
@@ -324,7 +328,6 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
           <Button
             variant="outline"
             disabled={!schedule.confirmed_at || busy}
-            title={!schedule.confirmed_at ? "면접 일정을 확정한 뒤 이용할 수 있습니다." : undefined}
             onClick={() => router.push(`/staff-recruitments/${recruitmentId}/interviews`)}
           >
             면접 관리

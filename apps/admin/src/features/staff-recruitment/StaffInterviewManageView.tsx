@@ -210,7 +210,7 @@ export function StaffInterviewManageView({
           description={`${formatStaffRecruitmentTitle(round.act_year, round.act_semester)} 회차의 ${canManageAsPresident ? "면접 질문과 면접자를 관리합니다." : "면접 기록을 적습니다."}`}
           leadingAction={
             <Button variant="ghost" size="icon" className="size-11" asChild>
-              <Link href={back.href} aria-label={back.label} title={back.label}>
+              <Link href={back.href} aria-label={back.label}>
                 <ArrowLeft className="size-5" />
               </Link>
             </Button>
