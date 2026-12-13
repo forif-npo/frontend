@@ -110,7 +110,7 @@ function fillEventDates() {
   fireEvent.change(screen.getByLabelText("모집 시작 *"), {
     target: { value: "2027-01-01" },
   });
-  fireEvent.change(screen.getByLabelText("팀 구성 시작 *"), {
+  fireEvent.change(screen.getByLabelText("모집 마감일 *"), {
     target: { value: "2027-01-02" },
   });
   fireEvent.change(screen.getByLabelText("시작 일시 *"), {
