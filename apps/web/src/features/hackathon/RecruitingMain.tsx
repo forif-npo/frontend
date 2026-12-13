@@ -124,7 +124,7 @@ export function RecruitingMain({
                     onChange={(event) =>
                       setPreferredTeammates(event.target.value)
                     }
-                    placeholder="예: 김포립, 이하니와 함께 하고 싶어요."
+                    placeholder="예: 정시템 김포립, 정시템 카리나"
                     required
                     maxLength={500}
                   />

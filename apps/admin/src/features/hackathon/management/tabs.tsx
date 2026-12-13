@@ -216,21 +216,6 @@ export function ParticipantsTab({
         ),
       },
       {
-        accessorKey: "preferred_teammates",
-        header: ({ column }) => (
-          <SortableHeader column={column}>희망 팀원</SortableHeader>
-        ),
-        size: 280,
-        minSize: 200,
-        cell: ({ row }) => (
-          <div className="max-w-72 whitespace-pre-wrap text-left">
-            {row.original.independent_team
-              ? row.original.preferred_teammates || "-"
-              : "-"}
-          </div>
-        ),
-      },
-      {
         id: "status",
         accessorFn: (participant) =>
           PARTICIPANT_STATUS_LABELS[participant.status],

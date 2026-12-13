@@ -31,7 +31,10 @@ type TeamManagementTabProps = {
 function studyGroupLabel(participant: Participant) {
   return (
     participant.studies
-      ?.map((study) => study.study_name)
+      ?.map(
+        (study) =>
+          `${study.study_name}${study.role === "MENTOR" ? "(멘토)" : ""}`,
+      )
       .filter(Boolean)
       .join(", ") || "자율부원"
   );
@@ -191,6 +194,11 @@ export function TeamManagementTab({
                         <span className="text-muted-foreground">
                           ({participant.user_id})
                         </span>
+                        {participant.independent_team && (
+                          <span className="text-muted-foreground ml-2">
+                            {studyGroupLabel(participant)}
+                          </span>
+                        )}
                       </span>
                       <span className="text-muted-foreground">
                         {COMPETITION_TYPE_LABELS[participant.competition_type]}
@@ -379,7 +387,7 @@ export function TeamManagementTab({
                           </span>
                           <span className="text-muted-foreground text-xs">
                             {participant.independent_team
-                              ? "별도 팀 참가"
+                              ? `별도 팀 참가 · ${studyGroupLabel(participant)}`
                               : studyGroupLabel(participant)}
                           </span>
                         </span>
@@ -575,7 +583,7 @@ export function TeamManagementTab({
                         </span>
                         <span className="text-muted-foreground text-xs">
                           {participant.independent_team
-                            ? "별도 팀 참가"
+                            ? `별도 팀 참가 · ${studyGroupLabel(participant)}`
                             : studyGroupLabel(participant)}
                         </span>
                       </span>
