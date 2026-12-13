@@ -73,7 +73,7 @@ export function RecruitingMain({
             label="참가 상태"
             value={isRegistered ? "신청 완료" : "신청 가능"}
           />
-          <div className="mt-5 border-t border-divider-gray-light pt-5">
+          <div className="mt-5 border-divider-gray-light pt-5">
             <Heading size="xxs" className="text-text-basic mb-4">
               참가 신청
             </Heading>
@@ -84,11 +84,8 @@ export function RecruitingMain({
                 </p>
                 <p className="text-text-subtle text-body-s mt-1">
                   {participant?.competition_type === "IDEATHON"
-                    ? "아이디어톤"
-                    : "해커톤"}
-                  {participant?.independent_team
-                    ? " · 별도 팀 참가"
-                    : " · 소속 스터디 참가"}
+                    ? "아이디어톤으로 참가"
+                    : "해커톤으로 참가"}
                 </p>
                 {participant?.preferred_teammates && (
                   <p className="text-text-subtle text-body-s mt-2 whitespace-pre-wrap">

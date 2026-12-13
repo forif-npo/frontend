@@ -153,8 +153,7 @@ export function TeamManagementTab({
           <div>
             <h3 className="font-semibold">미배정 참가자</h3>
             <p className="text-muted-foreground mt-1 text-sm">
-              스터디 또는 별도 팀 신청 유형별로 모아 봅니다. {unassigned.length}
-              명 미배정
+              스터디 또는 별도 팀 신청 유형별로 모아 봅니다.
             </p>
           </div>
           <Button
@@ -320,17 +319,17 @@ export function TeamManagementTab({
           <DialogHeader>
             <DialogTitle>팀 만들기</DialogTitle>
             <DialogDescription>
-              팀 이름과 대회 유형을 정하고 미배정 참가자와 팀장을 선택합니다.
+              대회 유형을 정하고 참가자와 팀장을 선택합니다.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="managed-team-label">내부 팀 이름</Label>
+              <Label htmlFor="managed-team-label">스터디명 / 연합 팀명</Label>
               <Input
                 id="managed-team-label"
                 value={label}
                 onChange={(event) => setLabel(event.target.value)}
-                placeholder="예: 자율1팀"
+                placeholder="예: 백엔드 스터디 또는 자율1팀"
                 maxLength={100}
               />
             </div>
@@ -496,13 +495,14 @@ export function TeamManagementTab({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>내부 팀 이름 수정</DialogTitle>
+            <DialogTitle>팀 이름 수정</DialogTitle>
             <DialogDescription>
-              이 이름은 어드민에서 팀을 구분하는 용도로만 사용합니다.
+              기본적으로 소속 스터디명을 사용하고, 여러 스터디를 합친 팀은
+              자율1팀처럼 입력해주세요.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
-            <Label htmlFor="edit-managed-team-label">내부 팀 이름</Label>
+            <Label htmlFor="edit-managed-team-label">스터디명 / 연합 팀명</Label>
             <Input
               id="edit-managed-team-label"
               value={draftLabel}
