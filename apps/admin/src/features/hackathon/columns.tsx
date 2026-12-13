@@ -6,7 +6,6 @@ import { HACKATHON_STATUS_LABELS, type Hackathon } from "./types";
 
 const STATUS_BADGE_CLASS_NAMES: Record<Hackathon["status"], string> = {
   RECRUITING: "border-border-success bg-success-5 text-text-success",
-  TEAM_BUILDING: "border-border-primary bg-primary-5 text-text-primary",
   IN_PROGRESS: "border-border-danger bg-danger-5 text-text-danger",
   JUDGING: "border-border-warning bg-warning-5 text-text-warning",
   ENDED: "border-border-gray bg-surface-gray-subtler text-text-subtle",

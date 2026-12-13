@@ -111,16 +111,13 @@ export function HackathonView({
 
   const handleSubmitForm = async () => {
     const recruitStartsAt = toDateTimeAtStartOfDay(form.recruit_starts_at);
-    const recruitEndsAt = toDateTimeAtEndOfDay(form.team_building_starts_at);
-    const teamBuildingStartsAt = toDateTimeAtStartOfDay(
-      form.team_building_starts_at,
-    );
+    const recruitEndsAt = toDateTimeAtEndOfDay(form.recruit_ends_at);
     const startsAt = toLocalDateTime(form.starts_at);
     const durationHours = Number(form.duration_hours);
     const endsAt = addHoursToDateTime(form.starts_at, durationHours);
 
-    if (!recruitStartsAt || !teamBuildingStartsAt || !startsAt) {
-      setFormError("모집 시작/팀 구성 시작/해커톤 시작 일시를 입력해주세요.");
+    if (!recruitStartsAt || !recruitEndsAt || !startsAt) {
+      setFormError("모집 시작/마감일과 해커톤 시작 일시를 입력해주세요.");
       return;
     }
 
@@ -135,25 +132,25 @@ export function HackathonView({
     }
 
     const recruitStartsAtMs = toDateTimeMs(recruitStartsAt ?? "");
-    const teamBuildingStartsAtMs = toDateTimeMs(teamBuildingStartsAt ?? "");
+    const recruitEndsAtMs = toDateTimeMs(recruitEndsAt ?? "");
     const startsAtMs = toDateTimeMs(form.starts_at);
 
     if (
       recruitStartsAtMs === null ||
-      teamBuildingStartsAtMs === null ||
+      recruitEndsAtMs === null ||
       startsAtMs === null
     ) {
       setFormError("일시 형식을 확인해주세요.");
       return;
     }
 
-    if (recruitStartsAtMs >= teamBuildingStartsAtMs) {
-      setFormError("모집 시작은 팀 구성 시작보다 빨라야 합니다.");
+    if (recruitStartsAtMs >= recruitEndsAtMs) {
+      setFormError("모집 시작은 모집 마감보다 빨라야 합니다.");
       return;
     }
 
-    if (teamBuildingStartsAtMs >= startsAtMs) {
-      setFormError("팀 구성 시작은 해커톤 시작보다 빨라야 합니다.");
+    if (recruitEndsAtMs >= startsAtMs) {
+      setFormError("모집 마감은 해커톤 시작보다 빨라야 합니다.");
       return;
     }
 
@@ -167,8 +164,6 @@ export function HackathonView({
           location: form.location.trim() || undefined,
           recruit_starts_at: recruitStartsAt,
           recruit_ends_at: recruitEndsAt,
-          team_building_starts_at: teamBuildingStartsAt,
-          team_building_ends_at: startsAt,
           starts_at: startsAt,
           ends_at: endsAt,
         };
@@ -195,9 +190,7 @@ export function HackathonView({
           (heldYear !== activeSemester.act_year ||
             heldSemester !== activeSemester.act_semester)
         ) {
-          setFormError(
-            `해커톤은 현재 활동 학기 대회만 생성할 수 있습니다.`,
-          );
+          setFormError(`해커톤은 현재 활동 학기 대회만 생성할 수 있습니다.`);
           setSubmitting(false);
           return;
         }
@@ -215,8 +208,6 @@ export function HackathonView({
           location: form.location.trim() || undefined,
           recruit_starts_at: recruitStartsAt,
           recruit_ends_at: recruitEndsAt,
-          team_building_starts_at: teamBuildingStartsAt,
-          team_building_ends_at: startsAt,
           starts_at: startsAt,
           ends_at: endsAt,
         };
@@ -302,22 +293,15 @@ export function HackathonView({
       label: "참가자 모집 시작",
       value: formatDateOnlyLabel(form.recruit_starts_at),
     },
-    {
-      label: "팀 구성 시작",
-      value: formatDateOnlyLabel(form.team_building_starts_at),
-    },
     { label: "대회 시작", value: formatDateTimeLabel(form.starts_at) },
     {
       label: "참가자 모집 종료",
-      value: formatDateOnlyLabel(
-        toDateTimeAtEndOfDay(form.team_building_starts_at),
-      ),
+      value: formatDateOnlyLabel(form.recruit_ends_at),
     },
     {
-      label: "팀 구성 종료",
-      value: formatDateOnlyLabel(form.starts_at),
+      label: "대회 종료",
+      value: formatDateTimeLabel(calculatedHackathonEndsAt),
     },
-    { label: "대회 종료", value: formatDateTimeLabel(calculatedHackathonEndsAt) },
   ];
   return (
     <div className="space-y-6 p-4 sm:p-6 md:p-8">
@@ -487,19 +471,19 @@ export function HackathonView({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="team-start">
-                  팀 구성 시작{" "}
+                <Label htmlFor="recruit-end">
+                  모집 마감일{" "}
                   <span className="text-destructive" aria-hidden="true">
                     *
                   </span>
                 </Label>
                 <Input
-                  id="team-start"
+                  id="recruit-end"
                   type="date"
-                  value={toDateInputValue(form.team_building_starts_at)}
+                  value={toDateInputValue(form.recruit_ends_at)}
                   disabled={submitting}
                   onChange={(e) =>
-                    updateForm("team_building_starts_at", e.target.value)
+                    updateForm("recruit_ends_at", e.target.value)
                   }
                 />
               </div>

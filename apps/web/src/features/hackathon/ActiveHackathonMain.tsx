@@ -98,7 +98,7 @@ export function ActiveHackathonMain({
   >(null);
 
   const isRegistered = participant?.status === "REGISTERED";
-  const isTeamBuilding = stage === "TEAM_BUILDING";
+  const isTeamBuilding = false;
   const isJudging = stage === "JUDGING";
   const isLeader =
     !!myTeam && !!participant && myTeam.leader_id === participant.user_id;
@@ -117,8 +117,12 @@ export function ActiveHackathonMain({
   }, [myTeam, submissions, teams]);
 
   const criteriaForTeam = (team: Team) =>
-    criteria.filter((criterion) => criterion.competition_type === team.competition_type);
-  const evaluationCriteria = evaluationTarget ? criteriaForTeam(evaluationTarget) : [];
+    criteria.filter(
+      (criterion) => criterion.competition_type === team.competition_type,
+    );
+  const evaluationCriteria = evaluationTarget
+    ? criteriaForTeam(evaluationTarget)
+    : [];
 
   useEffect(() => {
     let ignore = false;
@@ -376,15 +380,15 @@ export function ActiveHackathonMain({
     setExistingEvaluation(null);
     const teamCriteria = criteriaForTeam(team);
     if (teamCriteria.length === 0) {
-      const typeLabel = team.competition_type === "IDEATHON" ? "아이디어톤" : "해커톤";
+      const typeLabel =
+        team.competition_type === "IDEATHON" ? "아이디어톤" : "해커톤";
       setLocalError(`${typeLabel} 평가 기준이 아직 등록되지 않았습니다.`);
       return;
     }
     setEvaluationScores(
-      Object.fromEntries(teamCriteria.map((c) => [c.criterion_id, ""])) as Record<
-        number,
-        string
-      >,
+      Object.fromEntries(
+        teamCriteria.map((c) => [c.criterion_id, ""]),
+      ) as Record<number, string>,
     );
 
     try {
@@ -455,24 +459,11 @@ export function ActiveHackathonMain({
             mySubmission={mySubmission}
             now={now}
             isLeader={isLeader}
-            joinRequests={joinRequests}
-            onEditTeam={openEditTeam}
-            onDisbandTeam={() =>
-              void runModalAction(() => onDisbandTeam(myTeam.hackathon_team_id))
-            }
-            onApproveJoinRequest={approveJoinRequest}
-            onRejectJoinRequest={rejectJoinRequest}
             onSubmit={openSubmission}
             submitting={submitting}
           />
         ) : (
-          <TeamRecruitingPanel
-            stage={stage}
-            isRegistered={isRegistered}
-            teams={teams}
-            onCreateTeam={openCreateTeam}
-            onJoinRequest={setJoinTarget}
-          />
+          <TeamRecruitingPanel />
         )}
 
         {isJudging && (
@@ -496,10 +487,6 @@ export function ActiveHackathonMain({
             공지
           </Heading>
           <Notice
-            title="팀 구성"
-            body="팀장은 가입 신청을 확인하고 승인할 수 있습니다."
-          />
-          <Notice
             title="제출"
             body="결과물 제출은 팀장만 가능하며 마감 전까지 수정할 수 있습니다."
           />
@@ -512,10 +499,6 @@ export function ActiveHackathonMain({
           <Heading size="xxs" className="text-text-basic mb-2">
             타임라인
           </Heading>
-          <InfoRow
-            label="팀 구성"
-            value={statusValue(stage, "TEAM_BUILDING")}
-          />
           <InfoRow label="개발" value={statusValue(stage, "IN_PROGRESS")} />
           <InfoRow label="평가" value={statusValue(stage, "JUDGING")} />
         </Panel>

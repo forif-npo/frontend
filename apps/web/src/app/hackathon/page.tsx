@@ -9,8 +9,8 @@ function detailCtaLabel(stage: MainStage): string {
   switch (stage) {
     case "RECRUITING":
       return "참가 신청하러 가기";
-    case "TEAM_BUILDING":
-      return "팀 구성하러 가기";
+    case "RECRUITMENT_CLOSED":
+      return "신청 내역 확인하기";
     case "IN_PROGRESS":
       return "진행 상황 보러 가기";
     case "JUDGING":

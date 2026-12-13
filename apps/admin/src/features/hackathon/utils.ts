@@ -1,6 +1,10 @@
 import { toDateTimeMs, toInputDateTime } from "@/utils/datetime";
 import type { HackathonStatus } from "@core/types/hackathon";
-import { HACKATHON_STATUS_FLOW, type Hackathon, type HackathonFormState } from "./types";
+import {
+  HACKATHON_STATUS_FLOW,
+  type Hackathon,
+  type HackathonFormState,
+} from "./types";
 
 export const EMPTY_FORM: HackathonFormState = {
   held_year: String(new Date().getFullYear()),
@@ -10,8 +14,6 @@ export const EMPTY_FORM: HackathonFormState = {
   location: "",
   recruit_starts_at: "",
   recruit_ends_at: "",
-  team_building_starts_at: "",
-  team_building_ends_at: "",
   starts_at: "",
   ends_at: "",
   duration_hours: "8",
@@ -53,13 +55,6 @@ export const ACTION_VISIBILITY: Record<
   Record<RowAction, boolean>
 > = {
   RECRUITING: {
-    manage: true,
-    edit: true,
-    status: true,
-    submissions: false,
-    delete: true,
-  },
-  TEAM_BUILDING: {
     manage: true,
     edit: true,
     status: true,
@@ -137,11 +132,7 @@ export function toFormState(hackathon: Hackathon): HackathonFormState {
     description: hackathon.description ?? "",
     location: hackathon.location ?? "",
     recruit_starts_at: toDateInputValue(hackathon.recruit_starts_at),
-    recruit_ends_at: toInputDateTime(hackathon.recruit_ends_at),
-    team_building_starts_at: toDateInputValue(
-      hackathon.team_building_starts_at,
-    ),
-    team_building_ends_at: toInputDateTime(hackathon.team_building_ends_at),
+    recruit_ends_at: toDateInputValue(hackathon.recruit_ends_at),
     starts_at: startsAt,
     ends_at: endsAt,
     duration_hours: calculateDurationHours(startsAt, endsAt),

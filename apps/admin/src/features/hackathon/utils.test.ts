@@ -61,7 +61,7 @@ describe("hackathon form rules", () => {
   });
 
   it("allows only the configured next hackathon status", () => {
-    expect(getNextStatus("RECRUITING")).toBe("TEAM_BUILDING");
+    expect(getNextStatus("RECRUITING")).toBe("IN_PROGRESS");
     expect(getNextStatus("ENDED")).toBeUndefined();
   });
 });
