@@ -41,103 +41,16 @@ export function RecruitingMain({
 
   return (
     <>
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_320px]">
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(360px,420px)]">
         <Panel>
-          <div className="mb-4">
-            <Heading size="xxs" className="text-text-basic mb-2">
-              참가 신청
-            </Heading>
-            <h2 className="text-heading-s-mobile sm:text-heading-s text-text-basic font-bold">
-              현재 학기 활동 부원이라면 누구나 신청할 수 있습니다
-            </h2>
-          </div>
+          <Heading size="xxs" className="text-text-basic mb-2">
+            참가 안내
+          </Heading>
           {hackathon.description?.trim() && (
             <div className="text-text-subtle mt-2">
               <MarkdownContent content={hackathon.description.trim()} />
             </div>
           )}
-          {isRegistered ? (
-            <div className="bg-surface-gray-subtler rounded-2 mt-5 p-4">
-              <p className="text-text-basic text-label-s font-bold">
-                신청 내용
-              </p>
-              <p className="text-text-subtle text-body-s mt-1">
-                {participant?.competition_type === "IDEATHON"
-                  ? "아이디어톤"
-                  : "해커톤"}
-                {participant?.independent_team
-                  ? " · 별도 팀 참가"
-                  : " · 소속 스터디 참가"}
-              </p>
-              {participant?.preferred_teammates && (
-                <p className="text-text-subtle text-body-s mt-2 whitespace-pre-wrap">
-                  {participant.preferred_teammates}
-                </p>
-              )}
-            </div>
-          ) : (
-            <div className="mt-5 space-y-5">
-              <SelectBox
-                id="hackathon-competition-type"
-                title="대회 유형"
-                value={competitionType}
-                options={[
-                  { value: "HACKATHON", label: "해커톤" },
-                  { value: "IDEATHON", label: "아이디어톤" },
-                ]}
-                placeholder="대회 유형을 선택하세요"
-                onChange={(value) =>
-                  setCompetitionType(value as CompetitionType)
-                }
-                required
-              />
-              <Checkbox
-                id="hackathon-independent-team"
-                label="소속 스터디가 아닌 별도 팀으로 참가"
-                checked={independentTeam}
-                onChange={setIndependentTeam}
-              />
-              {independentTeam && (
-                <TextArea
-                  id="hackathon-preferred-teammates"
-                  title="같이 하고 싶은 사람"
-                  description="희망하는 팀원을 구체적으로 적어주세요. 최종 팀 편성은 운영진이 진행합니다."
-                  value={preferredTeammates}
-                  onChange={(event) =>
-                    setPreferredTeammates(event.target.value)
-                  }
-                  placeholder="예: 김포립, 이하니와 함께 하고 싶어요."
-                  required
-                  maxLength={500}
-                />
-              )}
-            </div>
-          )}
-          <div className="mt-6 flex flex-wrap gap-3">
-            {isRegistered ? (
-              <>
-                <Button variant="secondary" size="medium" disabled>
-                  신청 완료
-                </Button>
-                <Button
-                  variant="tertiary"
-                  size="medium"
-                  onClick={() => setIsCancelConfirmOpen(true)}
-                >
-                  신청 취소
-                </Button>
-              </>
-            ) : (
-              <Button
-                variant="primary"
-                size="medium"
-                disabled={!canSubmit}
-                onClick={() => setIsRegisterConfirmOpen(true)}
-              >
-                참가 신청
-              </Button>
-            )}
-          </div>
         </Panel>
 
         <Panel>
@@ -160,6 +73,93 @@ export function RecruitingMain({
             label="참가 상태"
             value={isRegistered ? "신청 완료" : "신청 가능"}
           />
+          <div className="mt-5 border-t border-divider-gray-light pt-5">
+            <Heading size="xxs" className="text-text-basic mb-4">
+              참가 신청
+            </Heading>
+            {isRegistered ? (
+              <div className="bg-surface-gray-subtler rounded-2 p-4">
+                <p className="text-text-basic text-label-s font-bold">
+                  신청 내용
+                </p>
+                <p className="text-text-subtle text-body-s mt-1">
+                  {participant?.competition_type === "IDEATHON"
+                    ? "아이디어톤"
+                    : "해커톤"}
+                  {participant?.independent_team
+                    ? " · 별도 팀 참가"
+                    : " · 소속 스터디 참가"}
+                </p>
+                {participant?.preferred_teammates && (
+                  <p className="text-text-subtle text-body-s mt-2 whitespace-pre-wrap">
+                    {participant.preferred_teammates}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-5">
+                <SelectBox
+                  id="hackathon-competition-type"
+                  title="대회 유형"
+                  value={competitionType}
+                  options={[
+                    { value: "HACKATHON", label: "해커톤" },
+                    { value: "IDEATHON", label: "아이디어톤" },
+                  ]}
+                  placeholder="대회 유형을 선택하세요"
+                  onChange={(value) =>
+                    setCompetitionType(value as CompetitionType)
+                  }
+                  required
+                />
+                <Checkbox
+                  id="hackathon-independent-team"
+                  label="소속 스터디가 아닌 별도 팀으로 참가"
+                  checked={independentTeam}
+                  onChange={setIndependentTeam}
+                />
+                {independentTeam && (
+                  <TextArea
+                    id="hackathon-preferred-teammates"
+                    title="같이 하고 싶은 사람"
+                    description="희망하는 팀원을 구체적으로 적어주세요. 최종 팀 편성은 운영진이 진행합니다."
+                    value={preferredTeammates}
+                    onChange={(event) =>
+                      setPreferredTeammates(event.target.value)
+                    }
+                    placeholder="예: 김포립, 이하니와 함께 하고 싶어요."
+                    required
+                    maxLength={500}
+                  />
+                )}
+              </div>
+            )}
+            <div className="mt-5 flex flex-wrap gap-3">
+              {isRegistered ? (
+                <>
+                  <Button variant="secondary" size="medium" disabled>
+                    신청 완료
+                  </Button>
+                  <Button
+                    variant="tertiary"
+                    size="medium"
+                    onClick={() => setIsCancelConfirmOpen(true)}
+                  >
+                    신청 취소
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  variant="primary"
+                  size="medium"
+                  disabled={!canSubmit}
+                  onClick={() => setIsRegisterConfirmOpen(true)}
+                >
+                  참가 신청
+                </Button>
+              )}
+            </div>
+          </div>
         </Panel>
       </section>
       <ActionConfirmModal
