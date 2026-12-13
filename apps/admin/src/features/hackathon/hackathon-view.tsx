@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { addHoursToDateTime, formatDateTimeLabel, toDateTimeMs, toLocalDateTime } from "@/utils/datetime";
+import { toDateTimeMs, toLocalDateTime } from "@/utils/datetime";
 import type { Semester } from "@core/api/semester";
 import { handleApiError } from "@core/utils/api-client";
 import { getObjectParticle } from "@core/utils/korean-particle";
@@ -28,11 +28,6 @@ import { ACTION_VISIBILITY, EMPTY_FORM, filterHackathons, getNextStatus, toDateI
 interface HackathonViewProps {
   initialData: Hackathon[];
   activeSemester?: Semester;
-}
-
-function formatDateOnlyLabel(value?: string) {
-  if (!value) return "-";
-  return value.split("T")[0]?.replaceAll("-", ". ") ?? "-";
 }
 
 export function HackathonView({
@@ -113,32 +108,25 @@ export function HackathonView({
     const recruitStartsAt = toDateTimeAtStartOfDay(form.recruit_starts_at);
     const recruitEndsAt = toDateTimeAtEndOfDay(form.recruit_ends_at);
     const startsAt = toLocalDateTime(form.starts_at);
-    const durationHours = Number(form.duration_hours);
-    const endsAt = addHoursToDateTime(form.starts_at, durationHours);
+    const endsAt = toLocalDateTime(form.ends_at);
 
-    if (!recruitStartsAt || !recruitEndsAt || !startsAt) {
-      setFormError("모집 시작/마감일과 해커톤 시작 일시를 입력해주세요.");
-      return;
-    }
-
-    if (
-      !Number.isFinite(durationHours) ||
-      durationHours < 1 ||
-      !Number.isInteger(durationHours * 2) ||
-      !endsAt
-    ) {
-      setFormError("진행 시간은 1시간 이상의 0.5시간 단위로 입력해주세요.");
+    if (!recruitStartsAt || !recruitEndsAt || !startsAt || !endsAt) {
+      setFormError(
+        "모집 시작/마감일과 대회 시작/종료 일시를 입력해주세요.",
+      );
       return;
     }
 
     const recruitStartsAtMs = toDateTimeMs(recruitStartsAt ?? "");
     const recruitEndsAtMs = toDateTimeMs(recruitEndsAt ?? "");
-    const startsAtMs = toDateTimeMs(form.starts_at);
+    const startsAtMs = toDateTimeMs(startsAt);
+    const endsAtMs = toDateTimeMs(endsAt);
 
     if (
       recruitStartsAtMs === null ||
       recruitEndsAtMs === null ||
-      startsAtMs === null
+      startsAtMs === null ||
+      endsAtMs === null
     ) {
       setFormError("일시 형식을 확인해주세요.");
       return;
@@ -150,7 +138,12 @@ export function HackathonView({
     }
 
     if (recruitEndsAtMs >= startsAtMs) {
-      setFormError("모집 마감은 해커톤 시작보다 빨라야 합니다.");
+      setFormError("모집 마감은 대회 시작 일시보다 빨라야 합니다.");
+      return;
+    }
+
+    if (endsAtMs <= startsAtMs) {
+      setFormError("대회 종료 일시는 대회 시작 일시보다 늦어야 합니다.");
       return;
     }
 
@@ -282,27 +275,6 @@ export function HackathonView({
   };
 
   const submittedCount = submissionStatuses.filter((s) => s.submitted).length;
-  const formDurationHours = Number(form.duration_hours);
-  const calculatedHackathonEndsAt =
-    Number.isFinite(formDurationHours) && formDurationHours > 0
-      ? addHoursToDateTime(form.starts_at, formDurationHours)
-      : undefined;
-
-  const scheduleSummary = [
-    {
-      label: "참가자 모집 시작",
-      value: formatDateOnlyLabel(form.recruit_starts_at),
-    },
-    { label: "대회 시작", value: formatDateTimeLabel(form.starts_at) },
-    {
-      label: "참가자 모집 종료",
-      value: formatDateOnlyLabel(form.recruit_ends_at),
-    },
-    {
-      label: "대회 종료",
-      value: formatDateTimeLabel(calculatedHackathonEndsAt),
-    },
-  ];
   return (
     <div className="space-y-6 p-4 sm:p-6 md:p-8">
       <PageHeader
@@ -489,7 +461,7 @@ export function HackathonView({
               </div>
               <div className="space-y-2">
                 <Label htmlFor="starts-at">
-                  시작 일시{" "}
+                  대회 시작 일시{" "}
                   <span className="text-destructive" aria-hidden="true">
                     *
                   </span>
@@ -503,40 +475,19 @@ export function HackathonView({
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="duration-hours">
-                  진행 시간{" "}
+                <Label htmlFor="ends-at">
+                  대회 종료 일시{" "}
                   <span className="text-destructive" aria-hidden="true">
                     *
                   </span>
                 </Label>
-                <div className="relative">
-                  <Input
-                    id="duration-hours"
-                    type="number"
-                    min={1}
-                    step={0.5}
-                    className="pr-12"
-                    value={form.duration_hours}
-                    disabled={submitting}
-                    onChange={(e) =>
-                      updateForm("duration_hours", e.target.value)
-                    }
-                  />
-                  <span className="text-muted-foreground pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm">
-                    시간
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-muted/40 rounded-md border p-4">
-              <div className="grid gap-3 text-sm md:grid-cols-3">
-                {scheduleSummary.map(({ label, value }) => (
-                  <div key={label} className="space-y-1">
-                    <p className="text-muted-foreground">{label}</p>
-                    <p className="font-medium">{value}</p>
-                  </div>
-                ))}
+                <Input
+                  id="ends-at"
+                  type="datetime-local"
+                  value={form.ends_at}
+                  disabled={submitting}
+                  onChange={(e) => updateForm("ends_at", e.target.value)}
+                />
               </div>
             </div>
 

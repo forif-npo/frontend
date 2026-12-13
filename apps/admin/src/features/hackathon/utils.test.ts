@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
 import type { Hackathon } from "./types";
-import { calculateDurationHours, filterHackathons, getNextStatus, toPresentationDownloadUrl } from "./utils";
+import { filterHackathons, getNextStatus, toPresentationDownloadUrl } from "./utils";
 
 const hackathons: Hackathon[] = [
   {
@@ -50,16 +50,6 @@ describe("filterHackathons", () => {
 });
 
 describe("hackathon form rules", () => {
-  it("calculates an editable duration only for a valid positive time range", () => {
-    expect(calculateDurationHours("2026-05-01T10:00", "2026-05-01T18:30")).toBe(
-      "8.5",
-    );
-    expect(calculateDurationHours("2026-05-01T10:00", "2026-05-01T10:00")).toBe(
-      "8",
-    );
-    expect(calculateDurationHours("invalid", "2026-05-01T18:00")).toBe("8");
-  });
-
   it("allows only the configured next hackathon status", () => {
     expect(getNextStatus("RECRUITING")).toBe("IN_PROGRESS");
     expect(getNextStatus("ENDED")).toBeUndefined();

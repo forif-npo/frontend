@@ -1,10 +1,6 @@
-import { toDateTimeMs, toInputDateTime } from "@/utils/datetime";
+import { toInputDateTime } from "@/utils/datetime";
 import type { HackathonStatus } from "@core/types/hackathon";
-import {
-  HACKATHON_STATUS_FLOW,
-  type Hackathon,
-  type HackathonFormState,
-} from "./types";
+import { HACKATHON_STATUS_FLOW, type Hackathon, type HackathonFormState } from "./types";
 
 export const EMPTY_FORM: HackathonFormState = {
   held_year: String(new Date().getFullYear()),
@@ -16,7 +12,6 @@ export const EMPTY_FORM: HackathonFormState = {
   recruit_ends_at: "",
   starts_at: "",
   ends_at: "",
-  duration_hours: "8",
 };
 
 /** 날짜 입력값을 서버 LocalDateTime의 시작 시각으로 변환한다. */
@@ -84,20 +79,6 @@ export const ACTION_VISIBILITY: Record<
   },
 };
 
-/** 시작/종료 일시로부터 진행 시간(시간 단위)을 계산한다. */
-export function calculateDurationHours(startsAt?: string, endsAt?: string) {
-  if (!startsAt || !endsAt) return EMPTY_FORM.duration_hours;
-
-  const startsAtMs = toDateTimeMs(startsAt);
-  const endsAtMs = toDateTimeMs(endsAt);
-  if (startsAtMs === null || endsAtMs === null || endsAtMs <= startsAtMs) {
-    return EMPTY_FORM.duration_hours;
-  }
-
-  const hours = (endsAtMs - startsAtMs) / (1000 * 60 * 60);
-  return Number.isInteger(hours) ? String(hours) : hours.toFixed(1);
-}
-
 /** 다음 진행 상태를 반환한다. (마지막 상태면 undefined) */
 export function getNextStatus(status: HackathonStatus) {
   const index = HACKATHON_STATUS_FLOW.indexOf(status);
@@ -122,9 +103,6 @@ export function toPresentationDownloadUrl(fileUrl?: string | null) {
 
 /** 해커톤 데이터를 폼 상태로 변환한다. */
 export function toFormState(hackathon: Hackathon): HackathonFormState {
-  const startsAt = toInputDateTime(hackathon.starts_at);
-  const endsAt = toInputDateTime(hackathon.ends_at);
-
   return {
     held_year: String(hackathon.held_year),
     held_semester: String(hackathon.held_semester),
@@ -133,8 +111,7 @@ export function toFormState(hackathon: Hackathon): HackathonFormState {
     location: hackathon.location ?? "",
     recruit_starts_at: toDateInputValue(hackathon.recruit_starts_at),
     recruit_ends_at: toDateInputValue(hackathon.recruit_ends_at),
-    starts_at: startsAt,
-    ends_at: endsAt,
-    duration_hours: calculateDurationHours(startsAt, endsAt),
+    starts_at: toInputDateTime(hackathon.starts_at),
+    ends_at: toInputDateTime(hackathon.ends_at),
   };
 }

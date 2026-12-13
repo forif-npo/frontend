@@ -26,5 +26,4 @@ export interface HackathonFormState {
   recruit_ends_at: string;
   starts_at: string;
   ends_at: string;
-  duration_hours: string;
 }
