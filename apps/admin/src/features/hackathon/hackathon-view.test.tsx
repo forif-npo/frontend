@@ -110,11 +110,14 @@ function fillEventDates() {
   fireEvent.change(screen.getByLabelText("모집 시작 *"), {
     target: { value: "2027-01-01" },
   });
-  fireEvent.change(screen.getByLabelText("팀 구성 시작 *"), {
+  fireEvent.change(screen.getByLabelText("모집 마감일 *"), {
     target: { value: "2027-01-02" },
   });
-  fireEvent.change(screen.getByLabelText("시작 일시 *"), {
+  fireEvent.change(screen.getByLabelText("대회 시작 일시 *"), {
     target: { value: "2027-01-03T10:00" },
+  });
+  fireEvent.change(screen.getByLabelText("대회 종료 일시 *"), {
+    target: { value: "2027-01-03T18:00" },
   });
 }
 
@@ -123,17 +126,17 @@ describe("HackathonView form validation", () => {
     mockedCreateHackathon.mockReset();
   });
 
-  it("rejects a duration below the one-hour minimum", () => {
+  it("rejects an end time that is not after the start time", () => {
     renderCreateForm();
     fillEventDates();
-    fireEvent.change(screen.getByLabelText("진행 시간 *"), {
-      target: { value: "0.5" },
+    fireEvent.change(screen.getByLabelText("대회 종료 일시 *"), {
+      target: { value: "2027-01-03T09:00" },
     });
 
     fireEvent.click(screen.getByRole("button", { name: "생성" }));
 
     expect(screen.getByRole("alert").textContent).toBe(
-      "진행 시간은 1시간 이상의 0.5시간 단위로 입력해주세요.",
+      "대회 종료 일시는 대회 시작 일시보다 늦어야 합니다.",
     );
     expect(createHackathon).not.toHaveBeenCalled();
   });

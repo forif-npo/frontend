@@ -117,7 +117,6 @@ export function ReferenceFields({ form }: ReferenceFieldsProps) {
           onClick={addReference}
           className="text-text-primary flex h-6 w-6 items-center justify-center"
           aria-label="참고자료 추가"
-          title="참고자료 추가"
         >
           <CirclePlus className="h-4 w-4" />
         </button>
@@ -210,7 +209,6 @@ export function ReferenceFields({ form }: ReferenceFieldsProps) {
                   onClick={() => removeReference(index)}
                   className="text-text-danger mt-2 flex h-6 w-6 shrink-0 items-center justify-center"
                   aria-label="참고자료 삭제"
-                  title="참고자료 삭제"
                 >
                   <CircleMinus className="h-4 w-4" />
                 </button>

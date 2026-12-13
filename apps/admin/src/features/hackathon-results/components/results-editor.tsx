@@ -2,7 +2,7 @@
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import type { Team } from "@core/types/hackathon";
+import type { AdminTeam } from "@core/types/hackathon";
 import { AlertTriangle, Download, Plus, Presentation, Save, Trash2, Upload } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "@/components/ui/Toast";
@@ -17,7 +17,7 @@ import { ResultRow } from "./result-row";
 interface ResultsEditorProps {
   hackathonId: number;
   eventTitle: string;
-  teams: Team[];
+  teams: AdminTeam[];
 }
 
 function computeWarnings(results: AwardResult[]): string[] {

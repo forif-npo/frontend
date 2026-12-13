@@ -55,7 +55,6 @@ export function EvaluationPanel({
                   variant={isEvaluated ? "secondary" : "primary"}
                   size="x-small"
                   disabled={isEvaluated || !hasCriteria}
-                  title={!hasCriteria ? `${typeLabel} 평가 기준이 아직 등록되지 않았습니다.` : undefined}
                   onClick={() => onEvaluate(team)}
                 >
                   {isEvaluated ? "평가 완료" : hasCriteria ? "평가하기" : "기준 미등록"}

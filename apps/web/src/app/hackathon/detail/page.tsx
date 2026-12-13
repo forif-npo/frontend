@@ -9,6 +9,8 @@ import { Badge, Body, Heading, InlineErrorState, Link } from "@ui/components/ser
 import { Button } from "@ui/components/client";
 import { PageHeader } from "@/components/PageHeader";
 import type { CreateTeamRequest, EvaluationScore, SubmissionRequest, UpdateTeamRequest } from "@core/types/hackathon";
+import type { RegisterParticipantRequest } from "@core/types/hackathon";
+import { WaitingStartMain } from "@/features/hackathon/WaitingStartMain";
 
 export default function HackathonDetailPage() {
   const {
@@ -64,9 +66,12 @@ export default function HackathonDetailPage() {
     [refetch],
   );
 
-  const handleRegister = useCallback(async () => {
-    await runAction(registerParticipant);
-  }, [registerParticipant, runAction]);
+  const handleRegister = useCallback(
+    async (request: RegisterParticipantRequest) => {
+      await runAction(() => registerParticipant(request));
+    },
+    [registerParticipant, runAction],
+  );
 
   const handleCancelRegistration = useCallback(async () => {
     await runAction(cancelParticipant);
@@ -188,8 +193,16 @@ export default function HackathonDetailPage() {
         description="참가 신청부터 팀 구성, 프로젝트 제출과 심사까지 해커톤의 모든 과정을 확인하세요."
         titleAddon={
           <Badge
-            label={statusLabel[hackathon.status]}
-            variant={statusBadgeVariant[hackathon.status]}
+            label={
+              stage === "RECRUITMENT_CLOSED"
+                ? "모집 마감"
+                : statusLabel[hackathon.status]
+            }
+            variant={
+              stage === "RECRUITMENT_CLOSED"
+                ? "primary"
+                : statusBadgeVariant[hackathon.status]
+            }
             appearance="solid-pastel"
             size="small"
           />
@@ -210,11 +223,18 @@ export default function HackathonDetailPage() {
           onRegister={handleRegister}
           onCancelRegistration={handleCancelRegistration}
           isRegistered={participant?.status === "REGISTERED"}
+          participant={participant}
         />
       )}
-      {(stage === "TEAM_BUILDING" ||
-        stage === "IN_PROGRESS" ||
-        stage === "JUDGING") && (
+      {stage === "RECRUITMENT_CLOSED" && (
+        <WaitingStartMain
+          hackathon={hackathon}
+          participant={
+            participant?.status === "REGISTERED" ? participant : null
+          }
+        />
+      )}
+      {(stage === "IN_PROGRESS" || stage === "JUDGING") && (
         <ActiveHackathonMain
           hackathon={hackathon}
           stage={stage}

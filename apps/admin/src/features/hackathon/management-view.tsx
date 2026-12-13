@@ -5,20 +5,21 @@ import { PageHeader } from "@/components/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ResultsEditor } from "@/features/hackathon-results/components/results-editor";
 import { handleApiError } from "@core/utils/api-client";
-import type { Award, AwardRequest, Criterion, CriterionRequest, EvaluationScore, EvaluationSummary, Hackathon, Participant, Team } from "@core/types/hackathon";
+import type { AdminTeam, Award, AwardRequest, Criterion, CriterionRequest, EvaluationScore, EvaluationSummary, Hackathon, Participant } from "@core/types/hackathon";
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { createAward, createCriterion, deleteAward, deleteCriterion, deleteTeam, fetchCriteria, fetchHackathonsBySemester, submitTeamEvaluation, updateAward, updateCriterion } from "./api";
+import { createAward, createCriterion, createManagedTeam, deleteAward, deleteCriterion, deleteTeam, fetchCriteria, fetchHackathonsBySemester, setManagedTeamMembers, submitTeamEvaluation, updateAward, updateCriterion, updateManagedTeamLabel, updateTeamConfirmation } from "./api";
 import { AwardDialog, ConfirmDeleteDialog, CriterionDialog, ScoringDialog } from "./management/dialogs";
-import { AwardsTab, CriteriaTab, EvaluationTab, ParticipantsTab, TeamsTab } from "./management/tabs";
+import { AwardsTab, CriteriaTab, EvaluationTab, ParticipantsTab } from "./management/tabs";
+import { TeamManagementTab } from "./team-management-tab";
 import { EMPTY_AWARD, EMPTY_CRITERION, type AwardForm, type CriterionForm } from "./management/types";
 
 interface ManagementViewProps {
   hackathon: Hackathon;
   criteria: Criterion[];
   summary: EvaluationSummary[];
-  teams: Team[];
+  teams: AdminTeam[];
   awards: Award[];
   participants: Participant[];
 }
@@ -49,7 +50,7 @@ export function ManagementView({
     useState<Criterion | null>(null);
 
   // ── 심사 ──
-  const [scoringTeam, setScoringTeam] = useState<Team | null>(null);
+  const [scoringTeam, setScoringTeam] = useState<AdminTeam | null>(null);
   const [scores, setScores] = useState<Record<number, string>>({});
   const [scoringError, setScoringError] = useState<string | null>(null);
 
@@ -63,12 +64,14 @@ export function ManagementView({
   );
 
   // ── 팀 ──
-  const [teamDeleteTarget, setTeamDeleteTarget] = useState<Team | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
 
   const scoringCriteria = scoringTeam
-    ? criteria.filter((criterion) => criterion.competition_type === scoringTeam.competition_type)
+    ? criteria.filter(
+        (criterion) =>
+          criterion.competition_type === scoringTeam.competition_type,
+      )
     : [];
 
   /* ── 평가 기준 핸들러 ── */
@@ -78,7 +81,9 @@ export function ManagementView({
     setCriterionForm({
       ...EMPTY_CRITERION,
       display_order: String(
-        criteria.filter((item) => item.competition_type === EMPTY_CRITERION.competition_type).length + 1,
+        criteria.filter(
+          (item) => item.competition_type === EMPTY_CRITERION.competition_type,
+        ).length + 1,
       ),
     });
     setCriterionOpen(true);
@@ -106,7 +111,10 @@ export function ManagementView({
       setCriterionError("평가 기준명을 입력해주세요.");
       return;
     }
-    if (criterionForm.max_score && (!Number.isInteger(maxScore) || maxScore < 1)) {
+    if (
+      criterionForm.max_score &&
+      (!Number.isInteger(maxScore) || maxScore < 1)
+    ) {
       setCriterionError("만점은 1 이상의 정수로 입력해주세요.");
       return;
     }
@@ -136,7 +144,11 @@ export function ManagementView({
         await createCriterion(hackathonId, body);
       }
       setCriterionOpen(false);
-      toast.success(editingCriterion ? "평가 기준을 수정했습니다." : "평가 기준을 추가했습니다.");
+      toast.success(
+        editingCriterion
+          ? "평가 기준을 수정했습니다."
+          : "평가 기준을 추가했습니다.",
+      );
       router.refresh();
     } catch (error) {
       toast.inlineError(await handleApiError(error));
@@ -146,9 +158,10 @@ export function ManagementView({
   };
 
   const importPreviousSemesterCriteria = async () => {
-    const previousYear = hackathon.held_semester === 1
-      ? hackathon.held_year - 1
-      : hackathon.held_year;
+    const previousYear =
+      hackathon.held_semester === 1
+        ? hackathon.held_year - 1
+        : hackathon.held_year;
     const previousSemester = hackathon.held_semester === 1 ? 2 : 1;
     let importedCount = 0;
     // 처리 중 버튼이 비활성화되어 포커스를 잃으므로 오류 위치 기준을 미리 잡아 둔다.
@@ -156,25 +169,44 @@ export function ManagementView({
 
     try {
       setSubmitting(true);
-      const previousHackathons = await fetchHackathonsBySemester(previousYear, previousSemester);
+      const previousHackathons = await fetchHackathonsBySemester(
+        previousYear,
+        previousSemester,
+      );
       const previousHackathon = previousHackathons[0];
       if (!previousHackathon) {
         toast.inlineError("직전 학기 대회를 찾을 수 없습니다.", { anchor });
         return;
       }
 
-      const previousCriteria = await fetchCriteria(previousHackathon.hackathon_id);
+      const previousCriteria = await fetchCriteria(
+        previousHackathon.hackathon_id,
+      );
       if (previousCriteria.length === 0) {
-        toast.inlineError("직전 학기에 등록된 평가 기준이 없습니다.", { anchor });
+        toast.inlineError("직전 학기에 등록된 평가 기준이 없습니다.", {
+          anchor,
+        });
         return;
       }
 
       const existingKeys = new Set(
-        criteria.map((criterion) => `${criterion.competition_type}:${criterion.name}`),
+        criteria.map(
+          (criterion) => `${criterion.competition_type}:${criterion.name}`,
+        ),
       );
       const nextOrder = {
-        HACKATHON: Math.max(0, ...criteria.filter((item) => item.competition_type === "HACKATHON").map((item) => item.display_order)),
-        IDEATHON: Math.max(0, ...criteria.filter((item) => item.competition_type === "IDEATHON").map((item) => item.display_order)),
+        HACKATHON: Math.max(
+          0,
+          ...criteria
+            .filter((item) => item.competition_type === "HACKATHON")
+            .map((item) => item.display_order),
+        ),
+        IDEATHON: Math.max(
+          0,
+          ...criteria
+            .filter((item) => item.competition_type === "IDEATHON")
+            .map((item) => item.display_order),
+        ),
       };
 
       for (const criterion of previousCriteria) {
@@ -225,15 +257,16 @@ export function ManagementView({
   };
 
   /* ── 심사 핸들러 ── */
-  const openScoring = (team: Team) => {
+  const openScoring = (team: AdminTeam) => {
     setScoringError(null);
     setScoringTeam(team);
-    const teamCriteria = criteria.filter((criterion) => criterion.competition_type === team.competition_type);
+    const teamCriteria = criteria.filter(
+      (criterion) => criterion.competition_type === team.competition_type,
+    );
     setScores(
-      Object.fromEntries(teamCriteria.map((c) => [c.criterion_id, ""])) as Record<
-        number,
-        string
-      >,
+      Object.fromEntries(
+        teamCriteria.map((c) => [c.criterion_id, ""]),
+      ) as Record<number, string>,
     );
   };
 
@@ -251,7 +284,11 @@ export function ManagementView({
         setScoringError(`'${criterion.name}' 점수를 입력해주세요.`);
         return;
       }
-      if (!Number.isInteger(value) || value < 1 || value > criterion.max_score) {
+      if (
+        !Number.isInteger(value) ||
+        value < 1 ||
+        value > criterion.max_score
+      ) {
         setScoringError(
           `'${criterion.name}' 점수는 1~${criterion.max_score} 사이의 정수여야 합니다.`,
         );
@@ -312,7 +349,10 @@ export function ManagementView({
       return;
     }
     const awardRank = Number(awardForm.award_rank);
-    if (awardForm.award_rank && (!Number.isInteger(awardRank) || awardRank < 1)) {
+    if (
+      awardForm.award_rank &&
+      (!Number.isInteger(awardRank) || awardRank < 1)
+    ) {
       setAwardError("순위는 1 이상의 정수로 입력해주세요.");
       return;
     }
@@ -331,7 +371,11 @@ export function ManagementView({
         await createAward(hackathonId, body);
       }
       setAwardOpen(false);
-      toast.success(editingAward ? "수상 내역을 수정했습니다." : "수상 내역을 등록했습니다.");
+      toast.success(
+        editingAward
+          ? "수상 내역을 수정했습니다."
+          : "수상 내역을 등록했습니다.",
+      );
       router.refresh();
     } catch (error) {
       toast.inlineError(await handleApiError(error));
@@ -355,19 +399,17 @@ export function ManagementView({
     }
   };
 
-  /* ── 팀 핸들러 ── */
-  const confirmDeleteTeam = async () => {
-    if (!teamDeleteTarget) return;
+  const runTeamOperation = async (
+    action: () => Promise<unknown>,
+    message: string,
+  ) => {
     try {
-      setSubmitting(true);
-      await deleteTeam(hackathonId, teamDeleteTarget.hackathon_team_id);
-      setTeamDeleteTarget(null);
-      toast.success("팀을 삭제했습니다.");
+      await action();
+      toast.success(message);
       router.refresh();
     } catch (error) {
       toast.inlineError(await handleApiError(error));
-    } finally {
-      setSubmitting(false);
+      throw error;
     }
   };
 
@@ -383,7 +425,6 @@ export function ManagementView({
             size="icon"
             className="size-11"
             aria-label="해커톤 목록으로 돌아가기"
-            title="해커톤 목록으로 돌아가기"
             onClick={() => router.push("/hackathon")}
           >
             <ArrowLeft className="size-5" />
@@ -402,18 +443,67 @@ export function ManagementView({
         </TabsList>
 
         <TabsContent value="participants" className="space-y-4 pt-4">
-          <ParticipantsTab participants={participants} />
+          <ParticipantsTab participants={participants} teams={teams} />
         </TabsContent>
 
         <TabsContent value="teams" className="space-y-4 pt-4">
-          <TeamsTab teams={teams} onDeleteTeam={setTeamDeleteTarget} />
+          <TeamManagementTab
+            teams={teams}
+            participants={participants}
+            editable={
+              hackathon.status !== "ENDED" &&
+              Date.now() < new Date(hackathon.starts_at).getTime()
+            }
+            onCreate={(label, competitionType, userIds, leaderId) =>
+              runTeamOperation(
+                () =>
+                  createManagedTeam(hackathonId, {
+                    management_label: label,
+                    competition_type: competitionType,
+                    user_ids: userIds,
+                    leader_id: leaderId,
+                  }),
+                "팀과 팀원을 만들었습니다.",
+              )
+            }
+            onRename={(teamId, label) =>
+              runTeamOperation(
+                () => updateManagedTeamLabel(hackathonId, teamId, label),
+                "팀 이름을 수정했습니다.",
+              )
+            }
+            onSetMembers={(teamId, userIds, leaderId) =>
+              runTeamOperation(
+                () =>
+                  setManagedTeamMembers(hackathonId, teamId, {
+                    user_ids: userIds,
+                    leader_id: leaderId,
+                  }),
+                "팀원을 편성했습니다.",
+              )
+            }
+            onConfirm={(teamId, confirmed) =>
+              runTeamOperation(
+                () => updateTeamConfirmation(hackathonId, teamId, confirmed),
+                confirmed ? "팀을 확정했습니다." : "팀 확정을 취소했습니다.",
+              )
+            }
+            onDelete={(teamId) =>
+              runTeamOperation(
+                () => deleteTeam(hackathonId, teamId),
+                "팀을 삭제했습니다.",
+              )
+            }
+          />
         </TabsContent>
 
         <TabsContent value="criteria" className="space-y-4 pt-4">
           <CriteriaTab
             criteria={criteria}
             onCreate={openCreateCriterion}
-            onImportPreviousSemester={() => void importPreviousSemesterCriteria()}
+            onImportPreviousSemester={() =>
+              void importPreviousSemesterCriteria()
+            }
             importing={submitting}
             onEdit={openEditCriterion}
             onDelete={setCriterionDeleteTarget}
@@ -517,22 +607,6 @@ export function ManagementView({
         }
         submitting={submitting}
         onConfirm={() => void confirmDeleteAward()}
-      />
-
-      <ConfirmDeleteDialog
-        open={teamDeleteTarget !== null}
-        onOpenChange={(open) => {
-          if (!open) setTeamDeleteTarget(null);
-        }}
-        title="팀 삭제"
-        description={
-          <>
-            &apos;{teamDeleteTarget?.name}&apos; 팀을 삭제합니다. 삭제 후에는
-            복구할 수 없습니다.
-          </>
-        }
-        submitting={submitting}
-        onConfirm={() => void confirmDeleteTeam()}
       />
     </div>
   );

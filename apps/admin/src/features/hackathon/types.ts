@@ -8,7 +8,6 @@ export { HACKATHON_STATUS_LABELS } from "@core/hackathon-status";
  */
 export const HACKATHON_STATUS_FLOW: HackathonStatus[] = [
   "RECRUITING",
-  "TEAM_BUILDING",
   "IN_PROGRESS",
   "JUDGING",
   "ENDED",
@@ -25,9 +24,6 @@ export interface HackathonFormState {
   location: string;
   recruit_starts_at: string;
   recruit_ends_at: string;
-  team_building_starts_at: string;
-  team_building_ends_at: string;
   starts_at: string;
   ends_at: string;
-  duration_hours: string;
 }

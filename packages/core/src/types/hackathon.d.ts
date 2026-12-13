@@ -3,7 +3,6 @@
  */
 export type HackathonStatus =
   | "RECRUITING"
-  | "TEAM_BUILDING"
   | "IN_PROGRESS"
   | "JUDGING"
   | "ENDED";
@@ -33,8 +32,6 @@ export interface Hackathon {
   status: HackathonStatus;
   recruit_starts_at?: string;
   recruit_ends_at?: string;
-  team_building_starts_at?: string;
-  team_building_ends_at?: string;
   starts_at: string;
   ends_at: string;
   server_time?: string;
@@ -57,6 +54,9 @@ export interface Participant {
   user_id: number;
   user_name: string;
   status: ParticipantStatus;
+  competition_type: CompetitionType;
+  independent_team: boolean;
+  preferred_teammates?: string;
   registered_at: string;
   canceled_at?: string;
   studies?: ParticipantStudy[];
@@ -82,12 +82,35 @@ export interface Team {
   topic?: string;
   description?: string;
   competition_type: CompetitionType;
-  leader_id: number;
-  leader_name: string;
+  leader_id: number | null;
+  leader_name: string | null;
   max_members?: number;
   member_count: number;
   status: TeamStatus;
   members: TeamMember[];
+}
+
+/** 운영진 전용 팀 편성 정보. management_label은 공개 팀 응답에 포함하지 않는다. */
+export interface AdminTeam extends Team {
+  management_label: string;
+}
+
+export interface RegisterParticipantRequest {
+  competition_type: CompetitionType;
+  independent_team: boolean;
+  preferred_teammates?: string;
+}
+
+export interface CreateManagedTeamRequest {
+  management_label: string;
+  competition_type: CompetitionType;
+  user_ids: number[];
+  leader_id: number;
+}
+
+export interface SetManagedTeamMembersRequest {
+  user_ids: number[];
+  leader_id: number;
 }
 
 /**
@@ -243,10 +266,8 @@ export interface CreateHackathonRequest {
   title: string;
   description?: string;
   location?: string;
-  recruit_starts_at?: string;
-  recruit_ends_at?: string;
-  team_building_starts_at?: string;
-  team_building_ends_at?: string;
+  recruit_starts_at: string;
+  recruit_ends_at: string;
   starts_at: string;
   ends_at: string;
 }
@@ -261,8 +282,6 @@ export interface UpdateHackathonRequest {
   location?: string;
   recruit_starts_at?: string;
   recruit_ends_at?: string;
-  team_building_starts_at?: string;
-  team_building_ends_at?: string;
   starts_at?: string;
   ends_at?: string;
 }

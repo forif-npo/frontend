@@ -1,7 +1,7 @@
 "use client";
-import type { Hackathon } from "@core/types/hackathon";
+import type { CompetitionType, Hackathon, Participant, RegisterParticipantRequest } from "@core/types/hackathon";
 import { Heading } from "@ui/components/server";
-import { Button } from "@ui/components/client";
+import { Button, Checkbox, SelectBox, TextArea } from "@ui/components/client";
 import { useState } from "react";
 import { ActionConfirmModal } from "@/components/ActionConfirmModal";
 import { MarkdownContent } from "@/components/MarkdownContent";
@@ -10,9 +10,10 @@ import { InfoRow, Panel } from "./shared";
 
 interface RecruitingMainProps {
   hackathon: Hackathon;
-  onRegister: () => Promise<void>;
+  onRegister: (request: RegisterParticipantRequest) => Promise<void>;
   onCancelRegistration: () => Promise<void>;
   isRegistered: boolean;
+  participant: Participant | null;
 }
 
 export function RecruitingMain({
@@ -20,51 +21,36 @@ export function RecruitingMain({
   onRegister,
   onCancelRegistration,
   isRegistered,
+  participant,
 }: RecruitingMainProps) {
   const [isRegisterConfirmOpen, setIsRegisterConfirmOpen] = useState(false);
   const [isCancelConfirmOpen, setIsCancelConfirmOpen] = useState(false);
+  const [competitionType, setCompetitionType] =
+    useState<CompetitionType>("HACKATHON");
+  const [independentTeam, setIndependentTeam] = useState(false);
+  const [preferredTeammates, setPreferredTeammates] = useState("");
+  const canSubmit = !independentTeam || preferredTeammates.trim().length > 0;
+  const submitApplication = () =>
+    onRegister({
+      competition_type: competitionType,
+      independent_team: independentTeam,
+      preferred_teammates: independentTeam
+        ? preferredTeammates.trim()
+        : undefined,
+    });
 
   return (
     <>
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_320px]">
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(360px,420px)]">
         <Panel>
-          <div className="mb-4">
-            <Heading size="xxs" className="text-text-basic mb-2">
-              참가 신청
-            </Heading>
-            <h2 className="text-heading-s-mobile sm:text-heading-s text-text-basic font-bold">
-              현재 학기 활동 부원이라면 누구나 신청할 수 있습니다
-            </h2>
-          </div>
+          <Heading size="xxs" className="text-text-basic mb-2">
+            참가 안내
+          </Heading>
           {hackathon.description?.trim() && (
             <div className="text-text-subtle mt-2">
               <MarkdownContent content={hackathon.description.trim()} />
             </div>
           )}
-          <div className="mt-6 flex flex-wrap gap-3">
-            {isRegistered ? (
-              <>
-                <Button variant="secondary" size="medium" disabled>
-                  신청 완료
-                </Button>
-                <Button
-                  variant="tertiary"
-                  size="medium"
-                  onClick={() => setIsCancelConfirmOpen(true)}
-                >
-                  신청 취소
-                </Button>
-              </>
-            ) : (
-              <Button
-                variant="primary"
-                size="medium"
-                onClick={() => setIsRegisterConfirmOpen(true)}
-              >
-                참가 신청
-              </Button>
-            )}
-          </div>
         </Panel>
 
         <Panel>
@@ -87,6 +73,90 @@ export function RecruitingMain({
             label="참가 상태"
             value={isRegistered ? "신청 완료" : "신청 가능"}
           />
+          <div className="mt-5 border-divider-gray-light pt-5">
+            <Heading size="xxs" className="text-text-basic mb-4">
+              참가 신청
+            </Heading>
+            {isRegistered ? (
+              <div className="bg-surface-gray-subtler rounded-2 p-4">
+                <p className="text-text-basic text-label-s font-bold">
+                  신청 내용
+                </p>
+                <p className="text-text-subtle text-body-s mt-1">
+                  {participant?.competition_type === "IDEATHON"
+                    ? "아이디어톤으로 참가"
+                    : "해커톤으로 참가"}
+                </p>
+                {participant?.preferred_teammates && (
+                  <p className="text-text-subtle text-body-s mt-2 whitespace-pre-wrap">
+                    {participant.preferred_teammates}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-5">
+                <SelectBox
+                  id="hackathon-competition-type"
+                  title="대회 유형"
+                  value={competitionType}
+                  options={[
+                    { value: "HACKATHON", label: "해커톤" },
+                    { value: "IDEATHON", label: "아이디어톤" },
+                  ]}
+                  placeholder="대회 유형을 선택하세요"
+                  onChange={(value) =>
+                    setCompetitionType(value as CompetitionType)
+                  }
+                  required
+                />
+                <Checkbox
+                  id="hackathon-independent-team"
+                  label="소속 스터디가 아닌 별도 팀으로 참가"
+                  checked={independentTeam}
+                  onChange={setIndependentTeam}
+                />
+                {independentTeam && (
+                  <TextArea
+                    id="hackathon-preferred-teammates"
+                    title="같이 하고 싶은 사람"
+                    description="희망하는 팀원을 구체적으로 적어주세요. 최종 팀 편성은 운영진이 진행합니다."
+                    value={preferredTeammates}
+                    onChange={(event) =>
+                      setPreferredTeammates(event.target.value)
+                    }
+                    placeholder="예: 정시템 김포립, 정시템 카리나"
+                    required
+                    maxLength={500}
+                  />
+                )}
+              </div>
+            )}
+            <div className="mt-5 flex flex-wrap gap-3">
+              {isRegistered ? (
+                <>
+                  <Button variant="secondary" size="medium" disabled>
+                    신청 완료
+                  </Button>
+                  <Button
+                    variant="tertiary"
+                    size="medium"
+                    onClick={() => setIsCancelConfirmOpen(true)}
+                  >
+                    신청 취소
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  variant="primary"
+                  size="medium"
+                  disabled={!canSubmit}
+                  onClick={() => setIsRegisterConfirmOpen(true)}
+                >
+                  참가 신청
+                </Button>
+              )}
+            </div>
+          </div>
         </Panel>
       </section>
       <ActionConfirmModal
@@ -97,7 +167,7 @@ export function RecruitingMain({
         cancelLabel="닫기"
         confirmLabel="참가 신청"
         onClose={() => setIsRegisterConfirmOpen(false)}
-        onConfirm={() => void onRegister().catch(() => {})}
+        onConfirm={() => void submitApplication().catch(() => {})}
       />
       <ActionConfirmModal
         isOpen={isCancelConfirmOpen}

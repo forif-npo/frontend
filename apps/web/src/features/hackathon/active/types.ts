@@ -1,10 +1,7 @@
 import type { CompetitionType } from "@core/types/hackathon";
 import type { MainStage } from "../utils";
 
-export type ActiveStage = Extract<
-  MainStage,
-  "TEAM_BUILDING" | "IN_PROGRESS" | "JUDGING"
->;
+export type ActiveStage = Extract<MainStage, "IN_PROGRESS" | "JUDGING">;
 
 export type TeamFormState = {
   name: string;
@@ -43,7 +40,7 @@ export const EMPTY_SUBMISSION_FORM: SubmissionFormState = {
 };
 
 export function statusValue(current: ActiveStage, target: ActiveStage) {
-  const order: ActiveStage[] = ["TEAM_BUILDING", "IN_PROGRESS", "JUDGING"];
+  const order: ActiveStage[] = ["IN_PROGRESS", "JUDGING"];
   const currentIndex = order.indexOf(current);
   const targetIndex = order.indexOf(target);
   if (currentIndex === targetIndex) return "진행 중";
@@ -53,8 +50,6 @@ export function statusValue(current: ActiveStage, target: ActiveStage) {
 
 export function phaseLabel(stage: ActiveStage) {
   switch (stage) {
-    case "TEAM_BUILDING":
-      return "팀 구성";
     case "IN_PROGRESS":
       return "개발/제출";
     case "JUDGING":

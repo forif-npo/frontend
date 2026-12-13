@@ -166,7 +166,6 @@ export function StudyCurriculumTable<TContent>({
                                 onClick={() => onAddContent?.(weekIndex)}
                                 className="text-text-primary mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center"
                                 aria-label={`${row.week}주차 ${addContentLabel.replace(/^\+\s*/, "")}`}
-                                title={addContentLabel}
                               >
                                 <CirclePlus className="h-4 w-4" />
                               </button>

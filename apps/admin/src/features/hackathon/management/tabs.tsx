@@ -8,14 +8,18 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@ui/components/server";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { Award, Criterion, EvaluationSummary, Participant, ParticipantStatus, Team } from "@core/types/hackathon";
+import type { AdminTeam, Award, Criterion, EvaluationSummary, Participant, ParticipantStatus, Team } from "@core/types/hackathon";
 import { Download, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "@/components/ui/Toast";
 import * as XLSX from "xlsx";
 import { COMPETITION_TYPE_LABELS, PARTICIPANT_STATUS_LABELS, TEAM_STATUS_LABELS, formatDate, formatScore } from "./types";
 
-function downloadExcel(rows: Record<string, string | number>[], sheetName: string, filePrefix: string) {
+function downloadExcel(
+  rows: Record<string, string | number>[],
+  sheetName: string,
+  filePrefix: string,
+) {
   if (rows.length === 0) {
     toast.inlineError("다운로드할 데이터가 없습니다.");
     return;
@@ -48,8 +52,10 @@ function formatTeamMembers(members: Team["members"]) {
 
 export function ParticipantsTab({
   participants,
+  teams = [],
 }: {
   participants: Participant[];
+  teams?: AdminTeam[];
 }) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<ParticipantStatus | "ALL">(
@@ -70,6 +76,16 @@ export function ParticipantsTab({
       .map(([studyId, studyName]) => ({ studyId, studyName }))
       .sort((a, b) => a.studyName.localeCompare(b.studyName, "ko"));
   }, [participants]);
+
+  const teamLabelByUserId = useMemo(() => {
+    const labels = new Map<number, string>();
+    for (const team of teams) {
+      for (const member of team.members) {
+        labels.set(member.user_id, team.management_label);
+      }
+    }
+    return labels;
+  }, [teams]);
 
   const filteredParticipants = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -101,12 +117,19 @@ export function ParticipantsTab({
       filteredParticipants.map((participant) => ({
         이름: participant.user_name ?? "-",
         학번: participant.user_id,
-        스터디: (participant.studies ?? [])
-          .map(
-            (study) =>
-              `${study.study_name ?? "-"}${study.role === "MENTOR" ? "(멘토)" : ""}`,
-          )
-          .join(", ") || "-",
+        대회유형: COMPETITION_TYPE_LABELS[participant.competition_type],
+        참가방식: participant.independent_team ? "별도 팀" : "소속 스터디",
+        스터디:
+          (participant.studies ?? [])
+            .map(
+              (study) =>
+                `${study.study_name ?? "-"}${study.role === "MENTOR" ? "(멘토)" : ""}`,
+            )
+            .join(", ") || "-",
+        희망팀원: participant.independent_team
+          ? (participant.preferred_teammates ?? "-")
+          : "-",
+        팀: teamLabelByUserId.get(participant.user_id) ?? "미배정",
         상태: PARTICIPANT_STATUS_LABELS[participant.status],
         등록일: formatDate(participant.registered_at),
       })),
@@ -163,6 +186,36 @@ export function ParticipantsTab({
         },
       },
       {
+        id: "competition_type",
+        accessorFn: (participant) =>
+          COMPETITION_TYPE_LABELS[participant.competition_type],
+        header: ({ column }) => (
+          <SortableHeader column={column}>대회 유형</SortableHeader>
+        ),
+        size: 120,
+        minSize: 120,
+        cell: ({ row }) => (
+          <div className="text-center">
+            {COMPETITION_TYPE_LABELS[row.original.competition_type]}
+          </div>
+        ),
+      },
+      {
+        id: "participation_type",
+        accessorFn: (participant) =>
+          participant.independent_team ? "별도 팀" : "소속 스터디",
+        header: ({ column }) => (
+          <SortableHeader column={column}>참가 방식</SortableHeader>
+        ),
+        size: 120,
+        minSize: 120,
+        cell: ({ row }) => (
+          <div className="text-center">
+            {row.original.independent_team ? "별도 팀" : "소속 스터디"}
+          </div>
+        ),
+      },
+      {
         id: "status",
         accessorFn: (participant) =>
           PARTICIPANT_STATUS_LABELS[participant.status],
@@ -187,6 +240,21 @@ export function ParticipantsTab({
         ),
       },
       {
+        id: "team",
+        accessorFn: (participant) =>
+          teamLabelByUserId.get(participant.user_id) ?? "미배정",
+        header: ({ column }) => (
+          <SortableHeader column={column}>편성 팀</SortableHeader>
+        ),
+        size: 140,
+        minSize: 120,
+        cell: ({ row }) => (
+          <div className="text-center">
+            {teamLabelByUserId.get(row.original.user_id) ?? "미배정"}
+          </div>
+        ),
+      },
+      {
         accessorKey: "registered_at",
         header: ({ column }) => (
           <SortableHeader column={column}>등록일</SortableHeader>
@@ -200,7 +268,7 @@ export function ParticipantsTab({
         ),
       },
     ],
-    [],
+    [teamLabelByUserId],
   );
 
   return (
@@ -278,16 +346,16 @@ export function TeamsTab({
   teams,
   onDeleteTeam,
 }: {
-  teams: Team[];
+  teams: AdminTeam[];
   onDeleteTeam: (team: Team) => void;
 }) {
   const handleDownloadExcel = () => {
     downloadExcel(
       teams.map((team) => ({
-        팀: team.name,
+        팀: team.management_label,
         대회유형: COMPETITION_TYPE_LABELS[team.competition_type],
         주제: team.topic || "-",
-        팀장: team.leader_name,
+        팀장: team.leader_name ?? "-",
         인원: `${team.member_count}명`,
         상태: TEAM_STATUS_LABELS[team.status],
         구성원: formatTeamMembers(team.members) || "-",
@@ -297,16 +365,16 @@ export function TeamsTab({
     );
   };
 
-  const columns = useMemo<ColumnDef<Team>[]>(
+  const columns = useMemo<ColumnDef<AdminTeam>[]>(
     () => [
       {
-        accessorKey: "name",
+        accessorKey: "management_label",
         header: ({ column }) => (
           <SortableHeader column={column}>팀</SortableHeader>
         ),
         cell: ({ row }) => (
           <>
-            <p>{row.original.name}</p>
+            <p>{row.original.management_label}</p>
             <p className="text-muted-foreground text-xs">
               {COMPETITION_TYPE_LABELS[row.original.competition_type]}
             </p>
@@ -482,7 +550,10 @@ export function CriteriaTab({
 
   return (
     <>
-      <div data-inline-error-actions className="flex flex-wrap justify-end gap-2">
+      <div
+        data-inline-error-actions
+        className="flex flex-wrap justify-end gap-2"
+      >
         <Button
           variant="outline"
           onClick={onImportPreviousSemester}
@@ -529,20 +600,20 @@ export function EvaluationTab({
   summaryByTeam,
   onScore,
 }: {
-  teams: Team[];
+  teams: AdminTeam[];
   summaryByTeam: Map<number, EvaluationSummary>;
-  onScore: (team: Team) => void;
+  onScore: (team: AdminTeam) => void;
 }) {
-  const columns = useMemo<ColumnDef<Team>[]>(
+  const columns = useMemo<ColumnDef<AdminTeam>[]>(
     () => [
       {
-        accessorKey: "name",
+        accessorKey: "management_label",
         header: ({ column }) => (
           <SortableHeader column={column}>팀</SortableHeader>
         ),
         cell: ({ row }) => (
           <>
-            <p>{row.original.name}</p>
+            <p>{row.original.management_label}</p>
             <p>
               {COMPETITION_TYPE_LABELS[row.original.competition_type]} ·{" "}
               {row.original.leader_name} · {row.original.member_count}명
@@ -630,15 +701,19 @@ export function AwardsTab({
   onDelete,
 }: {
   awards: Award[];
-  teams: Team[];
+  teams: AdminTeam[];
   onCreate: () => void;
   onEdit: (award: Award) => void;
   onDelete: (award: Award) => void;
 }) {
   const columns = useMemo<ColumnDef<Award>[]>(() => {
-    const teamById = new Map(teams.map((team) => [team.hackathon_team_id, team]));
+    const teamById = new Map(
+      teams.map((team) => [team.hackathon_team_id, team]),
+    );
     const teamName = (award: Award) =>
-      award.team_name || teamById.get(award.hackathon_team_id)?.name || `팀 ${award.hackathon_team_id}`;
+      teamById.get(award.hackathon_team_id)?.management_label ||
+      award.team_name ||
+      `팀 ${award.hackathon_team_id}`;
     const teamType = (award: Award) => {
       const type = teamById.get(award.hackathon_team_id)?.competition_type;
       return type ? COMPETITION_TYPE_LABELS[type] : "-";

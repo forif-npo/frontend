@@ -9,8 +9,8 @@ function detailCtaLabel(stage: MainStage): string {
   switch (stage) {
     case "RECRUITING":
       return "참가 신청하러 가기";
-    case "TEAM_BUILDING":
-      return "팀 구성하러 가기";
+    case "RECRUITMENT_CLOSED":
+      return "신청 내역 확인하기";
     case "IN_PROGRESS":
       return "진행 상황 보러 가기";
     case "JUDGING":
@@ -54,12 +54,9 @@ export default function HackathonPage() {
 
         {/* 상세 페이지(지원·진행상황·심사)로 이동 */}
         <section className="rounded-3 border-primary-20 from-primary-5 to-primary-5 via-surface-white flex flex-col items-center gap-4 border bg-gradient-to-br p-8 text-center">
-          <Heading size="s" className="text-text-basic">
-            해커톤에 참여해보세요
+          <Heading size="m" className="text-text-basic">
+            이번 해커톤에서 아이디어를 펼쳐보세요
           </Heading>
-          <Body size="s" className="text-text-subtle max-w-md">
-            참가 신청, 팀 구성, 결과물 제출과 심사는 상세 페이지에서 진행됩니다.
-          </Body>
           <Link href="/hackathon/detail">
             <Button variant="primary" size="large">
               {detailCtaLabel(stage)}

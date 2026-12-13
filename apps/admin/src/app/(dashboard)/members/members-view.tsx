@@ -269,7 +269,6 @@ export function MembersView({
           <Button
             disabled={isReturningDownloading}
             onClick={handleDownloadReturningMembers}
-            title="현재 학기의 재등록원 전체 명부를 다운로드합니다."
           >
             <Download className="h-4 w-4" />
             재등록원 명부 다운로드
@@ -296,7 +295,6 @@ export function MembersView({
           />
           <label
             className={`inline-flex items-center gap-2 text-sm ${canFilterNewMembers ? "cursor-pointer" : "cursor-not-allowed text-muted-foreground"}`}
-            title={!canFilterNewMembers ? "학기를 선택하면 신규 부원을 필터링할 수 있습니다." : undefined}
           >
             <input
               type="checkbox"
@@ -315,6 +313,11 @@ export function MembersView({
             />
             신규 부원만 보기
           </label>
+          {!canFilterNewMembers && (
+            <span className="text-muted-foreground text-sm">
+              학기를 선택하면 신규 부원을 필터링할 수 있습니다.
+            </span>
+          )}
         </div>
 
         <DataTable
