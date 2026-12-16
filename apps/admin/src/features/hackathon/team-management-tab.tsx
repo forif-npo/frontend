@@ -31,13 +31,17 @@ type TeamManagementTabProps = {
 function studyGroupLabel(participant: Participant) {
   return (
     participant.studies
-      ?.map(
-        (study) =>
-          `${study.study_name}${study.role === "MENTOR" ? "(멘토)" : ""}`,
-      )
+      ?.map((study) => study.study_name)
       .filter(Boolean)
       .join(", ") || "자율부원"
   );
+}
+
+function participantDisplayName(participant: Participant) {
+  const isMentor = participant.studies?.some(
+    (study) => study.role === "MENTOR",
+  );
+  return `${participant.user_name}${isMentor ? " (멘토)" : ""}`;
 }
 
 export function TeamManagementTab({
@@ -190,7 +194,7 @@ export function TeamManagementTab({
                       className="flex flex-wrap justify-between gap-x-3 py-1"
                     >
                       <span>
-                        {participant.user_name}{" "}
+                        {participantDisplayName(participant)}{" "}
                         <span className="text-muted-foreground">
                           ({participant.user_id})
                         </span>
@@ -383,7 +387,8 @@ export function TeamManagementTab({
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap justify-between gap-2">
                           <span className="font-medium">
-                            {participant.user_name} ({participant.user_id})
+                            {participantDisplayName(participant)}{" "}
+                            <span>({participant.user_id})</span>
                           </span>
                           <span className="text-muted-foreground text-xs">
                             {participant.independent_team
@@ -576,7 +581,7 @@ export function TeamManagementTab({
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap justify-between gap-2">
                         <span className="font-medium">
-                          {participant.user_name}{" "}
+                          {participantDisplayName(participant)}{" "}
                           <span className="text-muted-foreground font-normal">
                             ({participant.user_id})
                           </span>
