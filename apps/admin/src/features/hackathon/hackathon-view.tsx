@@ -287,7 +287,7 @@ export function HackathonView({
           <SearchBar
             value={searchQuery}
             onChange={setSearchQuery}
-            placeholder="제목/장소/연도-학기/기수로 검색해보세요"
+            placeholder="제목/장소/연도-학기/기수로 검색해 보세요"
           />
           <Button className="ml-auto" onClick={handleOpenCreate}>
             <Plus className="mr-2 h-4 w-4" />새 해커톤 만들기

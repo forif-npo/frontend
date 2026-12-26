@@ -905,7 +905,7 @@ export function CertificatesView({
               <div className="flex gap-2">
                 <Input
                   id="manual-member-search"
-                  placeholder="이름/학과로 검색해보세요"
+                  placeholder="이름/학과로 검색해 보세요"
                   value={memberQuery}
                   onChange={(e) => setMemberQuery(e.target.value)}
                   onKeyDown={(e) => {

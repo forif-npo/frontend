@@ -443,7 +443,7 @@ export function StudiesView({
           value={searchQuery}
           onChange={setSearchQuery}
           onSearch={handleSearch}
-          placeholder="스터디명/멘토명으로 검색해보세요"
+          placeholder="스터디명/멘토명으로 검색해 보세요"
         />
 
         <DataTable

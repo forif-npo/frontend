@@ -277,7 +277,7 @@ export function ReceiverSelectorDialog({
                 event.preventDefault();
                 searchReceivers();
               }}
-              placeholder="이름/학번으로 검색해보세요"
+              placeholder="이름/학번으로 검색해 보세요"
             />
             <Button
               type="button"

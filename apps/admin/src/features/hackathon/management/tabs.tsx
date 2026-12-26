@@ -276,7 +276,7 @@ export function ParticipantsTab({
         <SearchBar
           value={search}
           onChange={setSearch}
-          placeholder="이름/학번/스터디명으로 검색해보세요"
+          placeholder="이름/학번/스터디명으로 검색해 보세요"
         />
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Select

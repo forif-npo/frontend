@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { TimeSlotGrid } from "@ui/components/client";
 import type { StaffInterviewSchedule, StaffInterviewScheduleApplicant, StaffInterviewSlot } from "@core/types/staff-recruitment";
@@ -217,19 +217,22 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
                   </span>
                   <div className="flex flex-wrap items-center gap-2">
                     {assigned ? (
-                      <>
-                        <Badge className="bg-primary-50 text-white">{assigned.applicant_name} 배정</Badge>
+                      <Badge className="gap-1 bg-primary-50 py-0 pl-2.5 pr-0 text-white hover:bg-primary-50">
+                        <span>{assigned.applicant_name} 배정</span>
                         <Button
                           variant="ghost"
-                          size="sm"
+                          size="actionIcon"
+                          type="button"
+                          className="rounded-l-none text-white hover:bg-white/20 hover:text-white focus-visible:ring-white"
+                          aria-label={`${assigned.applicant_name} 배정 취소`}
                           disabled={busy}
                           onClick={() =>
                             run(() => unassignStaffInterview(recruitmentId, assigned.application_id))
                           }
                         >
-                          배정 취소
+                          <X aria-hidden="true" />
                         </Button>
-                      </>
+                      </Badge>
                     ) : candidates.length === 0 ? (
                       <span className="text-muted-foreground text-sm">-</span>
                     ) : (

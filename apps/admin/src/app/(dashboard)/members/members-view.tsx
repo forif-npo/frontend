@@ -291,7 +291,7 @@ export function MembersView({
             value={searchQuery}
             onChange={setSearchQuery}
             onSearch={handleSearch}
-            placeholder="이름/학과로 검색해보세요"
+            placeholder="이름/학과로 검색해 보세요"
           />
           <label
             className={`inline-flex items-center gap-2 text-sm ${canFilterNewMembers ? "cursor-pointer" : "cursor-not-allowed text-muted-foreground"}`}

@@ -192,7 +192,7 @@ export function DuesView({
             onSearch={() =>
               requestNavigation({ search: search || null, page: "0" })
             }
-            placeholder="이름/학과로 검색해보세요"
+            placeholder="이름/학과로 검색해 보세요"
             autoFocus
             selectOnFocus
             inputRef={searchInputRef}

@@ -122,7 +122,7 @@ export function HallOfFameFormDialog({
                 <Input
                   aria-label="회원 검색"
                   value={memberSearch}
-                  placeholder="이름/학과로 검색해보세요"
+                  placeholder="이름/학과로 검색해 보세요"
                   onChange={(event) => setMemberSearch(event.target.value)}
                   onKeyDown={(event) => {
                     if (event.key === "Enter") {

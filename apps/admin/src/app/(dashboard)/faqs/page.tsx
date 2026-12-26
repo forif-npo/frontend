@@ -12,7 +12,7 @@ const labels: PostListLabels = {
   editTitle: "FAQ 수정",
   deleteTitle: "FAQ 삭제",
   deleteDescription: "선택한 FAQ를 삭제합니다. 삭제 후에는 복구할 수 없습니다.",
-  searchPlaceholder: "제목으로 검색해보세요",
+  searchPlaceholder: "제목으로 검색해 보세요",
 };
 
 interface PageProps {
