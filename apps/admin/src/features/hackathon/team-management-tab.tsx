@@ -39,17 +39,22 @@ function studyGroupLabel(participant: Participant) {
   );
 }
 
+function isMentor(participant: Participant) {
+  return participant.studies?.some((study) => study.role === "MENTOR") ?? false;
+}
+
+function compareMentorPriority(a: Participant, b: Participant) {
+  return Number(isMentor(b)) - Number(isMentor(a));
+}
+
 function ParticipantDisplayName({ participant }: { participant: Participant }) {
-  const isMentor = participant.studies?.some(
-    (study) => study.role === "MENTOR",
-  );
   return (
     <>
       {participant.user_name}{" "}
       <span className="text-muted-foreground font-normal">
         ({participant.user_id})
       </span>
-      {isMentor && " (멘토)"}
+      {isMentor(participant) && " (멘토)"}
     </>
   );
 }
@@ -97,9 +102,12 @@ export function TeamManagementTab({
         : studyGroupLabel(participant);
       groups.set(key, [...(groups.get(key) ?? []), participant]);
     }
-    return Array.from(groups.entries()).sort(([a], [b]) =>
-      a.localeCompare(b, "ko"),
-    );
+    return Array.from(groups.entries())
+      .map(
+        ([group, members]) =>
+          [group, members.sort(compareMentorPriority)] as const,
+      )
+      .sort(([a], [b]) => a.localeCompare(b, "ko"));
   }, [unassigned]);
   const candidateCompetitionType =
     assignTeam?.competition_type ?? (createOpen ? competitionType : null);
@@ -121,6 +129,7 @@ export function TeamManagementTab({
         .sort(
           (a, b) =>
             studyGroupLabel(a).localeCompare(studyGroupLabel(b), "ko") ||
+            compareMentorPriority(a, b) ||
             a.user_name.localeCompare(b.user_name, "ko"),
         )
     : [];
@@ -387,16 +396,16 @@ export function TeamManagementTab({
                   return (
                     <label
                       key={participant.participant_id}
-                      className="hover:bg-muted flex cursor-pointer items-start gap-3 rounded-md p-2"
+                      className="hover:bg-muted flex cursor-pointer items-center gap-3 rounded-md p-2"
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleSelected(participant.user_id)}
-                        className="mt-1 h-4 w-4"
+                        className="h-4 w-4 shrink-0"
                       />
                       <span className="min-w-0 flex-1">
-                        <span className="flex flex-wrap justify-between gap-2">
+                        <span className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-medium">
                             <ParticipantDisplayName participant={participant} />
                           </span>
@@ -579,16 +588,16 @@ export function TeamManagementTab({
                 return (
                   <label
                     key={participant.participant_id}
-                    className="hover:bg-muted flex cursor-pointer items-start gap-3 rounded-md p-2"
+                    className="hover:bg-muted flex cursor-pointer items-center gap-3 rounded-md p-2"
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleSelected(participant.user_id)}
-                      className="mt-1 h-4 w-4"
+                      className="h-4 w-4 shrink-0"
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap justify-between gap-2">
+                      <span className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-medium">
                           <ParticipantDisplayName participant={participant} />
                         </span>
