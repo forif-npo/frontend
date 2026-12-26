@@ -139,27 +139,13 @@ export function TimeSlotGrid({
     onChange(next);
   };
 
-  const allKeys = useMemo(
-    () => dates.flatMap((date) => starts.map((minute) => timeSlotKey(date, minute))),
-    [dates, starts],
-  );
-  const allSelected = allKeys.length > 0 && allKeys.every((key) => value.has(key));
-
   return (
     <div className="flex w-full flex-col gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {description !== null && (
         <Label size="s" className="text-text-sub">
           {description}
         </Label>
-        <button
-          type="button"
-          onClick={() => onChange(allSelected ? new Set() : new Set(allKeys))}
-          disabled={disabled}
-          className="rounded-2 border px-2.5 py-1 text-xs disabled:opacity-50"
-        >
-          {allSelected ? "전체 해제" : "전체 선택"}
-        </button>
-      </div>
+      )}
 
       <div
         className={cn("mx-auto mt-2 flex shrink-0 gap-1.5 overflow-x-auto overflow-y-hidden pb-1 sm:gap-2", gridClassName)}
