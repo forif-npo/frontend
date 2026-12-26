@@ -89,7 +89,7 @@ export function StaffInterviewQuestionsSection({
           textToneClassName="text-muted-foreground"
         />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="columns-1 gap-4 lg:columns-2">
           {groups.map((group) => (
             <QuestionGroup
               key={group.key}
@@ -150,7 +150,7 @@ function QuestionGroup({
   };
 
   return (
-    <div className="space-y-3 rounded-lg border p-4">
+    <div className="mb-4 break-inside-avoid space-y-3 rounded-lg border p-4">
       <h3 className="text-sm font-semibold">{title}</h3>
       {questions.length === 0 ? (
         <p className="text-muted-foreground text-sm">아직 질문이 없습니다.</p>
