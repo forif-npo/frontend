@@ -116,7 +116,6 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
       title: "면접 배정 취소",
       description: `${applicant.applicant_name}의 면접 배정을 취소하시겠습니까?`,
       confirmLabel: "배정 취소",
-      cancelLabel: "닫기",
     });
     if (!confirmed) return;
     await run(() => unassignStaffInterview(recruitmentId, applicant.application_id));

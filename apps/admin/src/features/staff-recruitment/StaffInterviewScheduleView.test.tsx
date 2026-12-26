@@ -152,9 +152,6 @@ describe("StaffInterviewScheduleView assignment actions", () => {
     expect(jest.mocked(confirmDialog).mock.calls[0][0].description).toBe(
       "가상 지원자의 면접 배정을 취소하시겠습니까?",
     );
-    expect(jest.mocked(confirmDialog).mock.calls[0][0].cancelLabel).toBe(
-      "닫기",
-    );
   });
 
   it("edits an assignment in a dialog without a second confirmation", async () => {
