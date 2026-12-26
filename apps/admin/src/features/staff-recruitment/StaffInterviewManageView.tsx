@@ -217,7 +217,7 @@ export function StaffInterviewManageView({
           }
         />
         {canManageAsPresident && (
-          <Button variant="outline" asChild>
+          <Button asChild>
             <Link href={`/staff-recruitments/${recruitmentId}/interview`}>
               <CalendarClock className="mr-1 size-4" />
               면접 일정

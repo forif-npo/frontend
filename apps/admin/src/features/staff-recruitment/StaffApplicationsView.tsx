@@ -225,7 +225,7 @@ export function StaffApplicationsView({
         />
         {/* 면접 기록은 모집이 마감된 회차에서만 적는다. */}
         {selectedRound?.publication_status === "CLOSED" && (
-          <Button variant="outline" asChild>
+          <Button asChild>
             <Link href={`/staff-recruitments/${selectedRound.recruitment_id}/interviews`}>
               <ClipboardList className="mr-1 size-4" />
               면접 관리
