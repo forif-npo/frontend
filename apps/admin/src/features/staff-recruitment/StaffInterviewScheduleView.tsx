@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, MoreVertical } from "lucide-react";
+import type { ColumnDef } from "@tanstack/react-table";
 import { TimeSlotGrid } from "@ui/components/client";
 import type { StaffInterviewSchedule, StaffInterviewScheduleApplicant, StaffInterviewSlot } from "@core/types/staff-recruitment";
 import { formatStaffRecruitmentTitle } from "@core/staff-recruitment";
@@ -11,12 +12,13 @@ import { clockTimeToMinute, formatSlotDate, formatSlotRange, minuteToClockTime, 
 import { handleApiError } from "@core/utils/api-client";
 import { InlineLoadingState } from "@ui/components/server";
 import { PageHeader } from "@/components/page-header";
+import { DataTable } from "@/components/list/data-table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/list/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableCell, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/Toast";
 import { assignStaffInterview, confirmStaffInterviewSchedule, getStaffInterviewSchedule, getStaffRecruitments, saveStaffInterviewHostSlots, unassignStaffInterview } from "./api";
 
@@ -34,6 +36,19 @@ function departmentsOf(applicant: StaffInterviewScheduleApplicant) {
     applicant.applied_departments.find((department) => department.priority === priority)?.name ?? "-";
   return { first: byPriority(1), second: byPriority(2) };
 }
+
+const applicantColumns: ColumnDef<StaffInterviewScheduleApplicant>[] = [
+  { id: "name", header: "이름", size: 134, enableSorting: false },
+  { id: "firstDepartment", header: "1지망", size: 173, enableSorting: false },
+  { id: "secondDepartment", header: "2지망", size: 173, enableSorting: false },
+  { id: "interviewTime", header: "면접 일시", size: 422, enableSorting: false },
+  {
+    id: "actions",
+    header: () => <span className="sr-only">작업</span>,
+    size: 58,
+    enableSorting: false,
+  },
+];
 
 /**
  * 면접 일정 조율.
@@ -257,55 +272,31 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
             지원자별 면접 일시
           </h2>
         </div>
-        <div className="overflow-x-auto rounded-lg border">
-          <Table className="min-w-[960px] table-fixed">
-            <colgroup>
-              <col className="w-[14%]" />
-              <col className="w-[18%]" />
-              <col className="w-[18%]" />
-              <col className="w-[44%]" />
-              <col className="w-[6%]" />
-            </colgroup>
-            <TableHeader>
-              <TableRow>
-                <TableHead>이름</TableHead>
-                <TableHead>1지망</TableHead>
-                <TableHead>2지망</TableHead>
-                <TableHead>면접 일시</TableHead>
-                <TableHead>
-                  <span className="sr-only">작업</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {applicants.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-muted-foreground py-8 text-center">
-                    이 회차에 제출된 지원서가 없습니다.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                applicants.map((applicant) => (
-                  <ApplicantRow
-                    key={applicant.application_id}
-                    applicant={applicant}
-                    schedule={schedule}
-                    busy={busy}
-                    onAssign={(slot) =>
-                      run(
-                        () => assignStaffInterview(recruitmentId, applicant.application_id, slot),
-                        `${applicant.applicant_name}의 면접 시간을 정했습니다.`,
-                      )
-                    }
-                    onUnassign={() =>
-                      run(() => unassignStaffInterview(recruitmentId, applicant.application_id))
-                    }
-                  />
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
+        <DataTable
+          columns={applicantColumns}
+          data={applicants}
+          getRowId={(applicant) => String(applicant.application_id)}
+          showPagination={false}
+          tableClassName="min-w-[960px] table-fixed"
+          emptyMessage="이 회차에 제출된 지원서가 없습니다."
+          renderRow={(applicant) => (
+            <ApplicantRow
+              key={applicant.application_id}
+              applicant={applicant}
+              schedule={schedule}
+              busy={busy}
+              onAssign={(slot) =>
+                run(
+                  () => assignStaffInterview(recruitmentId, applicant.application_id, slot),
+                  `${applicant.applicant_name}의 면접 시간을 정했습니다.`,
+                )
+              }
+              onUnassign={() =>
+                run(() => unassignStaffInterview(recruitmentId, applicant.application_id))
+              }
+            />
+          )}
+        />
       </section>
 
       <footer className="flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between">

@@ -6,7 +6,6 @@ import { SortableHeader } from "@/components/list/sortable-header";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@ui/components/server";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { AdminTeam, Award, Criterion, EvaluationSummary, Participant, ParticipantStatus, Team } from "@core/types/hackathon";
 import { Download, Plus } from "lucide-react";
@@ -327,15 +326,7 @@ export function ParticipantsTab({
         data={filteredParticipants}
         getRowId={(participant) => String(participant.participant_id)}
         emptyMessage={
-          <EmptyState
-            title={
-              participants.length === 0
-                ? "참가자가 없습니다."
-                : "조건에 맞는 참가자가 없습니다."
-            }
-            className="py-10"
-            textClassName="text-muted-foreground"
-          />
+          participants.length === 0 ? "등록된 참가자가 없습니다." : undefined
         }
       />
     </>
@@ -447,13 +438,7 @@ export function TeamsTab({
         columns={columns}
         data={teams}
         getRowId={(team) => String(team.hackathon_team_id)}
-        emptyMessage={
-          <EmptyState
-            title="등록된 팀이 없습니다."
-            className="py-10"
-            textClassName="text-muted-foreground"
-          />
-        }
+        emptyMessage="등록된 팀이 없습니다."
         renderRowActions={(team) => (
           <DropdownMenuItem
             className="text-destructive focus:text-destructive"
@@ -570,13 +555,7 @@ export function CriteriaTab({
         columns={columns}
         data={criteria}
         getRowId={(criterion) => String(criterion.criterion_id)}
-        emptyMessage={
-          <EmptyState
-            title="등록된 평가 기준이 없습니다."
-            className="py-10"
-            textClassName="text-muted-foreground"
-          />
-        }
+        emptyMessage="등록된 평가 기준이 없습니다."
         renderRowActions={(criterion) => (
           <>
             <DropdownMenuItem onClick={() => onEdit(criterion)}>
@@ -677,13 +656,7 @@ export function EvaluationTab({
       columns={columns}
       data={teams}
       getRowId={(team) => String(team.hackathon_team_id)}
-      emptyMessage={
-        <EmptyState
-          title="등록된 팀이 없습니다."
-          className="py-10"
-          textClassName="text-muted-foreground"
-        />
-      }
+      emptyMessage="등록된 팀이 없습니다."
       renderRowActions={(team) => (
         <DropdownMenuItem onClick={() => onScore(team)}>
           점수 입력
@@ -767,13 +740,7 @@ export function AwardsTab({
         columns={columns}
         data={awards}
         getRowId={(award) => String(award.award_id)}
-        emptyMessage={
-          <EmptyState
-            title="등록된 수상 내역이 없습니다."
-            className="py-10"
-            textClassName="text-muted-foreground"
-          />
-        }
+        emptyMessage="등록된 수상 내역이 없습니다."
         renderRowActions={(award) => (
           <>
             <DropdownMenuItem onClick={() => onEdit(award)}>

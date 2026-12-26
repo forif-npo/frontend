@@ -11,11 +11,17 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
+  renderRow?: (row: TData) => React.ReactNode;
   renderRowActions?: (row: TData) => React.ReactNode;
+  getRowActionLabel?: (row: TData) => string;
+  isRowActionDisabled?: (row: TData) => boolean;
   /** 드롭다운 대신 행 안에 직접 표시할 액션 UI */
   renderActionCell?: (row: TData) => React.ReactNode;
   actionColumnSize?: number;
   showPagination?: boolean;
+  showHeader?: boolean;
+  tableClassName?: string;
+  tableContainerClassName?: string;
   /** 선택 결과를 사용하는 화면에서만 선택 열을 노출한다. */
   enableRowSelection?: boolean;
   getRowId?: (row: TData, index: number) => string;
@@ -33,10 +39,16 @@ interface DataTableProps<TData, TValue> {
 export function DataTable<TData, TValue>({
   columns,
   data,
+  renderRow,
   renderRowActions,
+  getRowActionLabel,
+  isRowActionDisabled,
   renderActionCell,
   actionColumnSize,
   showPagination = true,
+  showHeader = true,
+  tableClassName,
+  tableContainerClassName = "rounded-md border",
   enableRowSelection = false,
   getRowId,
   onSelectedRowsChange,
@@ -124,9 +136,12 @@ export function DataTable<TData, TValue>({
                   variant="ghost"
                   size="icon"
                   className="text-muted-foreground h-8 w-8"
+                  disabled={isRowActionDisabled?.(row.original)}
                 >
                   <MoreVertical className="h-4 w-4" />
-                  <span className="sr-only">행 액션 열기</span>
+                  <span className="sr-only">
+                    {getRowActionLabel?.(row.original) ?? "행 액션 열기"}
+                  </span>
                 </Button>
               </DropdownMenuTrigger>
 
@@ -155,6 +170,8 @@ export function DataTable<TData, TValue>({
     enableRowSelection,
     renderActionCell,
     renderRowActions,
+    getRowActionLabel,
+    isRowActionDisabled,
     renderSelectionHeader,
   ]);
 
@@ -227,9 +244,9 @@ export function DataTable<TData, TValue>({
 
   return (
     <div className="min-w-0 max-w-full">
-      <div className="rounded-md border">
-        <Table className="max-md:min-w-max">
-          <TableHeader>
+      <div className={tableContainerClassName}>
+        <Table className={tableClassName ?? "max-md:min-w-max"}>
+          {showHeader && <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
@@ -261,11 +278,11 @@ export function DataTable<TData, TValue>({
                 ))}
               </TableRow>
             ))}
-          </TableHeader>
+          </TableHeader>}
 
           <TableBody>
             {table.getRowModel().rows.length ? (
-              table.getRowModel().rows.map((row) => (
+              table.getRowModel().rows.map((row) => renderRow ? renderRow(row.original) : (
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() ? "selected" : undefined}
@@ -292,7 +309,7 @@ export function DataTable<TData, TValue>({
               <TableRow>
                 <TableCell
                   colSpan={displayColumns.length}
-                  className="h-24 text-center"
+                  className="text-muted-foreground h-24 text-center text-sm"
                 >
                   {emptyMessage}
                 </TableCell>

@@ -373,9 +373,7 @@ export function AdminAccountsView({
               className="py-0"
               textToneClassName="text-muted-foreground"
             />
-          ) : (
-            "운영진 계정이 없습니다"
-          )
+          ) : appliedSearch ? undefined : "등록된 운영진 계정이 없습니다."
         }
       />
 

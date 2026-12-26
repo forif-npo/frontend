@@ -1,10 +1,22 @@
 "use client";
 import { InlineErrorState, InlineLoadingState } from "@ui/components/server";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable } from "@/components/list/data-table";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { MemberHistory } from "./api";
 import type { Member } from "./types";
+
+const operatorColumns: ColumnDef<MemberHistory["operators"][number]>[] = [
+  { id: "semester", header: "학기", cell: ({ row }) => formatSemester(row.original) },
+  { id: "team", header: "소속 팀", cell: ({ row }) => row.original.team || "-" },
+  { id: "title", header: "직책", cell: ({ row }) => row.original.title || "-" },
+];
+
+const mentorColumns: ColumnDef<MemberHistory["mentors"][number]>[] = [
+  { id: "semester", header: "학기", cell: ({ row }) => formatSemester(row.original) },
+  { id: "study", header: "스터디", cell: ({ row }) => row.original.studyName || "-" },
+];
 
 interface MemberHistoryDialogProps {
   member: Member | null;
@@ -55,26 +67,12 @@ export function MemberHistoryDialog({
             {member?.isAdmin && (
               <HistorySection title="운영진 이력">
                 {history.operators.length > 0 ? (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>학기</TableHead>
-                        <TableHead>소속 팀</TableHead>
-                        <TableHead>직책</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {history.operators.map((operator) => (
-                        <TableRow
-                          key={`${operator.actYear}-${operator.actSemester}-${operator.team}-${operator.title}`}
-                        >
-                          <TableCell>{formatSemester(operator)}</TableCell>
-                          <TableCell>{operator.team || "-"}</TableCell>
-                          <TableCell>{operator.title || "-"}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                  <DataTable
+                    columns={operatorColumns}
+                    data={history.operators}
+                    getRowId={(operator) => `${operator.actYear}-${operator.actSemester}-${operator.team}-${operator.title}`}
+                    showPagination={false}
+                  />
                 ) : (
                   <EmptyHistory />
                 )}
@@ -84,24 +82,12 @@ export function MemberHistoryDialog({
             {member?.isMentor && (
               <HistorySection title="멘토 이력">
                 {history.mentors.length > 0 ? (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>학기</TableHead>
-                        <TableHead>스터디</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {history.mentors.map((mentor) => (
-                        <TableRow
-                          key={`${mentor.actYear}-${mentor.actSemester}-${mentor.studyName}`}
-                        >
-                          <TableCell>{formatSemester(mentor)}</TableCell>
-                          <TableCell>{mentor.studyName || "-"}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                  <DataTable
+                    columns={mentorColumns}
+                    data={history.mentors}
+                    getRowId={(mentor) => `${mentor.actYear}-${mentor.actSemester}-${mentor.studyName}`}
+                    showPagination={false}
+                  />
                 ) : (
                   <EmptyHistory />
                 )}

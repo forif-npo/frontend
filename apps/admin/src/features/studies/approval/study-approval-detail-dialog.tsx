@@ -1,10 +1,12 @@
 "use client";
 import type { ReactNode } from "react";
+import type { ColumnDef } from "@tanstack/react-table";
 import { toFileDownloadUrl } from "@core/utils/file-download";
 import { InlineErrorState, InlineLoadingState } from "@ui/components/server";
 import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/list/data-table";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableCell, TableRow } from "@/components/ui/table";
 import type { AdminStudyDetail } from "../api";
 import { getStudyTagLabel } from "../constants";
 import type { Study } from "../types";
@@ -81,62 +83,7 @@ export function StudyApprovalDetailDialog({
             )}
 
             <ReviewSection title="스터디 개요">
-              <Table>
-                <TableBody className="divide-border divide-y">
-                  <PreviewInfoRow
-                    label="멘토"
-                    value={
-                      [
-                        detail.primary_mentor_name ??
-                          study?.primary_mentor_name,
-                        detail.secondary_mentor_name ??
-                          study?.secondary_mentor_name,
-                      ]
-                        .filter(Boolean)
-                        .join(", ") || "-"
-                    }
-                  />
-                  <PreviewInfoRow label="스터디명" value={studyName || "-"} />
-                  <PreviewInfoRow
-                    label="한 줄 소개"
-                    value={detail.one_liner || "-"}
-                  />
-                  <TableRow>
-                    <TableCell className="w-[100px] whitespace-nowrap py-3 pr-3 md:w-[140px]">
-                      태그
-                    </TableCell>
-                    <TableCell className="py-3">
-                      {tags.length > 0 ? (
-                        <span>{tags.map(getStudyTagLabel).join(", ")}</span>
-                      ) : (
-                        <EmptyValue />
-                      )}
-                    </TableCell>
-                  </TableRow>
-                  <PreviewInfoRow
-                    label="난이도"
-                    value={
-                      detail.difficulty
-                        ? (DIFFICULTY_LABELS[detail.difficulty] ??
-                          detail.difficulty)
-                        : "-"
-                    }
-                  />
-                  <PreviewInfoRow
-                    label="강의시간"
-                    value={formatStudyTime(detail)}
-                  />
-                  <PreviewInfoRow label="장소" value={formatLocation(detail)} />
-                  <PreviewInfoRow
-                    label="면접 여부"
-                    value={
-                      detail.requires_interview
-                        ? `있음 (${formatDateTime(detail.interview_date)})`
-                        : "없음"
-                    }
-                  />
-                </TableBody>
-              </Table>
+              <StudyOverviewTable detail={detail} study={study} studyName={studyName} tags={tags} />
             </ReviewSection>
 
             <ReviewSection title="스터디 소개">
@@ -223,66 +170,49 @@ function CurriculumReviewTable({
 }: {
   plans: NonNullable<AdminStudyDetail["plans"]>;
 }) {
+  const rows = plans
+    .slice()
+    .sort((first, second) => first.week_num - second.week_num)
+    .flatMap((plan) => {
+      const contents = splitPlanContent(plan.content);
+      return contents.map((content, contentIndex) => ({
+        key: `${plan.id}-${contentIndex}`,
+        plan,
+        content,
+        contentIndex,
+        rowSpan: contents.length,
+      }));
+    });
   return (
     <div className="overflow-x-auto">
-      <Table className="w-full min-w-[640px] table-fixed border-collapse">
-        <colgroup>
-          <col className="w-[60px]" />
-          <col className="w-[120px]" />
-          <col className="w-[240px]" />
-          <col />
-        </colgroup>
-        <TableHeader>
-          <TableRow>
-            <TableHead className={CURRICULUM_HEADER_CELL_CLASS}>주차</TableHead>
-            <TableHead className={CURRICULUM_HEADER_CELL_CLASS}>
-              진행 날짜
-            </TableHead>
-            <TableHead className={CURRICULUM_HEADER_CELL_CLASS}>주제</TableHead>
-            <TableHead className={CURRICULUM_HEADER_CELL_CLASS}>내용</TableHead>
+      <DataTable
+        columns={curriculumColumns}
+        data={rows}
+        getRowId={(row) => row.key}
+        showPagination={false}
+        tableContainerClassName=""
+        tableClassName="w-full min-w-[640px] table-fixed border-collapse [&_thead_th]:border-b [&_thead_th]:border-secondary-10 [&_thead_th]:bg-secondary-5 [&_thead_th]:px-2 [&_thead_th]:py-2"
+        renderRow={({ key, plan, content, contentIndex, rowSpan }) => (
+          <TableRow key={key}>
+            {contentIndex === 0 && (
+              <>
+                <TableCell rowSpan={rowSpan} className={`${CURRICULUM_BODY_CELL_CLASS} text-center`}>
+                  {plan.week_num}주차
+                </TableCell>
+                <TableCell rowSpan={rowSpan} className={`${CURRICULUM_BODY_CELL_CLASS} whitespace-nowrap`}>
+                  {formatDate(plan.date)}
+                </TableCell>
+                <TableCell rowSpan={rowSpan} className={`${CURRICULUM_BODY_CELL_CLASS} break-words`}>
+                  {plan.section || "-"}
+                </TableCell>
+              </>
+            )}
+            <TableCell className={`${CURRICULUM_BODY_CELL_CLASS} whitespace-pre-wrap break-words text-left`}>
+              {content}
+            </TableCell>
           </TableRow>
-        </TableHeader>
-        <TableBody>
-          {plans
-            .slice()
-            .sort((first, second) => first.week_num - second.week_num)
-            .map((plan) => {
-              const contents = splitPlanContent(plan.content);
-
-              return contents.map((content, contentIndex) => (
-                <TableRow key={`${plan.id}-${contentIndex}`}>
-                  {contentIndex === 0 && (
-                    <>
-                      <TableCell
-                        rowSpan={contents.length}
-                        className={`${CURRICULUM_BODY_CELL_CLASS} text-center`}
-                      >
-                        {plan.week_num}주차
-                      </TableCell>
-                      <TableCell
-                        rowSpan={contents.length}
-                        className={`${CURRICULUM_BODY_CELL_CLASS} whitespace-nowrap`}
-                      >
-                        {formatDate(plan.date)}
-                      </TableCell>
-                      <TableCell
-                        rowSpan={contents.length}
-                        className={`${CURRICULUM_BODY_CELL_CLASS} break-words`}
-                      >
-                        {plan.section || "-"}
-                      </TableCell>
-                    </>
-                  )}
-                  <TableCell
-                    className={`${CURRICULUM_BODY_CELL_CLASS} whitespace-pre-wrap break-words text-left`}
-                  >
-                    {content}
-                  </TableCell>
-                </TableRow>
-              ));
-            })}
-        </TableBody>
-      </Table>
+        )}
+      />
     </div>
   );
 }
@@ -332,14 +262,44 @@ function ReviewSection({
   );
 }
 
-function PreviewInfoRow({ label, value }: { label: string; value: string }) {
+type OverviewRow = { label: string; value: ReactNode };
+const overviewColumns: ColumnDef<OverviewRow>[] = [
+  { id: "label", header: "항목" },
+  { id: "value", header: "내용" },
+];
+
+function StudyOverviewTable({ detail, study, studyName, tags }: {
+  detail: AdminStudyDetail;
+  study: Study | null;
+  studyName: string;
+  tags: string[];
+}) {
+  const rows: OverviewRow[] = [
+    { label: "멘토", value: [detail.primary_mentor_name ?? study?.primary_mentor_name, detail.secondary_mentor_name ?? study?.secondary_mentor_name].filter(Boolean).join(", ") || "-" },
+    { label: "스터디명", value: studyName || "-" },
+    { label: "한 줄 소개", value: detail.one_liner || "-" },
+    { label: "태그", value: tags.length ? tags.map(getStudyTagLabel).join(", ") : <EmptyValue /> },
+    { label: "난이도", value: detail.difficulty ? (DIFFICULTY_LABELS[detail.difficulty] ?? detail.difficulty) : "-" },
+    { label: "강의시간", value: formatStudyTime(detail) },
+    { label: "장소", value: formatLocation(detail) },
+    { label: "면접 여부", value: detail.requires_interview ? `있음 (${formatDateTime(detail.interview_date)})` : "없음" },
+  ];
   return (
-    <TableRow>
-      <TableCell className="w-[100px] whitespace-nowrap py-3 pr-3 md:w-[140px]">
-        {label}
-      </TableCell>
-      <TableCell className="py-3">{value}</TableCell>
-    </TableRow>
+    <DataTable
+      columns={overviewColumns}
+      data={rows}
+      getRowId={(row) => row.label}
+      showPagination={false}
+      showHeader={false}
+      tableContainerClassName=""
+      tableClassName="[&_tbody]:divide-y [&_tbody]:divide-border"
+      renderRow={({ label, value }) => (
+        <TableRow key={label}>
+          <TableCell className="w-[100px] whitespace-nowrap py-3 pr-3 md:w-[140px]">{label}</TableCell>
+          <TableCell className="py-3">{value}</TableCell>
+        </TableRow>
+      )}
+    />
   );
 }
 
@@ -358,7 +318,17 @@ function RejectReasonPanel({ reason }: { reason: string | null }) {
   );
 }
 
-const CURRICULUM_HEADER_CELL_CLASS =
-  "border-b border-secondary-10 bg-secondary-5 px-2 py-2";
+const curriculumColumns: ColumnDef<{
+  key: string;
+  plan: NonNullable<AdminStudyDetail["plans"]>[number];
+  content: string;
+  contentIndex: number;
+  rowSpan: number;
+}>[] = [
+  { id: "week", header: "주차", size: 60 },
+  { id: "date", header: "진행 날짜", size: 120 },
+  { id: "section", header: "주제", size: 240 },
+  { id: "content", header: "내용" },
+];
 const CURRICULUM_BODY_CELL_CLASS =
   "border-border-gray-light border-b bg-surface-white px-2 py-2 align-top";

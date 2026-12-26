@@ -275,9 +275,9 @@ export function ProductsAdminView() {
               className="py-0"
               textToneClassName="text-muted-foreground"
             />
-          ) : (
-            "해당하는 서비스가 없습니다."
-          )
+          ) : products.length === 0 ? (
+            "등록된 서비스가 없습니다."
+          ) : undefined
         }
       />
 
