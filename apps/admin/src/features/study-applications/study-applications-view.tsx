@@ -3,12 +3,12 @@ import { DataTable } from "@/components/list/data-table";
 import { OffsetPagination } from "@/components/list/offset-pagination";
 import { SearchBar } from "@/components/list/search-bar";
 import { PageHeader } from "@/components/page-header";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/list/dropdown-menu";
+import { DropdownMenu, DropdownMenuActionTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/list/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { useListViewFilters } from "@/hooks/use-list-view-filters";
 import { handleApiError } from "@core/utils/api-client";
 import type { SortingState } from "@tanstack/react-table";
-import { Download, MoreVertical } from "lucide-react";
+import { Download } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "@/components/ui/Toast";
@@ -165,19 +165,11 @@ export function StudyApplicationsView({
 
           return (
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="text-muted-foreground h-8 w-8"
-                  disabled={isDeciding || !canDecideAutonomousStudyApplications}
-                  aria-label="자율부원 신청 처리 메뉴"
-                >
-                  <MoreVertical className="h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-32">
+              <DropdownMenuActionTrigger
+                label="자율부원 신청 처리 메뉴"
+                disabled={isDeciding || !canDecideAutonomousStudyApplications}
+              />
+              <DropdownMenuContent>
                 {application.status !== "ACCEPT" && (
                   <DropdownMenuItem
                     onSelect={() => handleDecision(application, "accept")}
@@ -187,7 +179,7 @@ export function StudyApplicationsView({
                 )}
                 {application.status !== "REJECT" && (
                   <DropdownMenuItem
-                    className="text-destructive focus:text-destructive"
+                    variant="destructive"
                     onSelect={() => handleDecision(application, "reject")}
                   >
                     불합격 처리

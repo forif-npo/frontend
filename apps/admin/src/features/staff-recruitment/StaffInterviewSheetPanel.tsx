@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { StaffApplicationDetail, StaffInterviewQuestionAnswer, StaffInterviewSheet, StaffInterviewStatus } from "@core/types/staff-recruitment";
 import { formatStaffRecruitmentDepartment } from "@core/staff-recruitment";
 import { handleApiError } from "@core/utils/api-client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { confirmDialog } from "@/components/ui/ConfirmDialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/list/dropdown-menu";
+import { DropdownMenu, DropdownMenuActionTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/list/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
@@ -373,31 +373,20 @@ function ExtraQuestionSection({
                     </h4>
                     {extra.can_edit && (
                       <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            type="button"
-                            size="icon"
-                            variant="ghost"
-                            className="text-muted-foreground"
-                            aria-label={`기타 질문 ${index + 1}번 작업 메뉴`}
-                          >
-                            <MoreVertical className="size-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
+                        <DropdownMenuActionTrigger label={`기타 질문 ${index + 1}번 작업 메뉴`} />
+                        <DropdownMenuContent>
                           <DropdownMenuItem
                             onSelect={() => {
                               setEditingId(extra.extra_question_id);
                               setEditText(extra.content);
                             }}
                           >
-                            <Pencil className="mr-2 size-4" />
                             수정
                           </DropdownMenuItem>
                           <DropdownMenuItem
+                            variant="destructive"
                             onSelect={() => void onDelete(extra.extra_question_id)}
                           >
-                            <Trash2 className="mr-2 size-4" />
                             삭제
                           </DropdownMenuItem>
                         </DropdownMenuContent>

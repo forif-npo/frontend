@@ -374,7 +374,7 @@ export function OperatorsView({
                       </DropdownMenuItem>
                       {canManageOperators && (
                         <DropdownMenuItem
-                          className="text-destructive focus:text-destructive"
+                          variant="destructive"
                           disabled={!isIncumbentPresident && isLeadershipTitle(operator.title)}
                           onClick={() => handleDeleteOperator(operator)}
                         >

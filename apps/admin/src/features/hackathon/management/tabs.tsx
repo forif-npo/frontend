@@ -441,7 +441,7 @@ export function TeamsTab({
         emptyMessage="등록된 팀이 없습니다."
         renderRowActions={(team) => (
           <DropdownMenuItem
-            className="text-destructive focus:text-destructive"
+            variant="destructive"
             onClick={() => onDeleteTeam(team)}
           >
             삭제
@@ -562,7 +562,7 @@ export function CriteriaTab({
               수정
             </DropdownMenuItem>
             <DropdownMenuItem
-              className="text-destructive focus:text-destructive"
+              variant="destructive"
               onClick={() => onDelete(criterion)}
             >
               삭제
@@ -747,7 +747,7 @@ export function AwardsTab({
               수정
             </DropdownMenuItem>
             <DropdownMenuItem
-              className="text-destructive focus:text-destructive"
+              variant="destructive"
               onClick={() => onDelete(award)}
             >
               삭제

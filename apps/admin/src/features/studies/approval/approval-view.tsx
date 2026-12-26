@@ -12,7 +12,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useListViewFilters } from "@/hooks/use-list-view-filters";
 import { handleApiError } from "@core/utils/api-client";
 import type { SortingState } from "@tanstack/react-table";
-import { Eye } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import { approveStudy, fetchStudyDetail, rejectStudy } from "../api";
@@ -252,7 +251,6 @@ export function ApprovalView({
               disabled={submittingStudyId === study.id}
               onClick={() => handleOpenReview(study)}
             >
-              <Eye className="mr-2 h-4 w-4" />
               상세 검토
             </DropdownMenuItem>
           )}

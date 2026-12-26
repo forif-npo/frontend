@@ -1,12 +1,12 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { StaffInterviewQuestion } from "@core/types/staff-recruitment";
 import { formatStaffRecruitmentDepartment } from "@core/staff-recruitment";
 import { handleApiError } from "@core/utils/api-client";
 import { Button } from "@/components/ui/button";
 import { confirmDialog } from "@/components/ui/ConfirmDialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/list/dropdown-menu";
+import { DropdownMenu, DropdownMenuActionTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/list/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/Toast";
 import { InlineLoadingState } from "@ui/components/server";
@@ -184,29 +184,17 @@ function QuestionGroup({
                 <>
                   <span className="flex-1 whitespace-pre-wrap pt-2">{question.content}</span>
                   <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="ghost"
-                        className="text-muted-foreground"
-                        aria-label={`${title} ${index + 1}번 질문 작업 메뉴`}
-                      >
-                        <MoreVertical className="size-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
+                    <DropdownMenuActionTrigger label={`${title} ${index + 1}번 질문 작업 메뉴`} />
+                    <DropdownMenuContent>
                       <DropdownMenuItem
                         onSelect={() => {
                           setEditingId(question.question_id);
                           setEditText(question.content);
                         }}
                       >
-                        <Pencil className="mr-2 size-4" />
                         수정
                       </DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => void onDelete(question)}>
-                        <Trash2 className="mr-2 size-4" />
+                      <DropdownMenuItem variant="destructive" onSelect={() => void onDelete(question)}>
                         삭제
                       </DropdownMenuItem>
                     </DropdownMenuContent>

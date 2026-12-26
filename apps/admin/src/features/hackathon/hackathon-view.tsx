@@ -329,7 +329,7 @@ export function HackathonView({
                 )}
                 {actions.delete && (
                   <DropdownMenuItem
-                    className="text-destructive focus:text-destructive"
+                    variant="destructive"
                     onClick={() => setDeleteTarget(hackathon)}
                   >
                     삭제

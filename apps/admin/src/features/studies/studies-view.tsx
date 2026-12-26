@@ -466,7 +466,7 @@ export function StudiesView({
                 스터디 정보 수정
               </DropdownMenuItem>
               <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
+                variant="destructive"
                 disabled={submittingStudyId === study.id}
                 onClick={() => handleDeleteStudy(study)}
               >

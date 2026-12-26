@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, MoreVertical } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { TimeSlotGrid } from "@ui/components/client";
 import type { StaffInterviewSchedule, StaffInterviewScheduleApplicant, StaffInterviewSlot } from "@core/types/staff-recruitment";
@@ -13,7 +13,7 @@ import { handleApiError } from "@core/utils/api-client";
 import { InlineLoadingState } from "@ui/components/server";
 import { PageHeader } from "@/components/page-header";
 import { DataTable } from "@/components/list/data-table";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/list/dropdown-menu";
+import { DropdownMenu, DropdownMenuActionTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/list/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -466,20 +466,16 @@ function ApplicantRow({
       <TableCell>
         {!editing && (
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="text-muted-foreground h-8 w-8"
-                disabled={busy}
-                aria-label={`${applicant.applicant_name} 면접 배정 관리`}
+            <DropdownMenuActionTrigger
+              label={`${applicant.applicant_name} 면접 배정 관리`}
+              disabled={busy}
+            />
+            <DropdownMenuContent>
+              <DropdownMenuItem
+                variant="destructive"
+                disabled={!applicant.assigned_slot || busy}
+                onSelect={onUnassign}
               >
-                <MoreVertical className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-40">
-              <DropdownMenuItem disabled={!applicant.assigned_slot || busy} onSelect={onUnassign}>
                 배정 취소
               </DropdownMenuItem>
               <DropdownMenuItem disabled={busy} onSelect={() => setEditing(true)}>

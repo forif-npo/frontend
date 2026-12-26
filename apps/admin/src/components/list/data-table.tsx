@@ -2,9 +2,7 @@
 import * as React from "react";
 import type { ColumnDef, RowSelectionState, Table as ReactTable, OnChangeFn, SortingState } from "@tanstack/react-table";
 import { flexRender, getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
-import { MoreVertical } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/list/dropdown-menu";
+import { DropdownMenu, DropdownMenuActionTrigger, DropdownMenuContent } from "@/components/list/dropdown-menu";
 import { OffsetPagination } from "@/components/list/offset-pagination";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
@@ -130,22 +128,11 @@ export function DataTable<TData, TValue>({
         return (
           <div className="relative flex items-center justify-center">
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="text-muted-foreground h-8 w-8"
-                  disabled={isRowActionDisabled?.(row.original)}
-                >
-                  <MoreVertical className="h-4 w-4" />
-                  <span className="sr-only">
-                    {getRowActionLabel?.(row.original) ?? "행 액션 열기"}
-                  </span>
-                </Button>
-              </DropdownMenuTrigger>
-
-              <DropdownMenuContent align="end" className="z-50 w-44">
+              <DropdownMenuActionTrigger
+                label={getRowActionLabel?.(row.original) ?? "행 액션 열기"}
+                disabled={isRowActionDisabled?.(row.original)}
+              />
+              <DropdownMenuContent>
                 {rowActions}
               </DropdownMenuContent>
             </DropdownMenu>

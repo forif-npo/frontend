@@ -292,6 +292,7 @@ export function DuesView({
         renderRowActions={(member) => (
           <>
             <DropdownMenuItem
+              variant={member.duesPaid ? "destructive" : "default"}
               disabled={isSaving || isWithdrawing}
               onClick={() => {
                 void updateMembers([member], "duesPaid", !member.duesPaid);
@@ -302,6 +303,7 @@ export function DuesView({
             </DropdownMenuItem>
 
             <DropdownMenuItem
+              variant={member.googleFormSubmitted ? "destructive" : "default"}
               disabled={isSaving || isWithdrawing}
               onClick={() =>
                 void updateMembers(
@@ -317,7 +319,7 @@ export function DuesView({
             </DropdownMenuItem>
 
             <DropdownMenuItem
-              className="text-destructive focus:text-destructive"
+              variant="destructive"
               disabled={isSaving || isWithdrawing}
               onClick={() => setWithdrawalTarget(member)}
             >

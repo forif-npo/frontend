@@ -343,7 +343,7 @@ export function MembersView({
               </DropdownMenuItem>
               {canDeleteCurrentSemesterMember && (
                 <DropdownMenuItem
-                  className="text-destructive focus:text-destructive"
+                  variant="destructive"
                   disabled={isDeleting}
                   onClick={() => handleDeleteMember(member)}
                 >
