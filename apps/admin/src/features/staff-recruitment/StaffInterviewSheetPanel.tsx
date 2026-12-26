@@ -130,7 +130,7 @@ export function StaffInterviewSheetPanel({
       {sheet.first_department && (
         <QuestionAnswerSection
           id="sheet-first"
-          title={`1지망 · ${formatStaffRecruitmentDepartment(sheet.first_department.department_name)} 질문`}
+          title={`1지망(${formatStaffRecruitmentDepartment(sheet.first_department.department_name)}) 질문`}
           questions={sheet.first_department.questions}
           onSave={saveAnswer}
         />
@@ -138,7 +138,7 @@ export function StaffInterviewSheetPanel({
       {sheet.second_department && (
         <QuestionAnswerSection
           id="sheet-second"
-          title={`2지망 · ${formatStaffRecruitmentDepartment(sheet.second_department.department_name)} 질문`}
+          title={`2지망(${formatStaffRecruitmentDepartment(sheet.second_department.department_name)}) 질문`}
           questions={sheet.second_department.questions}
           onSave={saveAnswer}
         />
