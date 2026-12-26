@@ -9,11 +9,11 @@ import { formatStaffInterviewAvailability, formatStaffRecruitmentDepartment, for
 import { handleApiError } from "@core/utils/api-client";
 import { PageHeader } from "@/components/page-header";
 import { DataTable } from "@/components/list/data-table";
+import { SearchBar } from "@/components/list/search-bar";
 import { OffsetPagination } from "@/components/list/offset-pagination";
 import { SortableHeader } from "@/components/list/sortable-header";
 import { DropdownMenuItem } from "@/components/list/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/Toast";
@@ -234,7 +234,7 @@ export function StaffApplicationsView({
         )}
       </div>
 
-      <div className="grid gap-3 md:grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)_minmax(220px,2fr)_auto]">
+      <div className="grid gap-3 md:grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)_minmax(220px,1fr)]">
         <Select
           value={recruitmentId ? String(recruitmentId) : undefined}
           onValueChange={(value) => {
@@ -288,26 +288,16 @@ export function StaffApplicationsView({
             ))}
           </SelectContent>
         </Select>
-        <Input
+        <SearchBar
           value={searchInput}
-          onChange={(event) => setSearchInput(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              setSearch(searchInput.trim());
-              setPage(0);
-            }
-          }}
-          placeholder="제출 당시 이름 검색"
-          aria-label="지원자 이름 검색"
-        />
-        <Button
-          onClick={() => {
+          onChange={setSearchInput}
+          onSearch={() => {
             setSearch(searchInput.trim());
             setPage(0);
           }}
-        >
-          검색
-        </Button>
+          placeholder="제출 당시 이름 검색"
+          ariaLabel="지원자 이름 검색"
+        />
       </div>
 
       <DataTable

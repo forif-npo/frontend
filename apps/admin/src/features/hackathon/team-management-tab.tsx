@@ -1,5 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/button";
+import { SearchBar } from "@/components/list/search-bar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -369,11 +370,12 @@ export function TeamManagementTab({
             </div>
             <div className="space-y-2">
               <Label htmlFor="create-team-members">팀원 선택</Label>
-              <Input
+              <SearchBar
                 id="create-team-members"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={setSearch}
                 placeholder="이름, 학번, 스터디, 희망 팀원 검색"
+                fullWidth
               />
               <div className="max-h-[32vh] space-y-2 overflow-y-auto rounded-md border p-2">
                 {candidates.map((participant) => {
@@ -563,10 +565,12 @@ export function TeamManagementTab({
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
-            <Input
+            <SearchBar
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={setSearch}
               placeholder="이름, 학번, 스터디, 희망 팀원 검색"
+              ariaLabel="팀원 검색"
+              fullWidth
             />
             <div className="max-h-[45vh] space-y-2 overflow-y-auto rounded-md border p-2">
               {candidates.map((participant) => {

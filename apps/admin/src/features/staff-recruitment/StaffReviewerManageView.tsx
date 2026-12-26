@@ -8,6 +8,7 @@ import { formatStaffRecruitmentTitle } from "@core/staff-recruitment";
 import { handleApiError } from "@core/utils/api-client";
 import { InlineLoadingState } from "@ui/components/server";
 import { PageHeader } from "@/components/page-header";
+import { SearchBar } from "@/components/list/search-bar";
 import { DropdownMenu, DropdownMenuActionTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/list/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -279,11 +280,11 @@ export function StaffReviewerManageView({
             권한을 부여합니다.
           </p>
         </div>
-        <Input
+        <SearchBar
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={setQuery}
           placeholder="이름, 학번, 학과, 소속으로 검색"
-          aria-label="열람 후보 검색"
+          ariaLabel="열람 후보 검색"
         />
         {!loading && filteredCandidates.length === 0 ? (
           <div className="rounded-lg border border-dashed p-8 text-center text-sm">
