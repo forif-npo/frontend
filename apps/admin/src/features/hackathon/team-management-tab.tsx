@@ -37,11 +37,19 @@ function studyGroupLabel(participant: Participant) {
   );
 }
 
-function participantDisplayName(participant: Participant) {
+function ParticipantDisplayName({ participant }: { participant: Participant }) {
   const isMentor = participant.studies?.some(
     (study) => study.role === "MENTOR",
   );
-  return `${participant.user_name}${isMentor ? " (멘토)" : ""}`;
+  return (
+    <>
+      {participant.user_name}{" "}
+      <span className="text-muted-foreground font-normal">
+        ({participant.user_id})
+      </span>
+      {isMentor && " (멘토)"}
+    </>
+  );
 }
 
 export function TeamManagementTab({
@@ -194,10 +202,7 @@ export function TeamManagementTab({
                       className="flex flex-wrap justify-between gap-x-3 py-1"
                     >
                       <span>
-                        {participantDisplayName(participant)}{" "}
-                        <span className="text-muted-foreground">
-                          ({participant.user_id})
-                        </span>
+                        <ParticipantDisplayName participant={participant} />
                         {participant.independent_team && (
                           <span className="text-muted-foreground ml-2">
                             {studyGroupLabel(participant)}
@@ -387,8 +392,7 @@ export function TeamManagementTab({
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap justify-between gap-2">
                           <span className="font-medium">
-                            {participantDisplayName(participant)}{" "}
-                            <span>({participant.user_id})</span>
+                            <ParticipantDisplayName participant={participant} />
                           </span>
                           <span className="text-muted-foreground text-xs">
                             {participant.independent_team
@@ -581,10 +585,7 @@ export function TeamManagementTab({
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap justify-between gap-2">
                         <span className="font-medium">
-                          {participantDisplayName(participant)}{" "}
-                          <span className="text-muted-foreground font-normal">
-                            ({participant.user_id})
-                          </span>
+                          <ParticipantDisplayName participant={participant} />
                         </span>
                         <span className="text-muted-foreground text-xs">
                           {participant.independent_team
