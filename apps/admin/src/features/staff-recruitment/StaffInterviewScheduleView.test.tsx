@@ -129,9 +129,10 @@ describe("StaffInterviewScheduleView assignment actions", () => {
     });
   });
 
-  it("uses the same confirmation for the badge and row menu before cancelling", async () => {
+  it("badge와 행 메뉴에서 취소 확인창을 닫아도 배정을 유지한다", async () => {
     jest
       .mocked(confirmDialog)
+      .mockResolvedValueOnce(false)
       .mockResolvedValueOnce(false)
       .mockResolvedValueOnce(true);
     render(<StaffInterviewScheduleView recruitmentId={2} />);
@@ -143,6 +144,10 @@ describe("StaffInterviewScheduleView assignment actions", () => {
     expect(unassignStaffInterview).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "배정 취소" }));
+    await act(async () => {});
+    expect(unassignStaffInterview).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "가상 지원자 배정 취소" }));
     await waitFor(() =>
       expect(unassignStaffInterview).toHaveBeenCalledWith(2, 3),
     );
@@ -151,6 +156,9 @@ describe("StaffInterviewScheduleView assignment actions", () => {
     );
     expect(jest.mocked(confirmDialog).mock.calls[0][0].description).toBe(
       "가상 지원자의 면접 배정을 취소하시겠습니까?",
+    );
+    expect(jest.mocked(confirmDialog).mock.calls[1][0]).toEqual(
+      jest.mocked(confirmDialog).mock.calls[2][0],
     );
   });
 

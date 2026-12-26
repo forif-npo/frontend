@@ -30,5 +30,26 @@ describe("ConfirmDialog", () => {
     fireEvent.click(screen.getByRole("button", { name: "진행" }));
     await expect(second).resolves.toBe(true);
     expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.body.style.pointerEvents).not.toBe("none");
+  });
+
+  it("확인창을 연속해서 닫아도 화면 잠금이 남지 않는다", async () => {
+    render(<ConfirmDialog />);
+
+    for (let index = 0; index < 2; index += 1) {
+      let result!: Promise<boolean>;
+      act(() => {
+        result = confirmDialog({
+          title: "배정 취소",
+          description: "배정을 취소하시겠습니까?",
+          confirmLabel: "배정 취소",
+        });
+      });
+
+      fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+      await expect(result).resolves.toBe(false);
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(document.body.style.pointerEvents).not.toBe("none");
+    }
   });
 });
