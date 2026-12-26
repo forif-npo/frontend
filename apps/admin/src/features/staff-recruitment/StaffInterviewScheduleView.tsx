@@ -14,9 +14,12 @@ import { InlineLoadingState } from "@ui/components/server";
 import { PageHeader } from "@/components/page-header";
 import { DataTable } from "@/components/list/data-table";
 import { DropdownMenu, DropdownMenuActionTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/list/dropdown-menu";
+import { confirmDialog } from "@/components/ui/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/Toast";
@@ -63,6 +66,7 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
   const [title, setTitle] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [hostDraft, setHostDraft] = useState<Set<string>>(new Set());
+  const [editingApplicantId, setEditingApplicantId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
 
   const apply = useCallback((next: StaffInterviewSchedule) => {
@@ -106,6 +110,28 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
     }
   };
 
+  const requestUnassign = async (applicant: StaffInterviewScheduleApplicant) => {
+    if (busy || !schedule || !applicant.assigned_slot) return;
+    const confirmed = await confirmDialog({
+      title: "면접 배정 취소",
+      description: `${applicant.applicant_name}의 면접 배정을 취소하시겠습니까?`,
+      confirmLabel: "배정 취소",
+      cancelLabel: "닫기",
+    });
+    if (!confirmed) return;
+    await run(() => unassignStaffInterview(recruitmentId, applicant.application_id));
+  };
+
+  const requestAssignment = async (applicant: StaffInterviewScheduleApplicant, slot: StaffInterviewSlot) => {
+    if (busy || !schedule) return false;
+    const previous = applicant.assigned_slot;
+    if (previous?.date === slot.date && previous.start_minute === slot.start_minute) return true;
+    return run(
+      () => assignStaffInterview(recruitmentId, applicant.application_id, slot),
+      `${applicant.applicant_name}의 면접 시간을 ${previous ? "수정" : "지정"}했습니다.`,
+    );
+  };
+
   const savedHostKeys = useMemo(
     () => (schedule ? toInterviewSlotKeys(schedule.host_slots) : new Set<string>()),
     [schedule],
@@ -128,6 +154,7 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
   }
 
   const { plan, applicants } = schedule;
+  const editingApplicant = applicants.find((applicant) => applicant.application_id === editingApplicantId);
   const bySlot = availableApplicantsBySlot(schedule.host_slots, applicants);
   const assignedByKey = new Map(
     applicants
@@ -211,8 +238,8 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
               const slot = parseTimeSlotKey(key);
               const assigned = assignedByKey.get(key);
               return (
-                <li key={key} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center">
-                  <span className="w-56 shrink-0 text-sm font-medium tabular-nums">
+                <li key={key} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-start">
+                  <span className="w-56 shrink-0 text-sm font-medium tabular-nums sm:pt-1.5">
                     {formatDate(slot.date)} {formatSlotRange(slot.startMinute, plan.slot_minutes)}
                   </span>
                   <div className="flex flex-wrap items-center gap-2">
@@ -226,9 +253,7 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
                           className="rounded-l-none text-white hover:bg-white/20 hover:text-white focus-visible:ring-white"
                           aria-label={`${assigned.applicant_name} 배정 취소`}
                           disabled={busy}
-                          onClick={() =>
-                            run(() => unassignStaffInterview(recruitmentId, assigned.application_id))
-                          }
+                          onClick={() => void requestUnassign(assigned)}
                         >
                           <X aria-hidden="true" />
                         </Button>
@@ -288,18 +313,21 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
               applicant={applicant}
               schedule={schedule}
               busy={busy}
-              onAssign={(slot) =>
-                run(
-                  () => assignStaffInterview(recruitmentId, applicant.application_id, slot),
-                  `${applicant.applicant_name}의 면접 시간을 정했습니다.`,
-                )
-              }
-              onUnassign={() =>
-                run(() => unassignStaffInterview(recruitmentId, applicant.application_id))
-              }
+              onEdit={() => setEditingApplicantId(applicant.application_id)}
+              onUnassign={() => void requestUnassign(applicant)}
             />
           )}
         />
+        {editingApplicant && (
+          <StaffInterviewAssignmentDialog
+            key={editingApplicant.application_id}
+            applicant={editingApplicant}
+            schedule={schedule}
+            busy={busy}
+            onClose={() => setEditingApplicantId(null)}
+            onSave={(slot) => requestAssignment(editingApplicant, slot)}
+          />
+        )}
       </section>
 
       <footer className="flex justify-end pt-6">
@@ -329,40 +357,16 @@ function ApplicantRow({
   applicant,
   schedule,
   busy,
-  onAssign,
+  onEdit,
   onUnassign,
 }: {
   applicant: StaffInterviewScheduleApplicant;
   schedule: StaffInterviewSchedule;
   busy: boolean;
-  onAssign: (slot: StaffInterviewSlot) => void;
+  onEdit: () => void;
   onUnassign: () => void;
 }) {
   const { plan } = schedule;
-  const [editing, setEditing] = useState(false);
-  const [date, setDate] = useState(applicant.assigned_slot?.date ?? plan.dates[0] ?? "");
-  const [minute, setMinute] = useState<string>("");
-  const [typed, setTyped] = useState("");
-
-  // 다른 지원자가 들어간 시간은 고를 수 없다. 면접은 한 타임에 한 명이다.
-  const takenByOthers = new Set(
-    schedule.applicants
-      .filter((other) => other.application_id !== applicant.application_id && other.assigned_slot)
-      .map((other) => timeSlotKey(other.assigned_slot!.date, other.assigned_slot!.start_minute)),
-  );
-  const allStarts = interviewSlotStarts(plan);
-  const freeMinutes = allStarts.filter((start) => !takenByOthers.has(timeSlotKey(date, start)));
-  // 직접 입력한 시각도 서버 규칙(면접 시간 범위 안, 칸 단위 시작)과 같은 기준으로 막는다.
-  const typedMinute = clockTimeToMinute(typed);
-  const typedError =
-    typedMinute === null
-      ? null
-      : !allStarts.includes(typedMinute)
-        ? `${plan.start_hour}시~${plan.end_hour}시 사이, ${plan.slot_minutes}분 단위로 입력해 주세요.`
-        : takenByOthers.has(timeSlotKey(date, typedMinute))
-          ? "다른 지원자가 배정된 시간입니다."
-          : null;
-  const errorId = `interview-time-error-${applicant.application_id}`;
   const { first, second } = departmentsOf(applicant);
   const noOverlap = hasNoOverlap(schedule.host_slots, applicant);
 
@@ -372,9 +376,100 @@ function ApplicantRow({
       <TableCell>{first}</TableCell>
       <TableCell>{second}</TableCell>
       <TableCell>
-        {editing ? (
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
+        {applicant.assigned_slot ? (
+          <span className="tabular-nums">{formatSlot(applicant.assigned_slot, plan.slot_minutes)}</span>
+        ) : (
+          <span className="text-muted-foreground inline-flex flex-wrap items-center gap-2">
+            -
+            {noOverlap && <Badge variant="outline">겹치는 시간 없음</Badge>}
+          </span>
+        )}
+      </TableCell>
+      <TableCell>
+        <DropdownMenu>
+          <DropdownMenuActionTrigger
+            label={`${applicant.applicant_name} 면접 배정 관리`}
+            disabled={busy}
+          />
+          <DropdownMenuContent>
+            <DropdownMenuItem
+              variant="destructive"
+              disabled={!applicant.assigned_slot || busy}
+              onSelect={onUnassign}
+            >
+              배정 취소
+            </DropdownMenuItem>
+            <DropdownMenuItem disabled={busy} onSelect={onEdit}>
+              배정 수정
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </TableCell>
+    </TableRow>
+  );
+}
+
+function StaffInterviewAssignmentDialog({
+  applicant,
+  schedule,
+  busy,
+  onClose,
+  onSave,
+}: {
+  applicant: StaffInterviewScheduleApplicant;
+  schedule: StaffInterviewSchedule;
+  busy: boolean;
+  onClose: () => void;
+  onSave: (slot: StaffInterviewSlot) => Promise<boolean>;
+}) {
+  const { plan } = schedule;
+  const [date, setDate] = useState(applicant.assigned_slot?.date ?? plan.dates[0] ?? "");
+  const [minute, setMinute] = useState(applicant.assigned_slot ? String(applicant.assigned_slot.start_minute) : "");
+  const [typed, setTyped] = useState(applicant.assigned_slot ? minuteToClockTime(applicant.assigned_slot.start_minute) : "");
+
+  // 다른 지원자가 들어간 시간은 고를 수 없다. 면접은 한 타임에 한 명이다.
+  const takenByOthers = new Set(
+    schedule.applicants
+      .filter((other) => other.application_id !== applicant.application_id && other.assigned_slot)
+      .map((other) => timeSlotKey(other.assigned_slot!.date, other.assigned_slot!.start_minute)),
+  );
+  const allStarts = interviewSlotStarts(plan);
+  const freeMinutes = allStarts.filter((start) => !takenByOthers.has(timeSlotKey(date, start)));
+  const typedMinute = clockTimeToMinute(typed);
+  const typedError =
+    typedMinute === null
+      ? null
+      : !allStarts.includes(typedMinute)
+        ? `${plan.start_hour}시~${plan.end_hour}시 사이, ${plan.slot_minutes}분 단위로 입력해 주세요.`
+        : takenByOthers.has(timeSlotKey(date, typedMinute))
+          ? "다른 지원자가 배정된 시간입니다."
+          : null;
+  const unchanged = applicant.assigned_slot?.date === date && applicant.assigned_slot.start_minute === Number(minute);
+  const dateId = `interview-date-${applicant.application_id}`;
+  const timeId = `interview-time-${applicant.application_id}`;
+  const directTimeId = `interview-direct-time-${applicant.application_id}`;
+  const errorId = `interview-time-error-${applicant.application_id}`;
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
+      <DialogContent showCloseButton={false} className="max-h-[90vh] overflow-y-auto sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>배정 수정</DialogTitle>
+          <DialogDescription>{applicant.applicant_name}의 면접 일시를 선택해 주세요.</DialogDescription>
+        </DialogHeader>
+        <form
+          className="space-y-5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (busy || !date || !minute || unchanged) return;
+            void onSave({ date, start_minute: Number(minute) }).then((saved) => {
+              if (saved) onClose();
+            });
+          }}
+        >
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor={dateId}>날짜</Label>
               <Select
                 value={date}
                 onValueChange={(next) => {
@@ -382,9 +477,10 @@ function ApplicantRow({
                   setMinute("");
                   setTyped("");
                 }}
+                disabled={busy}
               >
-                <SelectTrigger className="w-32" aria-label={`${applicant.applicant_name} 면접 날짜`}>
-                  <SelectValue />
+                <SelectTrigger id={dateId}>
+                  <SelectValue placeholder="날짜 선택" />
                 </SelectTrigger>
                 <SelectContent>
                   {plan.dates.map((candidate) => (
@@ -394,15 +490,18 @@ function ApplicantRow({
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor={timeId}>시간</Label>
               <Select
                 value={minute}
                 onValueChange={(next) => {
                   setMinute(next);
                   setTyped(minuteToClockTime(Number(next)));
                 }}
+                disabled={busy}
               >
-                {/* 시간 범위 문구("오전 11:30 - 오후 12:00")가 잘리지 않도록 내용 폭에 맞춘다. */}
-                <SelectTrigger className="w-auto min-w-44" aria-label={`${applicant.applicant_name} 면접 시간`}>
+                <SelectTrigger id={timeId}>
                   <SelectValue placeholder="시간 선택" />
                 </SelectTrigger>
                 <SelectContent>
@@ -413,74 +512,41 @@ function ApplicantRow({
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor={directTimeId}>시작 시각 직접 입력</Label>
               <Input
+                id={directTimeId}
                 type="time"
-                className="w-32"
                 step={plan.slot_minutes * 60}
                 value={typed}
+                disabled={busy}
                 onChange={(event) => {
                   const value = event.target.value;
                   setTyped(value);
                   const typedMinute = clockTimeToMinute(value);
                   setMinute(typedMinute !== null && freeMinutes.includes(typedMinute) ? String(typedMinute) : "");
                 }}
-                aria-label={`${applicant.applicant_name} 면접 시작 시각 직접 입력`}
                 aria-invalid={typedError !== null}
                 aria-describedby={typedError ? errorId : undefined}
               />
-            </div>
-            {typedError && (
-              <p id={errorId} className="text-destructive text-xs">
-                {typedError}
-              </p>
-            )}
-            <div className="flex gap-2">
-              <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
-                취소
-              </Button>
-              <Button
-                size="sm"
-                disabled={busy || !minute}
-                onClick={() => {
-                  onAssign({ date, start_minute: Number(minute) });
-                  setEditing(false);
-                }}
-              >
-                저장
-              </Button>
+              {typedError && (
+                <p id={errorId} className="text-destructive text-xs">
+                  {typedError}
+                </p>
+              )}
             </div>
           </div>
-        ) : applicant.assigned_slot ? (
-          <span className="tabular-nums">{formatSlot(applicant.assigned_slot, plan.slot_minutes)}</span>
-        ) : (
-          <span className="text-muted-foreground inline-flex flex-wrap items-center gap-2">
-            -
-            {noOverlap && <Badge variant="outline">겹치는 시간 없음</Badge>}
-          </span>
-        )}
-      </TableCell>
-      <TableCell>
-        {!editing && (
-          <DropdownMenu>
-            <DropdownMenuActionTrigger
-              label={`${applicant.applicant_name} 면접 배정 관리`}
-              disabled={busy}
-            />
-            <DropdownMenuContent>
-              <DropdownMenuItem
-                variant="destructive"
-                disabled={!applicant.assigned_slot || busy}
-                onSelect={onUnassign}
-              >
-                배정 취소
-              </DropdownMenuItem>
-              <DropdownMenuItem disabled={busy} onSelect={() => setEditing(true)}>
-                배정 수정
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-      </TableCell>
-    </TableRow>
+          <DialogFooter>
+            <Button type="button" variant="outline" disabled={busy} onClick={onClose}>
+              취소
+            </Button>
+            <Button type="submit" disabled={busy || !date || !minute || unchanged}>
+              저장
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -31,4 +31,21 @@ describe("ConfirmDialog", () => {
     await expect(second).resolves.toBe(true);
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  it("닫기 버튼 문구를 지정할 수 있다", async () => {
+    render(<ConfirmDialog />);
+
+    let result!: Promise<boolean>;
+    act(() => {
+      result = confirmDialog({
+        title: "면접 배정 취소",
+        description: "배정을 취소하시겠습니까?",
+        confirmLabel: "배정 취소",
+        cancelLabel: "닫기",
+      });
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "닫기" }));
+    await expect(result).resolves.toBe(false);
+  });
 });

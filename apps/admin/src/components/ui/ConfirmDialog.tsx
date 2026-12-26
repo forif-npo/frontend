@@ -7,6 +7,7 @@ interface Confirmation {
   title: string;
   description: string;
   confirmLabel: string;
+  cancelLabel?: string;
   dismissWithCloseButton?: boolean;
 }
 
@@ -79,7 +80,7 @@ export function ConfirmDialog() {
               variant="outline"
               onClick={() => request && finish(request.id, false)}
             >
-              취소
+              {request?.cancelLabel ?? "취소"}
             </Button>
           )}
           <Button
