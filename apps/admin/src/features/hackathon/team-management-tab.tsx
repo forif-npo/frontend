@@ -182,7 +182,7 @@ export function TeamManagementTab({
             }}
             disabled={!editable}
           >
-            <Plus className="mr-2 h-4 w-4" />팀 만들기
+            <Plus className="mr-2 h-4 w-4" />팀 생성
           </Button>
         </div>
         {groupedUnassigned.length ? (
@@ -334,7 +334,7 @@ export function TeamManagementTab({
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>팀 만들기</DialogTitle>
+            <DialogTitle>팀 생성</DialogTitle>
             <DialogDescription>
               대회 유형을 정하고 참가자와 팀장을 선택합니다.
             </DialogDescription>

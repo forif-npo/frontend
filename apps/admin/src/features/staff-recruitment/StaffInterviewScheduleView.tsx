@@ -323,7 +323,7 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
               void run(() => confirmStaffInterviewSchedule(recruitmentId), "면접 일정을 확정했습니다.")
             }
           >
-            일정 확정하기
+            일정 확정
           </Button>
           <Button
             variant="outline"
@@ -489,10 +489,10 @@ function ApplicantRow({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-40">
               <DropdownMenuItem disabled={!applicant.assigned_slot || busy} onSelect={onUnassign}>
-                배정 취소하기
+                배정 취소
               </DropdownMenuItem>
               <DropdownMenuItem disabled={busy} onSelect={() => setEditing(true)}>
-                배정 수정하기
+                배정 수정
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
