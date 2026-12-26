@@ -58,15 +58,29 @@ jest.mock("@/components/list/dropdown-menu", () => ({
   ),
 }));
 jest.mock("@/components/ui/select", () => ({
-  Select: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  SelectTrigger: ({ children }: { children: ReactNode }) => (
-    <div>{children}</div>
+  Select: ({
+    children,
+    value,
+    onValueChange,
+    disabled,
+  }: {
+    children: ReactNode;
+    value: string;
+    onValueChange: (value: string) => void;
+    disabled?: boolean;
+  }) => (
+    <select value={value} disabled={disabled} onChange={(event) => onValueChange(event.target.value)}>
+      {children}
+    </select>
   ),
+  SelectTrigger: () => null,
   SelectValue: () => null,
   SelectContent: ({ children }: { children: ReactNode }) => (
-    <div>{children}</div>
+    <>{children}</>
   ),
-  SelectItem: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  SelectItem: ({ children, value }: { children: ReactNode; value: string }) => (
+    <option value={value}>{children}</option>
+  ),
 }));
 jest.mock("./api", () => ({
   getStaffInterviewSchedule: jest.fn(),
@@ -173,12 +187,11 @@ describe("StaffInterviewScheduleView assignment actions", () => {
         { name: "저장" },
       ),
     ).toBeNull();
-    const timeInput = within(dialog).getByLabelText(
-      "시작 시각 직접 입력",
-    ) as HTMLInputElement;
-    expect(timeInput.value).toBe("17:30");
-    fireEvent.change(timeInput, {
-      target: { value: "18:00" },
+    expect(within(dialog).queryByLabelText("시작 시각 직접 입력")).toBeNull();
+    const timeSelect = within(dialog).getAllByRole("combobox")[1] as HTMLSelectElement;
+    expect(timeSelect.value).toBe("1050");
+    fireEvent.change(timeSelect, {
+      target: { value: "1080" },
     });
     expect(assignStaffInterview).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByRole("button", { name: "저장" }));

@@ -8,7 +8,7 @@ import { TimeSlotGrid } from "@ui/components/client";
 import type { StaffInterviewSchedule, StaffInterviewScheduleApplicant, StaffInterviewSlot } from "@core/types/staff-recruitment";
 import { formatStaffRecruitmentTitle } from "@core/staff-recruitment";
 import { availableApplicantsBySlot, hasNoOverlap, interviewSlotStarts, toInterviewSlotKeys, toInterviewSlotRequest } from "@core/staff-interview";
-import { clockTimeToMinute, formatSlotDate, formatSlotRange, minuteToClockTime, parseTimeSlotKey, timeSlotKey } from "@core/time-slot";
+import { formatSlotDate, formatSlotRange, parseTimeSlotKey, timeSlotKey } from "@core/time-slot";
 import { handleApiError } from "@core/utils/api-client";
 import { InlineLoadingState } from "@ui/components/server";
 import { PageHeader } from "@/components/page-header";
@@ -18,7 +18,6 @@ import { confirmDialog } from "@/components/ui/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TableCell, TableRow } from "@/components/ui/table";
@@ -424,7 +423,6 @@ function StaffInterviewAssignmentDialog({
   const { plan } = schedule;
   const [date, setDate] = useState(applicant.assigned_slot?.date ?? plan.dates[0] ?? "");
   const [minute, setMinute] = useState(applicant.assigned_slot ? String(applicant.assigned_slot.start_minute) : "");
-  const [typed, setTyped] = useState(applicant.assigned_slot ? minuteToClockTime(applicant.assigned_slot.start_minute) : "");
 
   // 다른 지원자가 들어간 시간은 고를 수 없다. 면접은 한 타임에 한 명이다.
   const takenByOthers = new Set(
@@ -434,20 +432,9 @@ function StaffInterviewAssignmentDialog({
   );
   const allStarts = interviewSlotStarts(plan);
   const freeMinutes = allStarts.filter((start) => !takenByOthers.has(timeSlotKey(date, start)));
-  const typedMinute = clockTimeToMinute(typed);
-  const typedError =
-    typedMinute === null
-      ? null
-      : !allStarts.includes(typedMinute)
-        ? `${plan.start_hour}시~${plan.end_hour}시 사이, ${plan.slot_minutes}분 단위로 입력해 주세요.`
-        : takenByOthers.has(timeSlotKey(date, typedMinute))
-          ? "다른 지원자가 배정된 시간입니다."
-          : null;
   const unchanged = applicant.assigned_slot?.date === date && applicant.assigned_slot.start_minute === Number(minute);
   const dateId = `interview-date-${applicant.application_id}`;
   const timeId = `interview-time-${applicant.application_id}`;
-  const directTimeId = `interview-direct-time-${applicant.application_id}`;
-  const errorId = `interview-time-error-${applicant.application_id}`;
 
   return (
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
@@ -474,7 +461,6 @@ function StaffInterviewAssignmentDialog({
                 onValueChange={(next) => {
                   setDate(next);
                   setMinute("");
-                  setTyped("");
                 }}
                 disabled={busy}
               >
@@ -494,10 +480,7 @@ function StaffInterviewAssignmentDialog({
               <Label htmlFor={timeId}>시간</Label>
               <Select
                 value={minute}
-                onValueChange={(next) => {
-                  setMinute(next);
-                  setTyped(minuteToClockTime(Number(next)));
-                }}
+                onValueChange={setMinute}
                 disabled={busy}
               >
                 <SelectTrigger id={timeId}>
@@ -511,29 +494,6 @@ function StaffInterviewAssignmentDialog({
                   ))}
                 </SelectContent>
               </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor={directTimeId}>시작 시각 직접 입력</Label>
-              <Input
-                id={directTimeId}
-                type="time"
-                step={plan.slot_minutes * 60}
-                value={typed}
-                disabled={busy}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  setTyped(value);
-                  const typedMinute = clockTimeToMinute(value);
-                  setMinute(typedMinute !== null && freeMinutes.includes(typedMinute) ? String(typedMinute) : "");
-                }}
-                aria-invalid={typedError !== null}
-                aria-describedby={typedError ? errorId : undefined}
-              />
-              {typedError && (
-                <p id={errorId} className="text-destructive text-xs">
-                  {typedError}
-                </p>
-              )}
             </div>
           </div>
           <DialogFooter>
