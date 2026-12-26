@@ -121,9 +121,6 @@ export function StaffInterviewSheetPanel({
 
   const myRecords = sheet && (
     <div className="space-y-10">
-      <p className="text-muted-foreground text-sm">
-        질문은 면접관이 함께 보고, 답변은 내가 적은 것만 보입니다.
-      </p>
       <QuestionAnswerSection
         id="sheet-common"
         title="공통 질문"

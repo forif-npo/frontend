@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { SearchBar } from "@/components/list/search-bar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { AdminTeam, CompetitionType, Participant } from "@core/types/hackathon";
 import { Check, Pencil, Plus, Trash2, Users } from "lucide-react";
@@ -353,20 +354,23 @@ export function TeamManagementTab({
             </div>
             <div className="space-y-2">
               <Label htmlFor="managed-team-type">대회 유형</Label>
-              <select
-                id="managed-team-type"
-                className="bg-background h-9 w-full rounded-md border px-3 text-sm"
+              <Select
                 value={competitionType}
-                onChange={(event) => {
-                  setCompetitionType(event.target.value as CompetitionType);
+                onValueChange={(value) => {
+                  setCompetitionType(value as CompetitionType);
                   setSelectedIds([]);
                   setLeaderId(undefined);
                   setSearch("");
                 }}
               >
-                <option value="HACKATHON">해커톤</option>
-                <option value="IDEATHON">아이디어톤</option>
-              </select>
+                <SelectTrigger id="managed-team-type">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="HACKATHON">해커톤</SelectItem>
+                  <SelectItem value="IDEATHON">아이디어톤</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
               <Label htmlFor="create-team-members">팀원 선택</Label>
@@ -421,26 +425,23 @@ export function TeamManagementTab({
             {selectedIds.length > 0 && (
               <div className="space-y-2">
                 <Label htmlFor="create-team-leader">팀장</Label>
-                <select
-                  id="create-team-leader"
-                  className="bg-background h-9 w-full rounded-md border px-3 text-sm"
-                  value={leaderId ?? ""}
-                  onChange={(event) =>
-                    setLeaderId(
-                      event.target.value
-                        ? Number(event.target.value)
-                        : undefined,
-                    )
-                  }
+                <Select
+                  value={leaderId == null ? undefined : String(leaderId)}
+                  onValueChange={(value) => setLeaderId(Number(value))}
                 >
-                  {selectedIds.map((id) => (
-                    <option key={id} value={id}>
-                      {activeParticipants.find(
-                        (participant) => participant.user_id === id,
-                      )?.user_name ?? id}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="create-team-leader">
+                    <SelectValue placeholder="팀장 선택" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {selectedIds.map((id) => (
+                      <SelectItem key={id} value={String(id)}>
+                        {activeParticipants.find(
+                          (participant) => participant.user_id === id,
+                        )?.user_name ?? id}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             )}
           </div>
@@ -615,26 +616,23 @@ export function TeamManagementTab({
             {selectedIds.length > 0 && (
               <div className="space-y-2">
                 <Label htmlFor="managed-team-leader">팀장</Label>
-                <select
-                  id="managed-team-leader"
-                  className="bg-background h-9 w-full rounded-md border px-3 text-sm"
-                  value={leaderId ?? ""}
-                  onChange={(event) =>
-                    setLeaderId(
-                      event.target.value
-                        ? Number(event.target.value)
-                        : undefined,
-                    )
-                  }
+                <Select
+                  value={leaderId == null ? undefined : String(leaderId)}
+                  onValueChange={(value) => setLeaderId(Number(value))}
                 >
-                  {selectedIds.map((id) => (
-                    <option key={id} value={id}>
-                      {activeParticipants.find(
-                        (participant) => participant.user_id === id,
-                      )?.user_name ?? id}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="managed-team-leader">
+                    <SelectValue placeholder="팀장 선택" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {selectedIds.map((id) => (
+                      <SelectItem key={id} value={String(id)}>
+                        {activeParticipants.find(
+                          (participant) => participant.user_id === id,
+                        )?.user_name ?? id}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             )}
           </div>
