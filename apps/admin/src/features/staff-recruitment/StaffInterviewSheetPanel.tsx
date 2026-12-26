@@ -182,13 +182,14 @@ export function StaffInterviewSheetPanel({
         {sheet && application ? (
           <>
             <SheetHeader className="border-b p-6">
-              <div className="flex items-center gap-2">
-                <SheetTitle className="text-xl">면접 기록지</SheetTitle>
-                <Badge variant="outline">
-                  {interviewStatusTitle(sheet.status)}
-                  {sheet.passed_department &&
-                    ` · ${formatStaffRecruitmentDepartment(sheet.passed_department.department_name)}`}
-                </Badge>
+              <div className="flex flex-wrap items-center gap-2">
+                <SheetTitle className="text-xl">{sheet.applicant_name} 면접 기록지</SheetTitle>
+                <Badge variant="outline">{interviewStatusTitle(sheet.status)}</Badge>
+                {sheet.passed_department && (
+                  <Badge variant="outline">
+                    {formatStaffRecruitmentDepartment(sheet.passed_department.department_name)}
+                  </Badge>
+                )}
               </div>
               <SheetDescription>지원자 정보와 면접 기록을 확인합니다.</SheetDescription>
             </SheetHeader>
