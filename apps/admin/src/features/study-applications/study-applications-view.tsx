@@ -138,7 +138,7 @@ export function StudyApplicationsView({
           value={searchQuery}
           onChange={setSearchQuery}
           onSearch={handleSearch}
-          placeholder="이름, 학번, 학과 또는 스터디 검색"
+          placeholder="이름/학번/학과/스터디명으로 검색해보세요"
         />
         <Button
           variant="outline"

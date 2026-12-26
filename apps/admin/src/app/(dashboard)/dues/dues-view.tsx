@@ -192,7 +192,7 @@ export function DuesView({
             onSearch={() =>
               requestNavigation({ search: search || null, page: "0" })
             }
-            placeholder="입금자명 또는 부원 이름 검색"
+            placeholder="이름/학과로 검색해보세요"
             autoFocus
             selectOnFocus
             inputRef={searchInputRef}

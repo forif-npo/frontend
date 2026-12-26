@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 interface SearchBarProps {
   value: string;
   onChange: (value: string) => void;
-  placeholder?: string;
+  placeholder: string;
   ariaLabel?: string;
   id?: string;
   fullWidth?: boolean;
@@ -20,7 +20,7 @@ interface SearchBarProps {
 export function SearchBar({
   value,
   onChange,
-  placeholder = "목록 검색",
+  placeholder,
   ariaLabel,
   id,
   fullWidth = false,

@@ -295,7 +295,7 @@ export function StaffApplicationsView({
             setSearch(searchInput.trim());
             setPage(0);
           }}
-          placeholder="제출 당시 이름 검색"
+          placeholder="제출 당시 이름으로 검색해보세요"
           ariaLabel="지원자 이름 검색"
         />
       </div>

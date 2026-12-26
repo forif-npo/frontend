@@ -283,7 +283,7 @@ export function StaffReviewerManageView({
         <SearchBar
           value={query}
           onChange={setQuery}
-          placeholder="이름, 학번, 학과, 소속으로 검색"
+          placeholder="이름/학번/학과/소속으로 검색해보세요"
           ariaLabel="열람 후보 검색"
         />
         {!loading && filteredCandidates.length === 0 ? (

@@ -900,12 +900,12 @@ export function CertificatesView({
             {/* 부원 검색으로 이름/학번/학과/스터디명 자동 채움 */}
             <div className="bg-surface-gray-subtler flex flex-col gap-2 rounded-md border p-3">
               <Label htmlFor="manual-member-search">
-                부원 검색 (이름 또는 학번으로 자동 채움)
+                부원 검색 (이름 또는 학과로 자동 채움)
               </Label>
               <div className="flex gap-2">
                 <Input
                   id="manual-member-search"
-                  placeholder="홍길동 또는 2024000000"
+                  placeholder="이름/학과로 검색해보세요"
                   value={memberQuery}
                   onChange={(e) => setMemberQuery(e.target.value)}
                   onKeyDown={(e) => {

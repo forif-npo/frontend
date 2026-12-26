@@ -374,7 +374,7 @@ export function TeamManagementTab({
                 id="create-team-members"
                 value={search}
                 onChange={setSearch}
-                placeholder="이름, 학번, 스터디, 희망 팀원 검색"
+                placeholder="이름/학번/스터디명/희망 팀원으로 검색해보세요"
                 fullWidth
               />
               <div className="max-h-[32vh] space-y-2 overflow-y-auto rounded-md border p-2">
@@ -568,7 +568,7 @@ export function TeamManagementTab({
             <SearchBar
               value={search}
               onChange={setSearch}
-              placeholder="이름, 학번, 스터디, 희망 팀원 검색"
+              placeholder="이름/학번/스터디 이름/희망 팀원으로 검색해보세요"
               ariaLabel="팀원 검색"
               fullWidth
             />

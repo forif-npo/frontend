@@ -346,7 +346,7 @@ export function OperatorsView({
           value={searchQuery}
           onChange={setSearchQuery}
           onSearch={handleSearch}
-          placeholder="운영진 이름을 검색해보세요"
+          placeholder="이름/학번/부서/전화번호/직책으로 검색해보세요"
         />
 
         <DataTable

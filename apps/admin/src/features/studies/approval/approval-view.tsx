@@ -210,7 +210,7 @@ export function ApprovalView({
               value={searchQuery}
               onChange={setSearchQuery}
               onSearch={handleSearch}
-              placeholder="승인 대기 스터디 검색"
+              placeholder="스터디명/멘토명으로 검색해보세요"
             />
           </div>
           <label className="flex shrink-0 cursor-pointer items-center gap-2 text-sm">
