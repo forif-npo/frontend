@@ -159,7 +159,7 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="host-slots-heading" className="text-lg font-bold">
-              회장단 면접 가능 시간
+              면접 가능 시간
             </h2>
             <p className="text-muted-foreground mt-1 text-sm">
               회장단이 면접을 볼 수 있는 시간을 칠해 주세요. 시간 단위는{" "}
@@ -187,7 +187,7 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
           onChange={setHostDraft}
           disabled={busy}
           description={null}
-          ariaLabel="회장단 면접 가능 시간 선택표"
+          ariaLabel="면접 가능 시간 선택표"
         />
       </section>
 
@@ -299,15 +299,8 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
         />
       </section>
 
-      <footer className="flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between">
-        {(hostDirty || !schedule.confirmed_at) && (
-          <p className="text-muted-foreground text-sm">
-            {hostDirty
-              ? "회장단 가능 시간을 먼저 저장해 주세요."
-              : "면접 일정을 확정한 뒤 면접 관리를 사용할 수 있습니다."}
-          </p>
-        )}
-        <div className="flex justify-end gap-2 sm:ml-auto">
+      <footer className="flex justify-end pt-6">
+        <div className="flex gap-2">
           <Button
             disabled={busy || hostDirty}
             onClick={() =>
