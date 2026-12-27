@@ -3,7 +3,7 @@ jest.mock("@core/utils/api-client", () => ({
   apiClient: { get: jest.fn(), patch: jest.fn(), post: jest.fn() },
 }));
 import { apiClient } from "@core/utils/api-client";
-import { fetchCriteria, submitTeamEvaluation, updateHackathonStatus } from "./api";
+import { fetchCriteria, fetchSubmissionStatuses, submitTeamEvaluation, updateHackathonStatus } from "./api";
 
 type JsonMock = {
   mockReset: () => void;
@@ -26,6 +26,21 @@ describe("hackathon api", () => {
     mockedGet.mockReset();
     mockedPatch.mockReset();
     mockedPost.mockReset();
+  });
+
+  it("loads every page of submission statuses", async () => {
+    const first = { hackathon_team_id: 1, submitted: true };
+    const second = { hackathon_team_id: 2, submitted: false };
+    mockedGet
+      .mockReturnValueOnce(response({ content: [first], has_next: true }))
+      .mockReturnValueOnce(response({ content: [second], has_next: false }));
+
+    await expect(fetchSubmissionStatuses(10)).resolves.toEqual([first, second]);
+    expect(apiClient.get).toHaveBeenNthCalledWith(
+      2,
+      "api/v1/admin/hackathons/10/submissions",
+      { searchParams: { page: "1", size: "100" } },
+    );
   });
 
   it("sorts criteria by display order after requesting the authenticated list", async () => {

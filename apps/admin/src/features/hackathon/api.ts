@@ -1,5 +1,5 @@
 import { apiClient } from "@core/utils/api-client";
-import type { ApiResponse, OffsetPageResponse } from "@core/types/api";
+import type { ApiResponse, CursorPageResponse, OffsetPageResponse } from "@core/types/api";
 import type { AdminTeam, Award, AwardRequest, CompetitionType, CreateHackathonRequest, CreateManagedTeamRequest, Criterion, CriterionRequest, EvaluationScore, EvaluationSummary, Hackathon, HackathonStatus, Participant, SetManagedTeamMembersRequest, SubmissionStatus, UpdateHackathonRequest } from "@core/types/hackathon";
 
 /**
@@ -96,13 +96,22 @@ export async function updateHackathonStatus(
 export async function fetchSubmissionStatuses(
   hackathonId: number,
 ): Promise<SubmissionStatus[]> {
-  const res = await apiClient
-    .get(`api/v1/admin/hackathons/${hackathonId}/submissions`, {
-      searchParams: { page: "0", size: "200" },
-    })
-    .json<ApiResponse<OffsetPageResponse<SubmissionStatus>>>();
-
-  return res.data?.content ?? [];
+  const statuses: SubmissionStatus[] = [];
+  let page = 0;
+  let hasNext = true;
+  while (hasNext) {
+    const res = await apiClient
+      .get(`api/v1/admin/hackathons/${hackathonId}/submissions`, {
+        searchParams: { page: String(page), size: "100" },
+      })
+      .json<ApiResponse<CursorPageResponse<SubmissionStatus>>>();
+    const data = res.data;
+    if (!data) throw new Error("제출물 현황을 불러오지 못했습니다.");
+    statuses.push(...data.content);
+    hasNext = data.has_next && data.content.length > 0;
+    page += 1;
+  }
+  return statuses;
 }
 
 /**

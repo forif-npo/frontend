@@ -13,6 +13,7 @@ import { createAward, createCriterion, createManagedTeam, deleteAward, deleteCri
 import { AwardDialog, ConfirmDeleteDialog, CriterionDialog, ScoringDialog } from "./management/dialogs";
 import { AwardsTab, CriteriaTab, EvaluationTab, ParticipantsTab } from "./management/tabs";
 import { TeamManagementTab } from "./team-management-tab";
+import { SubmissionsTab } from "./submissions-tab";
 import { EMPTY_AWARD, EMPTY_CRITERION, type AwardForm, type CriterionForm } from "./management/types";
 
 interface ManagementViewProps {
@@ -436,6 +437,7 @@ export function ManagementView({
         <TabsList>
           <TabsTrigger value="participants">참가자</TabsTrigger>
           <TabsTrigger value="teams">팀</TabsTrigger>
+          <TabsTrigger value="submissions">제출물</TabsTrigger>
           <TabsTrigger value="criteria">평가 기준</TabsTrigger>
           <TabsTrigger value="evaluation">심사 및 집계</TabsTrigger>
           <TabsTrigger value="awards">수상</TabsTrigger>
@@ -495,6 +497,10 @@ export function ManagementView({
               )
             }
           />
+        </TabsContent>
+
+        <TabsContent value="submissions" className="space-y-4 pt-4">
+          <SubmissionsTab hackathonId={hackathonId} teams={teams} />
         </TabsContent>
 
         <TabsContent value="criteria" className="space-y-4 pt-4">
