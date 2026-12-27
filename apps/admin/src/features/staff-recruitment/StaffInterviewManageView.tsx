@@ -45,139 +45,66 @@ export function StaffInterviewManageView({
   const [loadError, setLoadError] = useState<{ recruitmentId: number; message: string } | null>(null);
   const [questionsVersion, setQuestionsVersion] = useState(0);
   const [presidentFeaturesEnabled, setPresidentFeaturesEnabled] = useState(isPresidentTeam);
-  const accessCheckInFlight = useRef<{ recruitmentId: number; requestId: number } | null>(null);
-  const accessRequestSequence = useRef(0);
-  const accessDenied = useRef(false);
-  const presidentAccessDenied = useRef(false);
   const activeRecruitmentId = useRef(recruitmentId);
   activeRecruitmentId.current = recruitmentId;
 
   useEffect(() => {
     let cancelled = false;
-    let accessCheckQueued = false;
-    let accessEpoch = 0;
-    accessDenied.current = false;
-    presidentAccessDenied.current = false;
     setPresidentFeaturesEnabled(isPresidentTeam);
     setRound(null);
     setLoadError(null);
 
-    const checkAccess = async () => {
-      if (cancelled || accessDenied.current || document.visibilityState !== "visible") return;
-      if (accessCheckInFlight.current?.recruitmentId === recruitmentId) {
-        accessCheckQueued = true;
-        return;
-      }
-      const requestId = ++accessRequestSequence.current;
-      const requestEpoch = accessEpoch;
-      accessCheckInFlight.current = { recruitmentId, requestId };
+    const loadRound = async () => {
       try {
         const rounds = await getReviewableStaffRecruitments();
-        if (
-          cancelled ||
-          accessDenied.current ||
-          requestEpoch !== accessEpoch ||
-          document.visibilityState !== "visible"
-        ) {
-          return;
-        }
+        if (cancelled) return;
         const found = rounds.find((item) => item.recruitment_id === recruitmentId) ?? null;
         if (!found) {
-          accessDenied.current = true;
-          setRound(null);
           setLoadError({
             recruitmentId,
             message: "모집 회차가 없거나 면접 기록을 볼 권한이 없습니다.",
           });
           return;
         }
-        if (isPresidentTeam && !presidentAccessDenied.current) {
+        if (isPresidentTeam) {
           try {
             await getStaffInterviewQuestions(recruitmentId);
           } catch (error) {
+            if (cancelled) return;
             if (isForbidden(error)) {
-              presidentAccessDenied.current = true;
               setPresidentFeaturesEnabled(false);
             } else {
               throw error;
             }
           }
-          if (
-            cancelled ||
-            accessDenied.current ||
-            requestEpoch !== accessEpoch ||
-            document.visibilityState !== "visible"
-          ) {
-            return;
-          }
+          if (cancelled) return;
         }
         setLoadError(null);
         setRound(found);
       } catch (error) {
-        if (
-          cancelled ||
-          accessDenied.current ||
-          requestEpoch !== accessEpoch ||
-          document.visibilityState !== "visible"
-        ) {
-          return;
-        }
+        if (cancelled) return;
         if (isAccessDenied(error)) {
-          accessDenied.current = true;
-          setRound(null);
           setLoadError({
             recruitmentId,
             message: "면접 기록 열람 권한이 만료되었거나 회수되었습니다.",
           });
         } else {
-          setRound(null);
           setLoadError({
             recruitmentId,
             message: await handleApiError(error),
           });
         }
-      } finally {
-        if (accessCheckInFlight.current?.requestId === requestId) {
-          accessCheckInFlight.current = null;
-        }
-        if (
-          accessCheckQueued &&
-          !cancelled &&
-          !accessDenied.current &&
-          document.visibilityState === "visible"
-        ) {
-          accessCheckQueued = false;
-          void checkAccess();
-        }
       }
-    };
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "hidden") {
-        accessEpoch += 1;
-        accessCheckQueued = false;
-        // 백그라운드에 있는 동안 이미 받아 둔 지원자·면접 기록을 화면 트리에서 제거한다.
-        setRound(null);
-        setLoadError(null);
-        return;
-      }
-      void checkAccess();
     };
 
-    void checkAccess();
-    const intervalId = window.setInterval(() => void checkAccess(), 15_000);
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    window.addEventListener("focus", onVisibilityChange);
+    void loadRound();
     return () => {
       cancelled = true;
-      window.clearInterval(intervalId);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.removeEventListener("focus", onVisibilityChange);
     };
   }, [isPresidentTeam, recruitmentId]);
 
   const denyAccess = useCallback(() => {
     if (activeRecruitmentId.current !== recruitmentId) return;
-    accessDenied.current = true;
     setRound(null);
     setLoadError({
       recruitmentId,
