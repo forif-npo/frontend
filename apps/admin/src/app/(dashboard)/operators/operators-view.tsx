@@ -510,10 +510,10 @@ export function OperatorsView({
                     (!["image/jpeg", "image/jpg", "image/png"].includes(
                       file.type,
                     ) ||
-                      file.size > 5 * 1024 * 1024)
+                      file.size > 50 * 1024 * 1024)
                   ) {
                     toast.inlineError(
-                      "프로필 사진은 5MB 이하의 JPG 또는 PNG 파일만 가능합니다.",
+                      "프로필 사진은 50MB 이하의 JPG 또는 PNG 파일만 가능합니다.",
                     );
                     e.target.value = "";
                     return;
@@ -523,7 +523,7 @@ export function OperatorsView({
               />
               <p className="text-muted-foreground text-xs">
                 사진은 부원 마이페이지와 운영진 소개에도 업로드됩니다.
-                JPG 또는 PNG, 최대 5MB까지 업로드할 수 있습니다.
+                JPG 또는 PNG, 최대 50MB까지 업로드할 수 있습니다.
               </p>
             </div>
           </div>

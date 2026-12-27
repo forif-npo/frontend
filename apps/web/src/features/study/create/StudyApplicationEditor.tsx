@@ -331,7 +331,7 @@ export function StudyApplicationEditor({
               )}
               <FileUpload
                 title="새 이미지 파일 선택 (jpg, jpeg, png)"
-                description="권장 크기 1080px * 720px, 최대 5MB"
+                description="권장 크기 1080px * 720px, 최대 50MB"
                 accept="image/jpeg,image/png"
                 multiple={false}
                 maxFiles={1}
