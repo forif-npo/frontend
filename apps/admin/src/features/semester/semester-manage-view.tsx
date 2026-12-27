@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { handleApiError } from "@core/utils/api-client";
+import { LoadingState } from "@ui/components/server";
 import { changeCurrentSemester, getAdminCandidates, getCurrentSemester, getSemesterChangePreview, getSemesters, type AdminCandidate, type Semester, type SemesterChangePreview } from "./api";
 import { ScheduleSection } from "./schedule-section";
 
@@ -118,6 +119,10 @@ export function SemesterManageView({
 
   const next = nextSemester();
 
+  if (isLoading && !current) {
+    return <LoadingState />;
+  }
+
   return (
     <div className="space-y-6 p-4 sm:p-6 md:p-8">
       <PageHeader
@@ -132,7 +137,7 @@ export function SemesterManageView({
           <span className="text-muted-foreground text-sm">현재 활동 학기</span>
         </div>
         <p className="text-3xl font-bold">
-          {isLoading ? "불러오는 중..." : (current?.label ?? "-")}
+          {current?.label ?? "-"}
         </p>
 
         <div className="flex flex-wrap items-end gap-3 pt-2">

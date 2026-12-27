@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { LoadingState } from "@ui/components/server";
 import { useHackathonResults } from "../hooks/use-hackathon-results";
 import { generateSlides } from "../slides";
 import type { PresentationSlide } from "../slides";
@@ -122,14 +123,7 @@ export function PresentationScreen({ hackathonId }: PresentationScreenProps) {
   } as const;
 
   if (!hydrated) {
-    return (
-      <main
-        className="flex min-h-screen items-center justify-center"
-        style={{ ...background, color: COLORS.textMuted }}
-      >
-        불러오는 중…
-      </main>
-    );
+    return <LoadingState />;
   }
 
   const hasResults = slides.length > 1;

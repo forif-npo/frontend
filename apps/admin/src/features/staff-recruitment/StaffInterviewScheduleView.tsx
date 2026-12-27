@@ -10,7 +10,7 @@ import { formatStaffRecruitmentTitle } from "@core/staff-recruitment";
 import { availableApplicantsBySlot, hasNoOverlap, interviewSlotStarts, toInterviewSlotKeys, toInterviewSlotRequest } from "@core/staff-interview";
 import { formatSlotDate, formatSlotRange, parseTimeSlotKey, timeSlotKey } from "@core/time-slot";
 import { handleApiError } from "@core/utils/api-client";
-import { InlineLoadingState } from "@ui/components/server";
+import { LoadingState } from "@ui/components/server";
 import { PageHeader } from "@/components/page-header";
 import { DataTable } from "@/components/list/data-table";
 import { DropdownMenu, DropdownMenuActionTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/list/dropdown-menu";
@@ -142,13 +142,7 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
     return <div className="text-muted-foreground p-8 text-center">{loadError}</div>;
   }
   if (!schedule) {
-    return (
-      <InlineLoadingState
-        message="면접 일정을 불러오는 중입니다."
-        className="p-8"
-        textToneClassName="text-muted-foreground"
-      />
-    );
+    return <LoadingState />;
   }
 
   const { plan, applicants } = schedule;

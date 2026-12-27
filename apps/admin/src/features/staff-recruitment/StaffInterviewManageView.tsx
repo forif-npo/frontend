@@ -122,7 +122,7 @@ export function StaffInterviewManageView({
     );
   }
   if (!round || round.recruitment_id !== recruitmentId) {
-    return <LoadingState message="면접 관리를 불러오는 중입니다." />;
+    return <LoadingState />;
   }
 
   const back = canManageAsPresident

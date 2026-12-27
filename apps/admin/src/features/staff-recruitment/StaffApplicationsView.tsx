@@ -7,6 +7,7 @@ import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import type { AdminStaffRecruitmentRound, StaffApplicationDetail, StaffApplicationSummary } from "@core/types/staff-recruitment";
 import { formatStaffInterviewAvailability, formatStaffRecruitmentDepartment, formatStaffRecruitmentTitle } from "@core/staff-recruitment";
 import { handleApiError } from "@core/utils/api-client";
+import { LoadingState } from "@ui/components/server";
 import { PageHeader } from "@/components/page-header";
 import { DataTable } from "@/components/list/data-table";
 import { SearchBar } from "@/components/list/search-bar";
@@ -64,6 +65,8 @@ export function StaffApplicationsView({
   const [sort, setSort] = useState<StaffApplicationSort | undefined>(undefined);
   const [data, setData] = useState<StaffApplicationPage>(EMPTY_PAGE);
   const [loading, setLoading] = useState(true);
+  const [roundsLoading, setRoundsLoading] = useState(true);
+  const [hasLoadedApplications, setHasLoadedApplications] = useState(false);
   const [detail, setDetail] = useState<StaffApplicationDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [interviewSlotMinutes, setInterviewSlotMinutes] = useState<number | null>(null);
@@ -104,7 +107,10 @@ export function StaffApplicationsView({
           toast.inlineError(await handleApiError(error));
         }
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        setRoundsLoading(false);
+        setLoading(false);
+      });
   }, [initialRecruitmentId]);
 
   const load = useCallback(async () => {
@@ -130,6 +136,7 @@ export function StaffApplicationsView({
         toast.inlineError(await handleApiError(error));
       }
     } finally {
+      setHasLoadedApplications(true);
       setLoading(false);
     }
   }, [departmentId, page, recruitmentId, search, sort]);
@@ -214,6 +221,9 @@ export function StaffApplicationsView({
         </Button>
       </div>
     );
+  }
+  if (roundsLoading || (recruitmentId !== null && !hasLoadedApplications)) {
+    return <LoadingState />;
   }
 
   return (
