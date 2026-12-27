@@ -1,12 +1,12 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { StaffInterviewQuestion } from "@core/types/staff-recruitment";
 import { formatStaffRecruitmentDepartment } from "@core/staff-recruitment";
 import { handleApiError } from "@core/utils/api-client";
 import { Button } from "@/components/ui/button";
 import { confirmDialog } from "@/components/ui/ConfirmDialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/list/dropdown-menu";
+import { DropdownMenu, DropdownMenuActionTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/list/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/Toast";
 import { InlineLoadingState } from "@ui/components/server";
@@ -89,7 +89,7 @@ export function StaffInterviewQuestionsSection({
           textToneClassName="text-muted-foreground"
         />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="columns-1 gap-4 lg:columns-2">
           {groups.map((group) => (
             <QuestionGroup
               key={group.key}
@@ -150,7 +150,7 @@ function QuestionGroup({
   };
 
   return (
-    <div className="space-y-3 rounded-lg border p-4">
+    <div className="mb-4 break-inside-avoid space-y-3 rounded-lg border p-4">
       <h3 className="text-sm font-semibold">{title}</h3>
       {questions.length === 0 ? (
         <p className="text-muted-foreground text-sm">아직 질문이 없습니다.</p>
@@ -184,29 +184,17 @@ function QuestionGroup({
                 <>
                   <span className="flex-1 whitespace-pre-wrap pt-2">{question.content}</span>
                   <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="ghost"
-                        className="text-muted-foreground"
-                        aria-label={`${title} ${index + 1}번 질문 작업 메뉴`}
-                      >
-                        <MoreVertical className="size-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
+                    <DropdownMenuActionTrigger label={`${title} ${index + 1}번 질문 작업 메뉴`} />
+                    <DropdownMenuContent>
                       <DropdownMenuItem
                         onSelect={() => {
                           setEditingId(question.question_id);
                           setEditText(question.content);
                         }}
                       >
-                        <Pencil className="mr-2 size-4" />
                         수정
                       </DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => void onDelete(question)}>
-                        <Trash2 className="mr-2 size-4" />
+                      <DropdownMenuItem variant="destructive" onSelect={() => void onDelete(question)}>
                         삭제
                       </DropdownMenuItem>
                     </DropdownMenuContent>

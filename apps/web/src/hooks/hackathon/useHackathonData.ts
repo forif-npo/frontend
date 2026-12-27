@@ -1,6 +1,7 @@
 import { apiClient } from "@core/utils/api-client";
 import type { ApiResponse, CursorPageResponse } from "@core/types/api";
 import type { ArchiveHackathonDetail, CreateTeamRequest, Criterion, Evaluation, EvaluationScore, Hackathon, JoinRequest, JoinRequestStatus, Participant, RegisterParticipantRequest, Submission, SubmissionRequest, Team, UpdateTeamRequest } from "@core/types/hackathon";
+import type { UpdateTeamDetailsRequest } from "@core/types/hackathon";
 import { useCallback, useEffect, useState } from "react";
 
 interface UseHackathonDataReturn {
@@ -17,6 +18,7 @@ interface UseHackathonDataReturn {
   cancelParticipant: () => Promise<void>;
   createTeam: (body: CreateTeamRequest) => Promise<void>;
   updateTeam: (teamId: number, body: UpdateTeamRequest) => Promise<void>;
+  updateTeamDetails: (teamId: number, details: UpdateTeamDetailsRequest) => Promise<void>;
   disbandTeam: (teamId: number) => Promise<void>;
   createJoinRequest: (teamId: number, message?: string) => Promise<void>;
   fetchJoinRequests: (
@@ -106,17 +108,21 @@ export const useHackathonData = (
         const teamList = teamsRes.data?.content ?? [];
         setTeams(teamList);
 
-        // 내 팀 찾기
-        if (myParticipant) {
-          const mine = teamList.find((t) =>
-            t.members.some((m) => m.user_id === myParticipant!.user_id),
-          );
-          setMyTeam(mine ?? null);
-        } else {
-          setMyTeam(null);
-        }
       } catch {
         setTeams([]);
+      }
+
+      // 내 팀은 목록의 페이지 크기와 관계없이 직접 조회합니다.
+      if (myParticipant) {
+        try {
+          const mine = await apiClient
+            .get(`api/v1/hackathons/${hackathonId}/teams/me`)
+            .json<ApiResponse<Team>>();
+          setMyTeam(mine.data ?? null);
+        } catch {
+          setMyTeam(null);
+        }
+      } else {
         setMyTeam(null);
       }
 
@@ -187,6 +193,24 @@ export const useHackathonData = (
       await fetchData();
     },
     [fetchData, hackathonId],
+  );
+
+  const updateTeamDetails = useCallback(
+    async (teamId: number, details: UpdateTeamDetailsRequest) => {
+      if (!hackathonId) throw new Error("해커톤 정보를 찾을 수 없습니다.");
+      const res = await apiClient
+        .patch(`api/v1/hackathons/${hackathonId}/teams/${teamId}/details`, {
+          json: details,
+        })
+        .json<ApiResponse<Team>>();
+      const updatedTeam = res.data;
+      if (!updatedTeam) throw new Error("팀 정보를 불러오지 못했습니다.");
+      setMyTeam(updatedTeam);
+      setTeams((prev) => prev.map((team) =>
+        team.hackathon_team_id === teamId ? updatedTeam : team,
+      ));
+    },
+    [hackathonId],
   );
 
   const disbandTeam = useCallback(
@@ -358,6 +382,7 @@ export const useHackathonData = (
     cancelParticipant,
     createTeam,
     updateTeam,
+    updateTeamDetails,
     disbandTeam,
     createJoinRequest,
     fetchJoinRequests,

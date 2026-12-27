@@ -10,6 +10,7 @@ import { Button } from "@ui/components/client";
 import { PageHeader } from "@/components/PageHeader";
 import type { CreateTeamRequest, EvaluationScore, SubmissionRequest, UpdateTeamRequest } from "@core/types/hackathon";
 import type { RegisterParticipantRequest } from "@core/types/hackathon";
+import type { UpdateTeamDetailsRequest } from "@core/types/hackathon";
 import { WaitingStartMain } from "@/features/hackathon/WaitingStartMain";
 
 export default function HackathonDetailPage() {
@@ -33,6 +34,7 @@ export default function HackathonDetailPage() {
     cancelParticipant,
     createTeam,
     updateTeam,
+    updateTeamDetails,
     disbandTeam,
     createJoinRequest,
     fetchJoinRequests,
@@ -89,6 +91,14 @@ export default function HackathonDetailPage() {
       await runAction(() => updateTeam(teamId, body));
     },
     [runAction, updateTeam],
+  );
+
+  const handleSaveDetails = useCallback(
+    async (details: UpdateTeamDetailsRequest) => {
+      if (!myTeam) throw new Error("확정된 팀을 찾을 수 없습니다.");
+      await updateTeamDetails(myTeam.hackathon_team_id, details);
+    },
+    [myTeam, updateTeamDetails],
   );
 
   const handleDisbandTeam = useCallback(
@@ -229,6 +239,7 @@ export default function HackathonDetailPage() {
       {stage === "RECRUITMENT_CLOSED" && (
         <WaitingStartMain
           hackathon={hackathon}
+          myTeam={myTeam}
           participant={
             participant?.status === "REGISTERED" ? participant : null
           }
@@ -242,6 +253,7 @@ export default function HackathonDetailPage() {
           myTeam={myTeam}
           teams={teams}
           submissions={submissions}
+          onSaveDetails={handleSaveDetails}
           onCreateTeam={handleCreateTeam}
           onUpdateTeam={handleUpdateTeam}
           onDisbandTeam={handleDisbandTeam}

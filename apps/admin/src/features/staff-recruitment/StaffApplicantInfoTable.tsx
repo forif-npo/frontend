@@ -1,7 +1,14 @@
 import type { StaffApplicationDetail } from "@core/types/staff-recruitment";
 import { formatStaffRecruitmentDepartment } from "@core/staff-recruitment";
 import { formatPhoneNumber } from "@core/utils/phone-number";
-import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { DataTable } from "@/components/list/data-table";
+import { TableCell, TableRow } from "@/components/ui/table";
+
+const columns: ColumnDef<[string, string | number]>[] = [
+  { id: "label", header: "항목" },
+  { id: "value", header: "내용" },
+];
 
 function departmentName(detail: StaffApplicationDetail, priority: 1 | 2) {
   const name = detail.applied_departments.find(
@@ -29,20 +36,25 @@ export function StaffApplicantInfoTable({
   if (interviewTime) rows.push(["면접 일시", interviewTime]);
 
   return (
-    <Table className="text-sm">
-      <TableBody>
-        {rows.map(([label, value]) => (
-          <TableRow key={label} className="hover:bg-transparent">
-            <th
-              scope="row"
-              className="text-muted-foreground w-28 whitespace-nowrap py-3 pr-4 text-left font-normal"
-            >
-              {label}
-            </th>
-            <TableCell className="break-all py-3 text-left">{value}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <DataTable
+      columns={columns}
+      data={rows}
+      getRowId={([label]) => label}
+      showPagination={false}
+      showHeader={false}
+      tableContainerClassName=""
+      tableClassName="text-sm"
+      renderRow={([label, value]) => (
+        <TableRow key={label} className="hover:bg-transparent">
+          <th
+            scope="row"
+            className="text-muted-foreground w-28 whitespace-nowrap py-3 pr-4 text-left font-normal"
+          >
+            {label}
+          </th>
+          <TableCell className="break-all py-3 text-left">{value}</TableCell>
+        </TableRow>
+      )}
+    />
   );
 }

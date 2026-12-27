@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { StaffApplicationDetail, StaffInterviewQuestionAnswer, StaffInterviewSheet, StaffInterviewStatus } from "@core/types/staff-recruitment";
 import { formatStaffRecruitmentDepartment } from "@core/staff-recruitment";
 import { handleApiError } from "@core/utils/api-client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { confirmDialog } from "@/components/ui/ConfirmDialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/list/dropdown-menu";
+import { DropdownMenu, DropdownMenuActionTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/list/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
@@ -121,9 +121,6 @@ export function StaffInterviewSheetPanel({
 
   const myRecords = sheet && (
     <div className="space-y-10">
-      <p className="text-muted-foreground text-sm">
-        질문은 면접관이 함께 보고, 답변은 내가 적은 것만 보입니다.
-      </p>
       <QuestionAnswerSection
         id="sheet-common"
         title="공통 질문"
@@ -133,7 +130,7 @@ export function StaffInterviewSheetPanel({
       {sheet.first_department && (
         <QuestionAnswerSection
           id="sheet-first"
-          title={`1지망 · ${formatStaffRecruitmentDepartment(sheet.first_department.department_name)} 질문`}
+          title={`1지망(${formatStaffRecruitmentDepartment(sheet.first_department.department_name)}) 질문`}
           questions={sheet.first_department.questions}
           onSave={saveAnswer}
         />
@@ -141,7 +138,7 @@ export function StaffInterviewSheetPanel({
       {sheet.second_department && (
         <QuestionAnswerSection
           id="sheet-second"
-          title={`2지망 · ${formatStaffRecruitmentDepartment(sheet.second_department.department_name)} 질문`}
+          title={`2지망(${formatStaffRecruitmentDepartment(sheet.second_department.department_name)}) 질문`}
           questions={sheet.second_department.questions}
           onSave={saveAnswer}
         />
@@ -185,13 +182,14 @@ export function StaffInterviewSheetPanel({
         {sheet && application ? (
           <>
             <SheetHeader className="border-b p-6">
-              <div className="flex items-center gap-2">
-                <SheetTitle className="text-xl">면접 기록지</SheetTitle>
-                <Badge variant="outline">
-                  {interviewStatusTitle(sheet.status)}
-                  {sheet.passed_department &&
-                    ` · ${formatStaffRecruitmentDepartment(sheet.passed_department.department_name)}`}
-                </Badge>
+              <div className="flex flex-wrap items-center gap-2">
+                <SheetTitle className="text-xl">{sheet.applicant_name} 면접 기록지</SheetTitle>
+                <Badge variant="outline">{interviewStatusTitle(sheet.status)}</Badge>
+                {sheet.passed_department && (
+                  <Badge variant="outline">
+                    {formatStaffRecruitmentDepartment(sheet.passed_department.department_name)}
+                  </Badge>
+                )}
               </div>
               <SheetDescription>지원자 정보와 면접 기록을 확인합니다.</SheetDescription>
             </SheetHeader>
@@ -373,31 +371,20 @@ function ExtraQuestionSection({
                     </h4>
                     {extra.can_edit && (
                       <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            type="button"
-                            size="icon"
-                            variant="ghost"
-                            className="text-muted-foreground"
-                            aria-label={`기타 질문 ${index + 1}번 작업 메뉴`}
-                          >
-                            <MoreVertical className="size-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
+                        <DropdownMenuActionTrigger label={`기타 질문 ${index + 1}번 작업 메뉴`} />
+                        <DropdownMenuContent>
                           <DropdownMenuItem
                             onSelect={() => {
                               setEditingId(extra.extra_question_id);
                               setEditText(extra.content);
                             }}
                           >
-                            <Pencil className="mr-2 size-4" />
                             수정
                           </DropdownMenuItem>
                           <DropdownMenuItem
+                            variant="destructive"
                             onSelect={() => void onDelete(extra.extra_question_id)}
                           >
-                            <Trash2 className="mr-2 size-4" />
                             삭제
                           </DropdownMenuItem>
                         </DropdownMenuContent>

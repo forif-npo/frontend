@@ -1,9 +1,11 @@
 import type { Hackathon, Submission, Team } from "@core/types/hackathon";
+import type { UpdateTeamDetailsRequest } from "@core/types/hackathon";
 import { Body, Heading, Label } from "@ui/components/server";
 import { Button } from "@ui/components/client";
 import { formatDateTime, getRemainingLabel, sortTeamMembersLeaderFirst } from "../utils";
 import { InfoRow, Panel, PanelHeader } from "../shared";
 import { phaseLabel, type ActiveStage } from "./types";
+import { TeamDetailsEditor } from "./TeamDetailsEditor";
 
 export function TeamWorkspacePanel({
   hackathon,
@@ -14,6 +16,7 @@ export function TeamWorkspacePanel({
   isLeader,
   onSubmit,
   submitting,
+  onSaveDetails,
 }: {
   hackathon: Hackathon;
   stage: ActiveStage;
@@ -23,6 +26,7 @@ export function TeamWorkspacePanel({
   isLeader: boolean;
   onSubmit: () => void;
   submitting: boolean;
+  onSaveDetails: (details: UpdateTeamDetailsRequest) => Promise<void>;
 }) {
   const orderedMembers = sortTeamMembersLeaderFirst(team.members);
   const deadline = new Date(hackathon.ends_at);
@@ -34,12 +38,6 @@ export function TeamWorkspacePanel({
         title={team.name}
         count={`${team.member_count}명`}
       />
-      {team.description && (
-        <Body size="m" className="text-text-subtle">
-          {team.description}
-        </Body>
-      )}
-
       <div className="my-4 flex flex-wrap gap-2">
         {orderedMembers.map((member) => (
           <span
@@ -53,6 +51,12 @@ export function TeamWorkspacePanel({
           </span>
         ))}
       </div>
+
+      <TeamDetailsEditor
+        team={team}
+        editable={isLeader && stage === "IN_PROGRESS" && now >= new Date(hackathon.starts_at) && now < deadline}
+        onSave={onSaveDetails}
+      />
 
       <div className="bg-surface-gray-subtler border-border-gray-light rounded-3 flex flex-col items-start justify-between gap-4 border p-5 sm:flex-row sm:items-center">
         <div className="flex-1">

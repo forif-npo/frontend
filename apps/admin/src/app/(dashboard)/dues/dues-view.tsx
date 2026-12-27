@@ -192,7 +192,7 @@ export function DuesView({
             onSearch={() =>
               requestNavigation({ search: search || null, page: "0" })
             }
-            placeholder="입금자명 또는 부원 이름 검색"
+            placeholder="이름/학과로 검색해 보세요"
             autoFocus
             selectOnFocus
             inputRef={searchInputRef}
@@ -292,6 +292,7 @@ export function DuesView({
         renderRowActions={(member) => (
           <>
             <DropdownMenuItem
+              variant={member.duesPaid ? "destructive" : "default"}
               disabled={isSaving || isWithdrawing}
               onClick={() => {
                 void updateMembers([member], "duesPaid", !member.duesPaid);
@@ -302,6 +303,7 @@ export function DuesView({
             </DropdownMenuItem>
 
             <DropdownMenuItem
+              variant={member.googleFormSubmitted ? "destructive" : "default"}
               disabled={isSaving || isWithdrawing}
               onClick={() =>
                 void updateMembers(
@@ -317,7 +319,7 @@ export function DuesView({
             </DropdownMenuItem>
 
             <DropdownMenuItem
-              className="text-destructive focus:text-destructive"
+              variant="destructive"
               disabled={isSaving || isWithdrawing}
               onClick={() => setWithdrawalTarget(member)}
             >

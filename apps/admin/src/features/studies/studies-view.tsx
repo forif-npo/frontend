@@ -443,7 +443,7 @@ export function StudiesView({
           value={searchQuery}
           onChange={setSearchQuery}
           onSearch={handleSearch}
-          placeholder="스터디 목록 검색"
+          placeholder="스터디명/멘토명으로 검색해 보세요"
         />
 
         <DataTable
@@ -466,7 +466,7 @@ export function StudiesView({
                 스터디 정보 수정
               </DropdownMenuItem>
               <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
+                variant="destructive"
                 disabled={submittingStudyId === study.id}
                 onClick={() => handleDeleteStudy(study)}
               >

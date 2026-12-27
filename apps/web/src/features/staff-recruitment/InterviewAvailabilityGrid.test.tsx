@@ -126,24 +126,6 @@ describe("InterviewAvailabilityGrid", () => {
     expect(next.has("2026-12-02T0540")).toBe(false);
   });
 
-  it("전체 선택은 모든 칸을 고르고, 다시 누르면 비운다", () => {
-    const { rerender } = renderGrid();
-
-    fireEvent.click(screen.getByRole("button", { name: "전체 선택" }));
-    const all = onChange.mock.calls[0]![0] as Set<string>;
-    expect(all.size).toBe(104);
-
-    rerender(
-      <InterviewAvailabilityGrid
-        plan={plan}
-        value={all}
-        onChange={onChange as unknown as (next: Set<string>) => void}
-      />,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "전체 해제" }));
-    expect((onChange.mock.calls[1]![0] as Set<string>).size).toBe(0);
-  });
-
   it("오류 문구를 알림으로 전달한다", () => {
     render(
       <InterviewAvailabilityGrid

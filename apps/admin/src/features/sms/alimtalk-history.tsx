@@ -1,13 +1,16 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
+import type { ColumnDef } from "@tanstack/react-table";
 import { formatPhoneNumber } from "@core/utils/phone-number";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DataTable } from "@/components/list/data-table";
 import { handleApiError } from "@core/utils/api-client";
 import { getAlimTalkHistory } from "./api";
 import { InlineLoadingState } from "@ui/components/server";
 import type { AlimTalkTemplate } from "./types";
+
+type HistoryItem = Awaited<ReturnType<typeof getAlimTalkHistory>>["content"][number];
 
 function formatHistoryDate(value: string | null) {
   if (!value) return "-";
@@ -34,6 +37,22 @@ export function AlimTalkHistory({
         templates.map((template) => [template.templateId, template.name]),
       ),
     [templates],
+  );
+  const columns = useMemo<ColumnDef<HistoryItem>[]>(
+    () => [
+      { id: "createdAt", header: "발송 시각", cell: ({ row }) => formatHistoryDate(row.original.createdAt) },
+      {
+        id: "template",
+        header: "템플릿",
+        cell: ({ row }) => row.original.templateId
+          ? (templateNameById.get(row.original.templateId) ?? row.original.templateId)
+          : "-",
+      },
+      { id: "receiver", header: "수신 번호", cell: ({ row }) => row.original.receiver ? formatPhoneNumber(row.original.receiver) : "-" },
+      { id: "status", header: "상태", cell: ({ row }) => row.original.status ?? "-" },
+      { id: "statusCode", header: "상태 코드", cell: ({ row }) => row.original.statusCode ?? "-" },
+    ],
+    [templateNameById],
   );
 
   const loadHistory = useCallback(async (cursor?: string) => {
@@ -95,43 +114,15 @@ export function AlimTalkHistory({
         />
       )}
 
-      {!error && !isLoading && items.length === 0 && (
-        <div className="text-muted-foreground flex h-32 items-center justify-center text-sm">
-          최근 6개월 발송 이력이 없습니다.
-        </div>
-      )}
-
-      {!error && items.length > 0 && (
+      {!error && !isLoading && (
         <>
-          <Table className="max-md:min-w-[720px]">
-            <TableHeader>
-              <TableRow>
-                <TableHead>발송 시각</TableHead>
-                <TableHead>템플릿</TableHead>
-                <TableHead>수신 번호</TableHead>
-                <TableHead>상태</TableHead>
-                <TableHead>상태 코드</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((item) => (
-                <TableRow key={item.messageId}>
-                  <TableCell>{formatHistoryDate(item.createdAt)}</TableCell>
-                  <TableCell>
-                    {item.templateId
-                      ? (templateNameById.get(item.templateId) ??
-                        item.templateId)
-                      : "-"}
-                  </TableCell>
-                  <TableCell>
-                    {item.receiver ? formatPhoneNumber(item.receiver) : "-"}
-                  </TableCell>
-                  <TableCell>{item.status ?? "-"}</TableCell>
-                  <TableCell>{item.statusCode ?? "-"}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <DataTable
+            columns={columns}
+            data={items}
+            getRowId={(item) => item.messageId}
+            showPagination={false}
+            emptyMessage="최근 6개월 발송 이력이 없습니다."
+          />
 
           {hasNext && nextCursor && (
             <div className="mt-4 flex justify-center">

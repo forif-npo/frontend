@@ -2,19 +2,20 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { HTTPError } from "ky";
-import { ClipboardList, MoreVertical, ShieldAlert } from "lucide-react";
+import { ClipboardList, ShieldAlert } from "lucide-react";
+import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import type { AdminStaffRecruitmentRound, StaffApplicationDetail, StaffApplicationSummary } from "@core/types/staff-recruitment";
 import { formatStaffInterviewAvailability, formatStaffRecruitmentDepartment, formatStaffRecruitmentTitle } from "@core/staff-recruitment";
 import { handleApiError } from "@core/utils/api-client";
 import { PageHeader } from "@/components/page-header";
+import { DataTable } from "@/components/list/data-table";
+import { SearchBar } from "@/components/list/search-bar";
 import { OffsetPagination } from "@/components/list/offset-pagination";
 import { SortableHeader } from "@/components/list/sortable-header";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/list/dropdown-menu";
+import { DropdownMenuItem } from "@/components/list/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/Toast";
 import { StaffApplicationAnswerList } from "./StaffApplicationAnswerList";
 import { StaffApplicationDecision } from "./StaffApplicationDecision";
@@ -133,23 +134,6 @@ export function StaffApplicationsView({
     }
   }, [departmentId, page, recruitmentId, search, sort]);
 
-  // SortableHeader가 쓰는 tanstack 열 메서드를 서버 정렬 값에 연결한다.
-  const sortColumn = (field: "department" | "submittedAt") => ({
-    getIsSorted: () => (sort?.startsWith(`${field}:`) ? (sort.endsWith("DESC") ? "desc" : "asc") : false) as false | "asc" | "desc",
-    toggleSorting: (desc?: boolean) => {
-      setSort(`${field}:${desc ? "DESC" : "ASC"}`);
-      setPage(0);
-    },
-    clearSorting: () => {
-      setSort(undefined);
-      setPage(0);
-    },
-  });
-  const ariaSort = (field: "department" | "submittedAt") => {
-    const state = sortColumn(field).getIsSorted();
-    return state === "asc" ? "ascending" : state === "desc" ? "descending" : "none";
-  };
-
   useEffect(() => {
     void load();
   }, [load]);
@@ -183,6 +167,40 @@ export function StaffApplicationsView({
     }
   };
 
+  const sorting: SortingState = sort
+    ? [{ id: sort.startsWith("department:") ? "department" : "submittedAt", desc: sort.endsWith(":DESC") }]
+    : [];
+  const columns: ColumnDef<StaffApplicationSummary>[] = [
+    {
+      accessorKey: "applicant_name",
+      header: "이름",
+      cell: ({ row }) => <span className="font-medium">{row.original.applicant_name}</span>,
+      enableSorting: false,
+    },
+    {
+      id: "department",
+      header: ({ column }) => <SortableHeader column={column}>학과</SortableHeader>,
+      cell: ({ row }) => row.original.applicant_department ?? "-",
+    },
+    {
+      id: "firstDepartment",
+      header: "1지망 부서",
+      cell: ({ row }) => departmentName(row.original, 1),
+      enableSorting: false,
+    },
+    {
+      id: "secondDepartment",
+      header: "2지망 부서",
+      cell: ({ row }) => departmentName(row.original, 2),
+      enableSorting: false,
+    },
+    {
+      id: "submittedAt",
+      header: ({ column }) => <SortableHeader column={column}>제출 시각</SortableHeader>,
+      cell: ({ row }) => dateLabel(row.original.submitted_at),
+    },
+  ];
+
   if (accessDenied) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 px-4 text-center">
@@ -207,7 +225,7 @@ export function StaffApplicationsView({
         />
         {/* 면접 기록은 모집이 마감된 회차에서만 적는다. */}
         {selectedRound?.publication_status === "CLOSED" && (
-          <Button variant="outline" asChild>
+          <Button asChild>
             <Link href={`/staff-recruitments/${selectedRound.recruitment_id}/interviews`}>
               <ClipboardList className="mr-1 size-4" />
               면접 관리
@@ -216,7 +234,7 @@ export function StaffApplicationsView({
         )}
       </div>
 
-      <div className="grid gap-3 md:grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)_minmax(220px,2fr)_auto]">
+      <div className="grid gap-3 md:grid-cols-[minmax(220px,1fr)_minmax(180px,1fr)_minmax(220px,1fr)]">
         <Select
           value={recruitmentId ? String(recruitmentId) : undefined}
           onValueChange={(value) => {
@@ -270,92 +288,48 @@ export function StaffApplicationsView({
             ))}
           </SelectContent>
         </Select>
-        <Input
+        <SearchBar
           value={searchInput}
-          onChange={(event) => setSearchInput(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              setSearch(searchInput.trim());
-              setPage(0);
-            }
-          }}
-          placeholder="제출 당시 이름 검색"
-          aria-label="지원자 이름 검색"
-        />
-        <Button
-          onClick={() => {
+          onChange={setSearchInput}
+          onSearch={() => {
             setSearch(searchInput.trim());
             setPage(0);
           }}
-        >
-          검색
-        </Button>
+          placeholder="제출 당시 이름으로 검색해 보세요"
+          ariaLabel="지원자 이름 검색"
+        />
       </div>
 
-      <div className="rounded-lg border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>이름</TableHead>
-              <TableHead aria-sort={ariaSort("department")}>
-                <SortableHeader column={sortColumn("department")}>학과</SortableHeader>
-              </TableHead>
-              <TableHead>1지망 부서</TableHead>
-              <TableHead>2지망 부서</TableHead>
-              <TableHead aria-sort={ariaSort("submittedAt")}>
-                <SortableHeader column={sortColumn("submittedAt")}>제출 시각</SortableHeader>
-              </TableHead>
-              <TableHead className="w-14">
-                <span className="sr-only">작업</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {!loading && data.content.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="text-muted-foreground h-28">
-                  조건에 맞는 지원서가 없습니다.
-                </TableCell>
-              </TableRow>
-            ) : (
-              data.content.map((item) => (
-                <TableRow key={item.application_id}>
-                  <TableCell className="font-medium">
-                    {item.applicant_name}
-                  </TableCell>
-                  <TableCell>{item.applicant_department ?? "-"}</TableCell>
-                  <TableCell>{departmentName(item, 1)}</TableCell>
-                  <TableCell>{departmentName(item, 2)}</TableCell>
-                  <TableCell>{dateLabel(item.submitted_at)}</TableCell>
-                  <TableCell>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="text-muted-foreground h-8 w-8"
-                          disabled={detailLoading}
-                          aria-label={`${item.applicant_name} 작업 메뉴`}
-                        >
-                          <MoreVertical className="h-4 w-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-44">
-                        <DropdownMenuItem
-                          onSelect={() => void openDetail(item.application_id)}
-                        >
-                          지원서 보기
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      <DataTable
+        columns={columns}
+        data={loading ? [] : data.content}
+        getRowId={(item) => String(item.application_id)}
+        showPagination={false}
+        sorting={sorting}
+        onSortingChange={(updater) => {
+          const next = typeof updater === "function" ? updater(sorting) : updater;
+          const selected = next[0];
+          setSort(
+            selected && (selected.id === "department" || selected.id === "submittedAt")
+              ? `${selected.id}:${selected.desc ? "DESC" : "ASC"}`
+              : undefined,
+          );
+          setPage(0);
+        }}
+        emptyMessage={
+          loading ? null : search || departmentId ? undefined : "등록된 지원서가 없습니다."
+        }
+        renderRowActions={(item) => (
+          <DropdownMenuItem
+            disabled={detailLoading}
+            onSelect={() => void openDetail(item.application_id)}
+          >
+            지원서 보기
+          </DropdownMenuItem>
+        )}
+        getRowActionLabel={(item) => `${item.applicant_name} 작업 메뉴`}
+        isRowActionDisabled={() => detailLoading}
+      />
 
       <OffsetPagination
         currentPage={data.currentPage}

@@ -101,7 +101,7 @@ export function StudyEditDialog(props: StudyEditDialogProps) {
                 id="secondary-mentor"
                 value={mentorStudentId}
                 disabled={isFormDisabled}
-                placeholder="추가할 멘토의 학번을 입력해주세요"
+                placeholder="학번으로 검색해 보세요"
                 onChange={(event) => setMentorStudentId(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.key === "Enter") {
