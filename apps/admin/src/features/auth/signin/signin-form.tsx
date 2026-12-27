@@ -45,6 +45,7 @@ export function SignInForm() {
       onSubmit={handleSubmit}
     >
       <TextInput
+        className="disabled:border-gray-20 disabled:bg-gray-10"
         autoComplete="id"
         id="id"
         length="full"
@@ -57,6 +58,7 @@ export function SignInForm() {
         disabled={isLoading}
       />
       <TextInput
+        className="disabled:border-gray-20 disabled:bg-gray-10"
         autoComplete="current-password"
         type="password"
         length="full"

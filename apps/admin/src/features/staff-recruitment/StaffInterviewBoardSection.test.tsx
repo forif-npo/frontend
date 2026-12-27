@@ -103,4 +103,32 @@ describe("StaffInterviewBoardSection", () => {
     expect(screen.queryByRole("tab", { name: "면접관별 비교" })).toBeNull();
     expect(screen.getByRole("button", { name: "불합격" })).not.toBeNull();
   });
+
+  it("shows finalized interview records without editable answers or extra question actions", async () => {
+    jest.mocked(getStaffInterviewBoard).mockResolvedValue({
+      slot_minutes: 30,
+      results_finalized: true,
+      staff_registration_completed: false,
+      cards: [
+        {
+          application_id: 1,
+          applicant_name: "지원자",
+          assigned_slot: null,
+          first_department: "기획",
+          second_department: null,
+          status: "DONE",
+          passed_department: null,
+        },
+      ],
+    });
+    jest.mocked(getStaffInterviewSheet).mockResolvedValue({ ...sheet, results_finalized: true });
+
+    renderBoard(false);
+    fireEvent.click(await screen.findByRole("button", { name: "지원자 면접 기록 열기" }));
+
+    expect((await screen.findByRole("textbox", { name: "공통 질문 1번 답변" })).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("textbox", { name: "기타 질문 1번 답변" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.queryByRole("textbox", { name: "기타 질문 추가" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "기타 질문 1번 작업 메뉴" })).toBeNull();
+  });
 });

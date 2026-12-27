@@ -50,6 +50,7 @@ export function StaffInterviewSheetPanel({
   const [sheet, setSheet] = useState<StaffInterviewSheet | null>(null);
   const [application, setApplication] = useState<StaffApplicationDetail | null>(null);
   const [busy, setBusy] = useState(false);
+  const readOnly = resultsFinalized || sheet?.results_finalized === true;
 
   useEffect(() => {
     if (applicationId === null) {
@@ -93,6 +94,7 @@ export function StaffInterviewSheetPanel({
   };
 
   const save = async (action: () => Promise<StaffInterviewSheet>, success?: string) => {
+    if (readOnly) return false;
     try {
       applySheet(await enqueueRef.current(action));
       if (success) toast.success(success);
@@ -105,7 +107,7 @@ export function StaffInterviewSheetPanel({
   };
 
   const changeStatus = async (status: StaffInterviewStatus) => {
-    if (!sheet || resultsFinalized || busy) return;
+    if (!sheet || readOnly || busy) return;
     const target = sheet.application_id;
     setBusy(true);
     try {
@@ -125,6 +127,7 @@ export function StaffInterviewSheetPanel({
         id="sheet-common"
         title="공통 질문"
         questions={sheet.common_questions}
+        readOnly={readOnly}
         onSave={saveAnswer}
       />
       {sheet.first_department && (
@@ -132,6 +135,7 @@ export function StaffInterviewSheetPanel({
           id="sheet-first"
           title={`1지망(${formatStaffRecruitmentDepartment(sheet.first_department.department_name)}) 질문`}
           questions={sheet.first_department.questions}
+          readOnly={readOnly}
           onSave={saveAnswer}
         />
       )}
@@ -140,12 +144,14 @@ export function StaffInterviewSheetPanel({
           id="sheet-second"
           title={`2지망(${formatStaffRecruitmentDepartment(sheet.second_department.department_name)}) 질문`}
           questions={sheet.second_department.questions}
+          readOnly={readOnly}
           onSave={saveAnswer}
         />
       )}
 
       <ExtraQuestionSection
         sheet={sheet}
+        readOnly={readOnly}
         onAdd={(content) =>
           save(() => addStaffInterviewExtraQuestion(recruitmentId, sheet.application_id, content))
         }
@@ -218,22 +224,22 @@ export function StaffInterviewSheetPanel({
             {isPresidentTeam && (
               <SheetFooter className="flex-row justify-end gap-2 border-t p-4">
                 {sheet.status === "BEFORE" && (
-                  <Button disabled={busy || resultsFinalized} onClick={() => void changeStatus("DONE")}>
+                  <Button disabled={busy || readOnly} onClick={() => void changeStatus("DONE")}>
                     면접 완료
                   </Button>
                 )}
                 {sheet.status === "DONE" && (
                   <>
-                    <Button variant="outline" disabled={busy || resultsFinalized} onClick={() => void changeStatus("FAILED")}>
+                    <Button variant="outline" disabled={busy || readOnly} onClick={() => void changeStatus("FAILED")}>
                       불합격
                     </Button>
-                    <Button disabled={busy || resultsFinalized} onClick={() => void changeStatus("PASSED")}>
+                    <Button disabled={busy || readOnly} onClick={() => void changeStatus("PASSED")}>
                       합격
                     </Button>
                   </>
                 )}
                 {(sheet.status === "PASSED" || sheet.status === "FAILED") && (
-                  <Button variant="outline" disabled={busy || resultsFinalized} onClick={() => void changeStatus("DONE")}>
+                  <Button variant="outline" disabled={busy || readOnly} onClick={() => void changeStatus("DONE")}>
                     면접 완료로 되돌리기
                   </Button>
                 )}
@@ -272,11 +278,13 @@ function QuestionAnswerSection({
   id,
   title,
   questions,
+  readOnly,
   onSave,
 }: {
   id: string;
   title: string;
   questions: StaffInterviewQuestionAnswer[];
+  readOnly: boolean;
   onSave: (questionId: number, answer: string) => Promise<boolean>;
 }) {
   return (
@@ -296,6 +304,7 @@ function QuestionAnswerSection({
               <AnswerBox
                 label={`${title} ${index + 1}번 답변`}
                 saved={question.answer}
+                readOnly={readOnly}
                 onSave={(answer) => onSave(question.question_id, answer)}
               />
             </li>
@@ -308,12 +317,14 @@ function QuestionAnswerSection({
 
 function ExtraQuestionSection({
   sheet,
+  readOnly,
   onAdd,
   onUpdateContent,
   onSaveAnswer,
   onDelete,
 }: {
   sheet: StaffInterviewSheet;
+  readOnly: boolean;
   onAdd: (content: string) => Promise<boolean>;
   onUpdateContent: (extraQuestionId: number, content: string) => Promise<boolean>;
   onSaveAnswer: (extraQuestionId: number, answer: string) => Promise<boolean>;
@@ -324,7 +335,7 @@ function ExtraQuestionSection({
   const [editText, setEditText] = useState("");
 
   const add = async () => {
-    if (!draft.trim()) return;
+    if (readOnly || !draft.trim()) return;
     if (await onAdd(draft.trim())) setDraft("");
   };
 
@@ -341,7 +352,7 @@ function ExtraQuestionSection({
           {sheet.extra_questions.map((extra, index) => (
             <li key={extra.extra_question_id} className="space-y-2">
               <div className="flex items-start gap-2">
-                {editingId === extra.extra_question_id ? (
+                {!readOnly && editingId === extra.extra_question_id ? (
                   <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                     <span className="font-semibold">{index + 1}.</span>
                     <Input
@@ -369,7 +380,7 @@ function ExtraQuestionSection({
                     <h4 className="flex-1 pt-2 font-semibold">
                       {index + 1}. {extra.content}
                     </h4>
-                    {extra.can_edit && (
+                    {!readOnly && extra.can_edit && (
                       <DropdownMenu>
                         <DropdownMenuActionTrigger label={`기타 질문 ${index + 1}번 작업 메뉴`} />
                         <DropdownMenuContent>
@@ -396,31 +407,34 @@ function ExtraQuestionSection({
               <AnswerBox
                 label={`기타 질문 ${index + 1}번 답변`}
                 saved={extra.answer}
+                readOnly={readOnly}
                 onSave={(answer) => onSaveAnswer(extra.extra_question_id, answer)}
               />
             </li>
           ))}
         </ol>
       )}
-      <div className="flex gap-2">
-        <Input
-          value={draft}
-          maxLength={500}
-          placeholder="물어본 질문을 입력하고 추가를 누르세요"
-          aria-label="기타 질문 추가"
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              void add();
-            }
-          }}
-        />
-        <Button variant="outline" disabled={!draft.trim()} onClick={() => void add()}>
-          <Plus className="mr-1 size-4" />
-          추가
-        </Button>
-      </div>
+      {!readOnly && (
+        <div className="flex gap-2">
+          <Input
+            value={draft}
+            maxLength={500}
+            placeholder="물어본 질문을 입력하고 추가를 누르세요"
+            aria-label="기타 질문 추가"
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                void add();
+              }
+            }}
+          />
+          <Button variant="outline" disabled={!draft.trim()} onClick={() => void add()}>
+            <Plus className="mr-1 size-4" />
+            추가
+          </Button>
+        </div>
+      )}
     </section>
   );
 }
@@ -429,10 +443,12 @@ function ExtraQuestionSection({
 function AnswerBox({
   label,
   saved,
+  readOnly,
   onSave,
 }: {
   label: string;
   saved: string | null;
+  readOnly: boolean;
   onSave: (answer: string) => Promise<boolean>;
 }) {
   const [value, setValue] = useState(saved ?? "");
@@ -440,10 +456,11 @@ function AnswerBox({
 
   useEffect(() => {
     setValue(saved ?? "");
-  }, [saved]);
+    setState("idle");
+  }, [saved, readOnly]);
 
   const commit = async () => {
-    if (value.trim() === (saved ?? "").trim()) return;
+    if (readOnly || value.trim() === (saved ?? "").trim()) return;
     setState("saving");
     const ok = await onSave(value);
     setState(ok ? "saved" : "idle");
@@ -456,7 +473,8 @@ function AnswerBox({
         rows={3}
         maxLength={10000}
         aria-label={label}
-        placeholder="면접자의 답변을 적어 주세요"
+        disabled={readOnly}
+        placeholder={readOnly ? undefined : "면접자의 답변을 적어 주세요"}
         onChange={(event) => {
           setValue(event.target.value);
           setState("idle");
