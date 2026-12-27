@@ -300,8 +300,8 @@ export const useHackathonData = (
       const endpoint = `api/v1/hackathons/${hackathonId}/teams/${teamId}/submission`;
       const request =
         method === "PUT"
-          ? apiClient.put(endpoint, { body: formData })
-          : apiClient.post(endpoint, { body: formData });
+          ? apiClient.put(endpoint, { body: formData, timeout: 120_000 })
+          : apiClient.post(endpoint, { body: formData, timeout: 120_000 });
       await request.json<ApiResponse<Submission>>();
       await fetchData();
     },

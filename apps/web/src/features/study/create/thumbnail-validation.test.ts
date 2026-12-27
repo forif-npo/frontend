@@ -2,11 +2,11 @@ import { describe, expect, it } from "@jest/globals";
 import { getThumbnailValidationMessage } from "@/utils/thumbnail-validation";
 
 describe("getThumbnailValidationMessage", () => {
-  it("accepts jpeg and png files up to 5MB", () => {
+  it("accepts jpeg and png files up to 50MB", () => {
     expect(
       getThumbnailValidationMessage({
         type: "image/jpeg",
-        size: 5 * 1024 * 1024,
+        size: 50 * 1024 * 1024,
       }),
     ).toBeNull();
     expect(
@@ -24,8 +24,8 @@ describe("getThumbnailValidationMessage", () => {
     expect(
       getThumbnailValidationMessage({
         type: "image/png",
-        size: 5 * 1024 * 1024 + 1,
+        size: 50 * 1024 * 1024 + 1,
       }),
-    ).toBe("이미지 파일은 최대 5MB까지 업로드할 수 있습니다.");
+    ).toBe("이미지 파일은 최대 50MB까지 업로드할 수 있습니다.");
   });
 });

@@ -136,9 +136,9 @@ export default function HackathonDetailPage() {
       presentation?: File | null,
       method?: "POST" | "PUT",
     ) => {
-      await runAction(() => submitProject(teamId, body, presentation, method));
+      await submitProject(teamId, body, presentation, method);
     },
-    [runAction, submitProject],
+    [submitProject],
   );
 
   const handleSubmitEvaluation = useCallback(

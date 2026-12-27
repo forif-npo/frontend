@@ -172,7 +172,7 @@ export function StudyEditDialog(props: StudyEditDialogProps) {
                 }
               />
               <p className="text-muted-foreground text-xs">
-                JPG, JPEG, PNG 형식만 가능하며 최대 5MB입니다.
+                JPG, JPEG, PNG 형식만 가능하며 최대 50MB입니다.
               </p>
             </div>
             <div className="space-y-2">

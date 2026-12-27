@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { handleApiError } from "@core/utils/api-client";
 import { deleteProductThumbnail, updateProduct, uploadProductThumbnail, type AdminProduct, type UpdateProductBody } from "./api";
 
-const MAX_THUMBNAIL_BYTES = 5 * 1024 * 1024;
+const MAX_THUMBNAIL_BYTES = 50 * 1024 * 1024;
 
 interface ProductEditDialogProps {
   product: AdminProduct | null;
@@ -95,7 +95,7 @@ export function ProductEditDialog({
       return;
     }
     if (file.size > MAX_THUMBNAIL_BYTES) {
-      setInlineError("이미지 크기는 5MB 이하여야 합니다.");
+      setInlineError("이미지 크기는 50MB 이하여야 합니다.");
       return;
     }
     setThumbnailFile(file);
@@ -248,7 +248,7 @@ export function ProductEditDialog({
                       </Button>
                     )}
                     <p className="text-muted-foreground text-xs">
-                      5MB 이하 이미지 · 가로형 권장
+                      50MB 이하 이미지 · 가로형 권장
                       {thumbnailFile && (
                         <span className="text-text-warning ml-1 font-medium">
                           (저장해야 반영됩니다)

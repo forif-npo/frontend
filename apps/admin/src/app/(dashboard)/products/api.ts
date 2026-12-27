@@ -95,7 +95,7 @@ export async function updateProduct(
   return response.data!;
 }
 
-/** 대표 이미지 등록·교체 (5MB 이하 이미지) */
+/** 대표 이미지 등록·교체 (50MB 이하 이미지) */
 export async function uploadProductThumbnail(
   productId: number,
   file: File,
