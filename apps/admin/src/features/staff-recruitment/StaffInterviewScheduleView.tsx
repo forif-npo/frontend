@@ -22,7 +22,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { toast } from "@/components/ui/Toast";
-import { assignStaffInterview, confirmStaffInterviewSchedule, getStaffInterviewSchedule, getStaffRecruitments, saveStaffInterviewHostSlots, unassignStaffInterview } from "./api";
+import { assignStaffInterview, cancelStaffInterviewScheduleConfirmation, confirmStaffInterviewSchedule, getStaffInterviewSchedule, getStaffRecruitments, saveStaffInterviewHostSlots, unassignStaffInterview } from "./api";
 
 function formatDate(date: string): string {
   const { label, weekday } = formatSlotDate(date);
@@ -67,6 +67,7 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
   const [hostDraft, setHostDraft] = useState<Set<string>>(new Set());
   const [editingApplicantId, setEditingApplicantId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const canEditSchedule = schedule !== null && !schedule.confirmed_at && !schedule.results_finalized;
 
   const apply = useCallback((next: StaffInterviewSchedule) => {
     setSchedule(next);
@@ -110,7 +111,7 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
   };
 
   const requestUnassign = async (applicant: StaffInterviewScheduleApplicant) => {
-    if (busy || !schedule || !applicant.assigned_slot) return;
+    if (busy || !canEditSchedule || !applicant.assigned_slot) return;
     const confirmed = await confirmDialog({
       title: "면접 배정 취소",
       description: `${applicant.applicant_name}의 면접 배정을 취소하시겠습니까?`,
@@ -121,13 +122,24 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
   };
 
   const requestAssignment = async (applicant: StaffInterviewScheduleApplicant, slot: StaffInterviewSlot) => {
-    if (busy || !schedule) return false;
+    if (busy || !canEditSchedule) return false;
     const previous = applicant.assigned_slot;
     if (previous?.date === slot.date && previous.start_minute === slot.start_minute) return true;
     return run(
       () => assignStaffInterview(recruitmentId, applicant.application_id, slot),
       `${applicant.applicant_name}의 면접 시간을 ${previous ? "수정" : "지정"}했습니다.`,
     );
+  };
+
+  const requestCancelConfirmation = async () => {
+    if (busy || !schedule?.confirmed_at || schedule.results_finalized) return;
+    const confirmed = await confirmDialog({
+      title: "면접 일정 확정 취소",
+      description: "면접 일정 확정을 취소하시겠습니까?",
+      confirmLabel: "확정 취소",
+    });
+    if (!confirmed) return;
+    await run(() => cancelStaffInterviewScheduleConfirmation(recruitmentId));
   };
 
   const savedHostKeys = useMemo(
@@ -186,7 +198,7 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
             </p>
           </div>
           <Button
-            disabled={!hostDirty || busy}
+            disabled={!canEditSchedule || !hostDirty || busy}
             onClick={() =>
               run(
                 () => saveStaffInterviewHostSlots(recruitmentId, toInterviewSlotRequest(hostDraft)),
@@ -204,7 +216,7 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
           slotMinutes={plan.slot_minutes}
           value={hostDraft}
           onChange={setHostDraft}
-          disabled={busy}
+          disabled={busy || !canEditSchedule}
           description={null}
           ariaLabel="면접 가능 시간 선택표"
         />
@@ -236,19 +248,21 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
                   </span>
                   <div className="flex flex-wrap items-center gap-2">
                     {assigned ? (
-                      <Badge className="gap-1 bg-primary-50 py-0 pl-2.5 pr-0 text-white hover:bg-primary-50">
+                      <Badge className={`gap-1 bg-primary-50 pl-2.5 text-white hover:bg-primary-50 ${canEditSchedule ? "py-0 pr-0" : "py-1 pr-2.5"}`}>
                         <span>{assigned.applicant_name} 배정</span>
-                        <Button
-                          variant="ghost"
-                          size="actionIcon"
-                          type="button"
-                          className="rounded-l-none text-white hover:bg-white/20 hover:text-white focus-visible:ring-white"
-                          aria-label={`${assigned.applicant_name} 배정 취소`}
-                          disabled={busy}
-                          onClick={() => void requestUnassign(assigned)}
-                        >
-                          <X aria-hidden="true" />
-                        </Button>
+                        {canEditSchedule && (
+                          <Button
+                            variant="ghost"
+                            size="actionIcon"
+                            type="button"
+                            className="rounded-l-none text-white hover:bg-white/20 hover:text-white focus-visible:ring-white"
+                            aria-label={`${assigned.applicant_name} 배정 취소`}
+                            disabled={busy}
+                            onClick={() => void requestUnassign(assigned)}
+                          >
+                            <X aria-hidden="true" />
+                          </Button>
+                        )}
                       </Badge>
                     ) : candidates.length === 0 ? (
                       <span className="text-muted-foreground text-sm">-</span>
@@ -260,7 +274,7 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
                             key={candidate.application_id}
                             variant="outline"
                             size="sm"
-                            disabled={busy || elsewhere}
+                            disabled={busy || !canEditSchedule || elsewhere}
                             onClick={() =>
                               run(() =>
                                 assignStaffInterview(recruitmentId, candidate.application_id, {
@@ -305,12 +319,13 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
               applicant={applicant}
               schedule={schedule}
               busy={busy}
+              canEdit={canEditSchedule}
               onEdit={() => setEditingApplicantId(applicant.application_id)}
               onUnassign={() => void requestUnassign(applicant)}
             />
           )}
         />
-        {editingApplicant && (
+        {editingApplicant && canEditSchedule && (
           <StaffInterviewAssignmentDialog
             key={editingApplicant.application_id}
             applicant={editingApplicant}
@@ -324,14 +339,24 @@ export function StaffInterviewScheduleView({ recruitmentId }: { recruitmentId: n
 
       <footer className="flex justify-end pt-6">
         <div className="flex gap-2">
-          <Button
-            disabled={busy || hostDirty}
-            onClick={() =>
-              void run(() => confirmStaffInterviewSchedule(recruitmentId), "면접 일정을 확정했습니다.")
-            }
-          >
-            일정 확정
-          </Button>
+          {schedule.confirmed_at ? (
+            <Button
+              variant="outline"
+              disabled={busy || schedule.results_finalized}
+              onClick={() => void requestCancelConfirmation()}
+            >
+              일정 확정 취소
+            </Button>
+          ) : (
+            <Button
+              disabled={busy || hostDirty || schedule.results_finalized}
+              onClick={() =>
+                void run(() => confirmStaffInterviewSchedule(recruitmentId), "면접 일정을 확정했습니다.")
+              }
+            >
+              일정 확정
+            </Button>
+          )}
           <Button
             variant="outline"
             disabled={!schedule.confirmed_at || busy}
@@ -349,12 +374,14 @@ function ApplicantRow({
   applicant,
   schedule,
   busy,
+  canEdit,
   onEdit,
   onUnassign,
 }: {
   applicant: StaffInterviewScheduleApplicant;
   schedule: StaffInterviewSchedule;
   busy: boolean;
+  canEdit: boolean;
   onEdit: () => void;
   onUnassign: () => void;
 }) {
@@ -386,12 +413,12 @@ function ApplicantRow({
           <DropdownMenuContent>
             <DropdownMenuItem
               variant="destructive"
-              disabled={!applicant.assigned_slot || busy}
+              disabled={!canEdit || !applicant.assigned_slot || busy}
               onSelect={onUnassign}
             >
               배정 취소
             </DropdownMenuItem>
-            <DropdownMenuItem disabled={busy} onSelect={onEdit}>
+            <DropdownMenuItem disabled={!canEdit || busy} onSelect={onEdit}>
               배정 수정
             </DropdownMenuItem>
           </DropdownMenuContent>

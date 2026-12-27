@@ -8,7 +8,11 @@ jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: jest.fn() }),
 }));
 jest.mock("@/components/page-header", () => ({ PageHeader: () => null }));
-jest.mock("@ui/components/client", () => ({ TimeSlotGrid: () => null }));
+jest.mock("@ui/components/client", () => ({
+  TimeSlotGrid: ({ disabled }: { disabled?: boolean }) => (
+    <button type="button" aria-label="면접 가능 시간 선택표" disabled={disabled} />
+  ),
+}));
 jest.mock("@core/utils/api-client", () => ({ handleApiError: jest.fn() }));
 jest.mock("@/components/ui/Toast", () => ({
   toast: { success: jest.fn(), inlineError: jest.fn() },
@@ -89,11 +93,13 @@ jest.mock("./api", () => ({
   unassignStaffInterview: jest.fn(),
   saveStaffInterviewHostSlots: jest.fn(),
   confirmStaffInterviewSchedule: jest.fn(),
+  cancelStaffInterviewScheduleConfirmation: jest.fn(),
 }));
 
 import { confirmDialog } from "@/components/ui/ConfirmDialog";
 import {
   assignStaffInterview,
+  cancelStaffInterviewScheduleConfirmation,
   getStaffInterviewSchedule,
   getStaffRecruitments,
   unassignStaffInterview,
@@ -126,6 +132,7 @@ const schedule: StaffInterviewSchedule = {
     },
   ],
   confirmed_at: null,
+  results_finalized: false,
 };
 
 describe("StaffInterviewScheduleView assignment actions", () => {
@@ -141,6 +148,45 @@ describe("StaffInterviewScheduleView assignment actions", () => {
       ...schedule,
       applicants: [{ ...schedule.applicants[0], assigned_slot: nextSlot }],
     });
+    jest.mocked(cancelStaffInterviewScheduleConfirmation).mockResolvedValue(schedule);
+  });
+
+  it("locks assignments while confirmed and unlocks them after canceling confirmation", async () => {
+    jest.mocked(getStaffInterviewSchedule).mockResolvedValue({
+      ...schedule,
+      confirmed_at: "2026-12-03T12:00:00+09:00",
+    });
+    jest.mocked(confirmDialog).mockResolvedValue(true);
+    render(<StaffInterviewScheduleView recruitmentId={2} />);
+
+    const cancel = await screen.findByRole("button", { name: "일정 확정 취소" });
+    expect((screen.getByRole("button", { name: "면접 가능 시간 선택표" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "가상 지원자 배정 취소" })).toBeNull();
+    expect((screen.getByRole("button", { name: "가상 지원자 면접 배정 관리" }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole("button", { name: "배정 취소" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "배정 수정" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "일정 확정" })).toBeNull();
+
+    fireEvent.click(cancel);
+    await waitFor(() => expect(cancelStaffInterviewScheduleConfirmation).toHaveBeenCalledWith(2));
+    expect(await screen.findByRole("button", { name: "일정 확정" })).not.toBeNull();
+    expect(screen.getByRole("button", { name: "가상 지원자 배정 취소" })).not.toBeNull();
+    expect((screen.getByRole("button", { name: "배정 수정" }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("keeps confirmation cancellation and assignments disabled after results are finalized", async () => {
+    jest.mocked(getStaffInterviewSchedule).mockResolvedValue({
+      ...schedule,
+      confirmed_at: "2026-12-03T12:00:00+09:00",
+      results_finalized: true,
+    });
+    render(<StaffInterviewScheduleView recruitmentId={2} />);
+
+    expect((await screen.findByRole("button", { name: "일정 확정 취소" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: "가상 지원자 배정 취소" })).toBeNull();
+    expect((screen.getByRole("button", { name: "가상 지원자 면접 배정 관리" }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole("button", { name: "배정 취소" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "배정 수정" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("badge와 행 메뉴에서 취소 확인창을 닫아도 배정을 유지한다", async () => {

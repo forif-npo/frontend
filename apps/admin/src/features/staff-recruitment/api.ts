@@ -193,6 +193,15 @@ export async function confirmStaffInterviewSchedule(
   return response.data!;
 }
 
+export async function cancelStaffInterviewScheduleConfirmation(
+  recruitmentId: number,
+): Promise<StaffInterviewSchedule> {
+  const response = await apiClient
+    .delete(`${interviewSchedulePath(recruitmentId)}/confirm`)
+    .json<ApiResponse<StaffInterviewSchedule>>();
+  return response.data!;
+}
+
 function interviewQuestionPath(recruitmentId: number) {
   return `api/v1/admin/staff-recruitments/${recruitmentId}/interview-questions`;
 }

@@ -139,6 +139,7 @@ export interface StaffInterviewSchedule {
   host_slots: StaffInterviewSlot[];
   applicants: StaffInterviewScheduleApplicant[];
   confirmed_at: string | null;
+  results_finalized: boolean;
 }
 
 /** 면접 질문. department_id가 null이면 모든 면접자에게 묻는 공통 질문이다. */

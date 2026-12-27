@@ -10,6 +10,7 @@ jest.mock("@core/utils/api-client", () => ({
 }));
 import { apiClient } from "@core/utils/api-client";
 import {
+  cancelStaffInterviewScheduleConfirmation,
   changeStaffRecruitmentStatus,
   deleteStaffInterviewPlan,
   finalizeStaffInterviewResults,
@@ -36,7 +37,7 @@ const mockedGet = apiClient.get as unknown as ApiMock;
 const mockedPost = apiClient.post as unknown as ApiMock;
 const mockedPatch = apiClient.patch as unknown as ApiMock;
 const mockedPut = apiClient.put as unknown as ApiMock;
-const mockedDelete = apiClient.delete as unknown as {
+const mockedDelete = apiClient.delete as unknown as ApiMock & {
   mockReset: () => void;
   mockResolvedValue: (value: unknown) => void;
 };
@@ -66,6 +67,16 @@ describe("staff recruitment admin api", () => {
     await expect(finalizeStaffInterviewResults(12)).resolves.toEqual(board);
     expect(apiClient.post).toHaveBeenCalledWith(
       "api/v1/admin/staff-recruitments/12/interviews/finalize-results",
+    );
+  });
+
+  it("cancels interview schedule confirmation through the schedule endpoint", async () => {
+    const schedule = { confirmed_at: null, results_finalized: false };
+    mockedDelete.mockReturnValue(response(schedule));
+
+    await expect(cancelStaffInterviewScheduleConfirmation(12)).resolves.toEqual(schedule);
+    expect(apiClient.delete).toHaveBeenCalledWith(
+      "api/v1/admin/staff-recruitments/12/interview-schedule/confirm",
     );
   });
 
