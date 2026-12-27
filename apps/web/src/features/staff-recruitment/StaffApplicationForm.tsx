@@ -17,8 +17,8 @@ type FieldErrors = Record<string, string>;
 
 function attachmentFileError(file: File): string | null {
   if (file.size === 0) return "빈 파일은 첨부할 수 없습니다.";
-  if (file.size > 5 * 1024 * 1024 || file.name.length > 200) {
-    return "5MB 이하, 파일명 200자 이하의 파일을 선택해주세요.";
+  if (file.size > 50 * 1024 * 1024 || file.name.length > 200) {
+    return "50MB 이하, 파일명 200자 이하의 파일을 선택해주세요.";
   }
   if (!file.name.trim() || file.name.split("").some((character) =>
     character.charCodeAt(0) < 32 || '<>:"|?*/\\'.includes(character))) {
@@ -498,7 +498,7 @@ export function StaffApplicationForm({
                       ariaDescribedBy={errors[id] ? `${id}-error` : undefined}
                       invalid={Boolean(errors[id])}
                       required={question.required}
-                      description="파일 1개, 최대 5MB"
+                      description="파일 1개, 최대 50MB"
                       multiple={false}
                       maxFiles={1}
                       files={selectedFile ? [selectedFile] : []}

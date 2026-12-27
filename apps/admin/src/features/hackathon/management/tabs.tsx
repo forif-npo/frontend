@@ -13,6 +13,7 @@ import { useMemo, useState } from "react";
 import { toast } from "@/components/ui/Toast";
 import * as XLSX from "xlsx";
 import { COMPETITION_TYPE_LABELS, PARTICIPANT_STATUS_LABELS, TEAM_STATUS_LABELS, formatDate, formatScore } from "./types";
+import { formatTeamDisplayName } from "../team-display-name";
 
 function downloadExcel(
   rows: Record<string, string | number>[],
@@ -586,13 +587,14 @@ export function EvaluationTab({
   const columns = useMemo<ColumnDef<AdminTeam>[]>(
     () => [
       {
-        accessorKey: "management_label",
+        accessorFn: (team) => formatTeamDisplayName(team),
+        id: "team",
         header: ({ column }) => (
           <SortableHeader column={column}>팀</SortableHeader>
         ),
         cell: ({ row }) => (
           <>
-            <p>{row.original.management_label}</p>
+            <p>{formatTeamDisplayName(row.original)}</p>
             <p>
               {COMPETITION_TYPE_LABELS[row.original.competition_type]} ·{" "}
               {row.original.leader_name} · {row.original.member_count}명
@@ -684,9 +686,7 @@ export function AwardsTab({
       teams.map((team) => [team.hackathon_team_id, team]),
     );
     const teamName = (award: Award) =>
-      teamById.get(award.hackathon_team_id)?.management_label ||
-      award.team_name ||
-      `팀 ${award.hackathon_team_id}`;
+      formatTeamDisplayName(teamById.get(award.hackathon_team_id), award.team_name || `팀 ${award.hackathon_team_id}`);
     const teamType = (award: Award) => {
       const type = teamById.get(award.hackathon_team_id)?.competition_type;
       return type ? COMPETITION_TYPE_LABELS[type] : "-";

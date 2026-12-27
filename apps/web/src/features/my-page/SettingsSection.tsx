@@ -18,7 +18,7 @@ interface SettingsSectionProps {
   departments: DepartmentOption[];
 }
 
-const MAX_PROFILE_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+const MAX_PROFILE_IMAGE_SIZE_BYTES = 50 * 1024 * 1024;
 const PROFILE_IMAGE_TYPES = new Set(["image/jpeg", "image/jpg", "image/png"]);
 
 export function SettingsSection({
@@ -51,7 +51,7 @@ export function SettingsSection({
     }
 
     if (file.size > MAX_PROFILE_IMAGE_SIZE_BYTES) {
-      setErrorMessage("프로필 이미지는 최대 5MB까지 업로드할 수 있습니다.");
+      setErrorMessage("프로필 이미지는 최대 50MB까지 업로드할 수 있습니다.");
       event.target.value = "";
       return;
     }
@@ -172,7 +172,7 @@ export function SettingsSection({
                             </label>
                             <HintText>
                               JPG, JPEG, PNG 파일만 선택할 수 있으며, 최대
-                              5MB입니다.
+                              50MB입니다.
                             </HintText>
                           </div>
                         )}

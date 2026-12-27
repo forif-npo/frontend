@@ -278,10 +278,10 @@ export function StudiesView({
     if (
       editForm.thumbnail &&
       (!["image/jpeg", "image/png"].includes(editForm.thumbnail.type) ||
-        editForm.thumbnail.size > 5 * 1024 * 1024)
+        editForm.thumbnail.size > 50 * 1024 * 1024)
     ) {
       toast.inlineError(
-        "썸네일은 5MB 이하의 JPG 또는 PNG 파일만 업로드할 수 있습니다.",
+        "썸네일은 50MB 이하의 JPG 또는 PNG 파일만 업로드할 수 있습니다.",
       );
       return;
     }
@@ -308,10 +308,10 @@ export function StudiesView({
       editForm.references.some(
         (reference) =>
           reference.value instanceof File &&
-          reference.value.size > 5 * 1024 * 1024,
+          reference.value.size > 50 * 1024 * 1024,
       )
     ) {
-      toast.inlineError("참고자료 파일은 최대 5MB까지 업로드할 수 있습니다.");
+      toast.inlineError("참고자료 파일은 최대 50MB까지 업로드할 수 있습니다.");
       return;
     }
 
