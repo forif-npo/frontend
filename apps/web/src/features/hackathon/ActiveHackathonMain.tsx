@@ -1,5 +1,6 @@
 "use client";
 import type { CreateTeamRequest, Criterion, Evaluation, EvaluationScore, Hackathon, JoinRequest, JoinRequestStatus, Participant, Submission, SubmissionRequest, Team, UpdateTeamRequest } from "@core/types/hackathon";
+import type { UpdateTeamDetailsRequest } from "@core/types/hackathon";
 import { handleApiError } from "@core/utils/api-client";
 import { Heading } from "@ui/components/server";
 import { useEffect, useMemo, useState } from "react";
@@ -19,6 +20,7 @@ interface ActiveHackathonMainProps {
   myTeam: Team | null;
   teams: Team[];
   submissions: Submission[];
+  onSaveDetails: (details: UpdateTeamDetailsRequest) => Promise<void>;
   onCreateTeam: (body: CreateTeamRequest) => Promise<void>;
   onUpdateTeam: (teamId: number, body: UpdateTeamRequest) => Promise<void>;
   onDisbandTeam: (teamId: number) => Promise<void>;
@@ -51,6 +53,7 @@ export function ActiveHackathonMain({
   myTeam,
   teams,
   submissions,
+  onSaveDetails,
   onCreateTeam,
   onUpdateTeam,
   onDisbandTeam,
@@ -461,6 +464,7 @@ export function ActiveHackathonMain({
             isLeader={isLeader}
             onSubmit={openSubmission}
             submitting={submitting}
+            onSaveDetails={onSaveDetails}
           />
         ) : (
           <TeamRecruitingPanel />

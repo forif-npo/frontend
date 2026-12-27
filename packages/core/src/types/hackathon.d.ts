@@ -349,6 +349,12 @@ export interface UpdateTeamRequest {
   max_members?: number;
 }
 
+export interface UpdateTeamDetailsRequest {
+  name: string;
+  topic: string;
+  description?: string;
+}
+
 /**
  * 제출 요청 (JSON 파트)
  */
