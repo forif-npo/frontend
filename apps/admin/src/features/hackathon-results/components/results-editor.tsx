@@ -13,6 +13,7 @@ import { TRACK_LABELS, TRACK_ORDER } from "../types";
 import { InlineLoadingState } from "@ui/components/server";
 import type { AwardResult, HackathonResultDraft, ResultTrack } from "../types";
 import { ResultRow } from "./result-row";
+import { withCurrentTeamNames } from "../team-names";
 
 interface ResultsEditorProps {
   hackathonId: number;
@@ -149,6 +150,17 @@ export function ResultsEditor({
       return;
     }
 
+    if (draft) {
+      const current = withCurrentTeamNames(draft, teams);
+      if (JSON.stringify(current) !== JSON.stringify(draft)) {
+        const result = saveDraft(current);
+        if (!result.ok) {
+          toast.inlineError(result.error);
+          return;
+        }
+      }
+    }
+
     window.open(
       `/hackathon/${hackathonId}/results`,
       "_blank",
@@ -158,7 +170,8 @@ export function ResultsEditor({
 
   const exportJson = () => {
     try {
-      const blob = new Blob([JSON.stringify(draft, null, 2)], {
+      const current = draft ? withCurrentTeamNames(draft, teams) : draft;
+      const blob = new Blob([JSON.stringify(current, null, 2)], {
         type: "application/json",
       });
       const url = URL.createObjectURL(blob);
@@ -196,7 +209,7 @@ export function ResultsEditor({
   };
 
   const saveResults = () => {
-    const result = saveDraft();
+    const result = saveDraft(draft ? withCurrentTeamNames(draft, teams) : undefined);
     if (result.ok) {
       toast.success("결과를 저장했습니다.");
       return;

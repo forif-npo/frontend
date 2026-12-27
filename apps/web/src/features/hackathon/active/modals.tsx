@@ -152,10 +152,12 @@ export function SubmissionModal({
   fieldErrors?: SubmissionFieldErrors;
 }) {
   const [customTechStack, setCustomTechStack] = useState("");
+  const [presentationError, setPresentationError] = useState("");
 
   useEffect(() => {
     if (!isOpen) {
       setCustomTechStack("");
+      setPresentationError("");
     }
   }, [isOpen]);
 
@@ -223,7 +225,9 @@ export function SubmissionModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      onConfirm={onConfirm}
+      onConfirm={() => {
+        if (!presentationError) onConfirm();
+      }}
       title={isEdit ? "결과물 수정" : "결과물 제출"}
       confirmLabel={isEdit ? "수정" : "제출"}
       width="l"
@@ -388,13 +392,24 @@ export function SubmissionModal({
         </div>
         <label className="flex flex-col gap-1 md:col-span-2">
           <Label size="s" className="text-text-basic">
-            발표 자료
+            발표 자료 (최대 50MB)
           </Label>
           <input
             type="file"
-            onChange={(e) => setPresentation(e.target.files?.[0] ?? null)}
+            onChange={(e) => {
+              const file = e.target.files?.[0] ?? null;
+              if (file && file.size > 50 * 1024 * 1024) {
+                setPresentation(null);
+                setPresentationError("발표 자료는 최대 50MB까지 업로드할 수 있습니다.");
+                e.target.value = "";
+                return;
+              }
+              setPresentationError("");
+              setPresentation(file);
+            }}
             className="rounded-2 border-input-border bg-input-surface text-text-basic text-body-s border px-4 py-3"
           />
+          {presentationError && <span role="alert" className="text-text-danger">{presentationError}</span>}
         </label>
       </div>
     </Modal>

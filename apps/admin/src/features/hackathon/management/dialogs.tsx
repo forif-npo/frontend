@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { AdminTeam, CompetitionType, Criterion } from "@core/types/hackathon";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import { COMPETITION_TYPE_LABELS, type AwardForm, type CriterionForm } from "./types";
+import { formatTeamDisplayName } from "../team-display-name";
 
 export function CriterionDialog({
   open,
@@ -194,7 +195,7 @@ export function ScoringDialog({
         <DialogHeader>
           <DialogTitle>심사 점수 입력</DialogTitle>
           <DialogDescription>
-            {team?.management_label} 팀 · {team ? COMPETITION_TYPE_LABELS[team.competition_type] : ""} 심사 점수를 입력합니다.
+            {team ? formatTeamDisplayName(team) : "-"} · {team ? COMPETITION_TYPE_LABELS[team.competition_type] : ""} 심사 점수를 입력합니다.
           </DialogDescription>
         </DialogHeader>
 
@@ -319,7 +320,7 @@ export function AwardDialog({
                     key={team.hackathon_team_id}
                     value={String(team.hackathon_team_id)}
                   >
-                    {team.management_label} · {COMPETITION_TYPE_LABELS[team.competition_type]}
+                    {formatTeamDisplayName(team)} · {COMPETITION_TYPE_LABELS[team.competition_type]}
                   </SelectItem>
                 ))}
               </SelectContent>
