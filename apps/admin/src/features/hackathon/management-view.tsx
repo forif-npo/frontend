@@ -15,6 +15,7 @@ import { AwardsTab, CriteriaTab, EvaluationTab, ParticipantsTab } from "./manage
 import { TeamManagementTab } from "./team-management-tab";
 import { SubmissionsTab } from "./submissions-tab";
 import { EMPTY_AWARD, EMPTY_CRITERION, type AwardForm, type CriterionForm } from "./management/types";
+import { formatTeamDisplayName } from "./team-display-name";
 
 interface ManagementViewProps {
   hackathon: Hackathon;
@@ -309,7 +310,7 @@ export function ManagementView({
         evaluationScores,
       );
       setScoringTeam(null);
-      toast.success(`${scoringTeam.name} 팀 심사 점수를 제출했습니다.`);
+      toast.success(`${formatTeamDisplayName(scoringTeam)} 심사 점수를 제출했습니다.`);
       router.refresh();
     } catch (error) {
       toast.inlineError(await handleApiError(error));

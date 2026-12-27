@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { fetchSubmissionStatuses } from "./api";
 import { COMPETITION_TYPE_LABELS, formatDate } from "./management/types";
 import { toPresentationDownloadUrl } from "./utils";
+import { formatTeamDisplayName } from "./team-display-name";
 
 type Filter = "ALL" | CompetitionType;
 
@@ -41,7 +42,7 @@ function SubmissionCard({ status, team }: { status: SubmissionStatus; team?: Adm
     <article className="space-y-3 rounded-lg border p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="font-semibold">{team?.management_label || status.team_name}</h3>
+          <h3 className="font-semibold">{formatTeamDisplayName(team, status.team_name)}</h3>
           <p className="text-muted-foreground text-sm">
             {type ? COMPETITION_TYPE_LABELS[type] : "대회 유형 없음"} · 팀장 {status.leader_name || "-"} · {status.member_count}명
           </p>

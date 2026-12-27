@@ -16,7 +16,7 @@ export interface UseHackathonResults {
   /** import 등으로 전체 초안을 교체한다. */
   replaceDraft: (next: HackathonResultDraft) => void;
   /** 현재 편집 중인 초안을 저장소에 반영한다. */
-  saveDraft: () => SaveResult;
+  saveDraft: (nextDraft?: HackathonResultDraft) => SaveResult;
   /** 현재 편집 중인 초안을 빈 상태로 초기화한다. */
   resetDraft: () => void;
   dismissLoadError: () => void;
@@ -92,13 +92,17 @@ export function useHackathonResults(
     [hackathonId],
   );
 
-  const saveDraft = useCallback((): SaveResult => {
-    if (draft === null) {
+  const saveDraft = useCallback((nextDraft?: HackathonResultDraft): SaveResult => {
+    const current = nextDraft ?? draft;
+    if (current === null) {
       return { ok: false, error: "결과 데이터를 불러오는 중입니다." };
     }
 
-    const result = persistDraft(draft);
-    if (result.ok) setSavedDraft(draft);
+    const result = persistDraft(current);
+    if (result.ok) {
+      setDraft(current);
+      setSavedDraft(current);
+    }
     return result;
   }, [draft]);
 

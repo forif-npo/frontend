@@ -14,7 +14,7 @@ jest.mock("@core/utils/api-client", () => ({
 const team: AdminTeam = {
   hackathon_team_id: 1,
   hackathon_id: 10,
-  name: "팀 A",
+  name: "우리짱조",
   management_label: "자율1팀",
   competition_type: "IDEATHON",
   leader_id: 1,
@@ -54,7 +54,7 @@ describe("SubmissionsTab", () => {
   it("shows team submission details and the presentation link", async () => {
     jest.mocked(fetchSubmissionStatuses).mockResolvedValue(statuses);
     render(<SubmissionsTab hackathonId={10} teams={[team]} />);
-    expect(await screen.findByRole("heading", { name: "자율1팀" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "우리짱조(자율1팀)" })).toBeTruthy();
     expect(screen.getByText("상세 설명")).toBeTruthy();
     expect(screen.getByRole("link", { name: "발표 자료" }).getAttribute("href"))
       .toContain("download=true");

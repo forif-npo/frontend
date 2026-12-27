@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { AdminTeam } from "@core/types/hackathon";
 import { Trash2 } from "lucide-react";
 import type { AwardResult } from "../types";
+import { formatTeamDisplayName } from "@/features/hackathon/team-display-name";
 
 const SPECIAL_VALUE = "special";
 const RANK_OPTIONS = [1, 2, 3, 4, 5];
@@ -36,7 +37,7 @@ export function ResultRow({
     if (!team) return;
     onChange({
       hackathonTeamId: team.hackathon_team_id,
-      teamName: team.management_label,
+      teamName: formatTeamDisplayName(team),
       members: team.members.map((m) => m.user_name),
     });
   };
@@ -90,7 +91,7 @@ export function ResultRow({
                     key={team.hackathon_team_id}
                     value={String(team.hackathon_team_id)}
                   >
-                    {team.management_label}
+                    {formatTeamDisplayName(team)}
                   </SelectItem>
                 ))}
               </SelectContent>
