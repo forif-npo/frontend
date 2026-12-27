@@ -168,12 +168,6 @@ export function TeamManagementTab({
 
   return (
     <section className="space-y-6">
-      {!editable && (
-        <p className="bg-muted rounded-md border p-3 text-sm">
-          대회 시작 전까지만 팀을 편성하거나 확정을 변경할 수 있습니다.
-        </p>
-      )}
-
       <section className="rounded-lg border p-4">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
