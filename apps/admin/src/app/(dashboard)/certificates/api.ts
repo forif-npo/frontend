@@ -92,7 +92,7 @@ export interface MemberSearchItem {
 }
 
 /**
- * 이름/학번으로 부원 검색 (수동 발급 자동 채움용)
+ * 이름/학과로 부원 검색 (수동 발급 자동 채움용)
  */
 export async function searchMembers(
   search: string,

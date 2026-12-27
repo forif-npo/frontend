@@ -1,7 +1,9 @@
 "use client";
 import { Button } from "@/components/ui/button";
+import { SearchBar } from "@/components/list/search-bar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { AdminTeam, CompetitionType, Participant } from "@core/types/hackathon";
 import { Check, Pencil, Plus, Trash2, Users } from "lucide-react";
@@ -37,11 +39,24 @@ function studyGroupLabel(participant: Participant) {
   );
 }
 
-function participantDisplayName(participant: Participant) {
-  const isMentor = participant.studies?.some(
-    (study) => study.role === "MENTOR",
+function isMentor(participant: Participant) {
+  return participant.studies?.some((study) => study.role === "MENTOR") ?? false;
+}
+
+function compareMentorPriority(a: Participant, b: Participant) {
+  return Number(isMentor(b)) - Number(isMentor(a));
+}
+
+function ParticipantDisplayName({ participant }: { participant: Participant }) {
+  return (
+    <>
+      {participant.user_name}{" "}
+      <span className="text-muted-foreground font-normal">
+        ({participant.user_id})
+      </span>
+      {isMentor(participant) && " (멘토)"}
+    </>
   );
-  return `${participant.user_name}${isMentor ? " (멘토)" : ""}`;
 }
 
 export function TeamManagementTab({
@@ -87,9 +102,12 @@ export function TeamManagementTab({
         : studyGroupLabel(participant);
       groups.set(key, [...(groups.get(key) ?? []), participant]);
     }
-    return Array.from(groups.entries()).sort(([a], [b]) =>
-      a.localeCompare(b, "ko"),
-    );
+    return Array.from(groups.entries())
+      .map(
+        ([group, members]) =>
+          [group, members.sort(compareMentorPriority)] as const,
+      )
+      .sort(([a], [b]) => a.localeCompare(b, "ko"));
   }, [unassigned]);
   const candidateCompetitionType =
     assignTeam?.competition_type ?? (createOpen ? competitionType : null);
@@ -111,6 +129,7 @@ export function TeamManagementTab({
         .sort(
           (a, b) =>
             studyGroupLabel(a).localeCompare(studyGroupLabel(b), "ko") ||
+            compareMentorPriority(a, b) ||
             a.user_name.localeCompare(b.user_name, "ko"),
         )
     : [];
@@ -174,7 +193,7 @@ export function TeamManagementTab({
             }}
             disabled={!editable}
           >
-            <Plus className="mr-2 h-4 w-4" />팀 만들기
+            <Plus className="mr-2 h-4 w-4" />팀 생성
           </Button>
         </div>
         {groupedUnassigned.length ? (
@@ -194,10 +213,7 @@ export function TeamManagementTab({
                       className="flex flex-wrap justify-between gap-x-3 py-1"
                     >
                       <span>
-                        {participantDisplayName(participant)}{" "}
-                        <span className="text-muted-foreground">
-                          ({participant.user_id})
-                        </span>
+                        <ParticipantDisplayName participant={participant} />
                         {participant.independent_team && (
                           <span className="text-muted-foreground ml-2">
                             {studyGroupLabel(participant)}
@@ -329,7 +345,7 @@ export function TeamManagementTab({
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>팀 만들기</DialogTitle>
+            <DialogTitle>팀 생성</DialogTitle>
             <DialogDescription>
               대회 유형을 정하고 참가자와 팀장을 선택합니다.
             </DialogDescription>
@@ -347,28 +363,32 @@ export function TeamManagementTab({
             </div>
             <div className="space-y-2">
               <Label htmlFor="managed-team-type">대회 유형</Label>
-              <select
-                id="managed-team-type"
-                className="bg-background h-9 w-full rounded-md border px-3 text-sm"
+              <Select
                 value={competitionType}
-                onChange={(event) => {
-                  setCompetitionType(event.target.value as CompetitionType);
+                onValueChange={(value) => {
+                  setCompetitionType(value as CompetitionType);
                   setSelectedIds([]);
                   setLeaderId(undefined);
                   setSearch("");
                 }}
               >
-                <option value="HACKATHON">해커톤</option>
-                <option value="IDEATHON">아이디어톤</option>
-              </select>
+                <SelectTrigger id="managed-team-type">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="HACKATHON">해커톤</SelectItem>
+                  <SelectItem value="IDEATHON">아이디어톤</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
               <Label htmlFor="create-team-members">팀원 선택</Label>
-              <Input
+              <SearchBar
                 id="create-team-members"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="이름, 학번, 스터디, 희망 팀원 검색"
+                onChange={setSearch}
+                placeholder="이름/학번/스터디명/희망 팀원으로 검색해 보세요"
+                fullWidth
               />
               <div className="max-h-[32vh] space-y-2 overflow-y-auto rounded-md border p-2">
                 {candidates.map((participant) => {
@@ -376,19 +396,18 @@ export function TeamManagementTab({
                   return (
                     <label
                       key={participant.participant_id}
-                      className="hover:bg-muted flex cursor-pointer items-start gap-3 rounded-md p-2"
+                      className="hover:bg-muted flex cursor-pointer items-center gap-3 rounded-md p-2"
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleSelected(participant.user_id)}
-                        className="mt-1 h-4 w-4"
+                        className="h-4 w-4 shrink-0"
                       />
                       <span className="min-w-0 flex-1">
-                        <span className="flex flex-wrap justify-between gap-2">
+                        <span className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-medium">
-                            {participantDisplayName(participant)}{" "}
-                            <span>({participant.user_id})</span>
+                            <ParticipantDisplayName participant={participant} />
                           </span>
                           <span className="text-muted-foreground text-xs">
                             {participant.independent_team
@@ -415,26 +434,23 @@ export function TeamManagementTab({
             {selectedIds.length > 0 && (
               <div className="space-y-2">
                 <Label htmlFor="create-team-leader">팀장</Label>
-                <select
-                  id="create-team-leader"
-                  className="bg-background h-9 w-full rounded-md border px-3 text-sm"
-                  value={leaderId ?? ""}
-                  onChange={(event) =>
-                    setLeaderId(
-                      event.target.value
-                        ? Number(event.target.value)
-                        : undefined,
-                    )
-                  }
+                <Select
+                  value={leaderId == null ? undefined : String(leaderId)}
+                  onValueChange={(value) => setLeaderId(Number(value))}
                 >
-                  {selectedIds.map((id) => (
-                    <option key={id} value={id}>
-                      {activeParticipants.find(
-                        (participant) => participant.user_id === id,
-                      )?.user_name ?? id}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="create-team-leader">
+                    <SelectValue placeholder="팀장 선택" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {selectedIds.map((id) => (
+                      <SelectItem key={id} value={String(id)}>
+                        {activeParticipants.find(
+                          (participant) => participant.user_id === id,
+                        )?.user_name ?? id}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             )}
           </div>
@@ -559,10 +575,12 @@ export function TeamManagementTab({
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
-            <Input
+            <SearchBar
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="이름, 학번, 스터디, 희망 팀원 검색"
+              onChange={setSearch}
+              placeholder="이름/학번/스터디 이름/희망 팀원으로 검색해 보세요"
+              ariaLabel="팀원 검색"
+              fullWidth
             />
             <div className="max-h-[45vh] space-y-2 overflow-y-auto rounded-md border p-2">
               {candidates.map((participant) => {
@@ -570,21 +588,18 @@ export function TeamManagementTab({
                 return (
                   <label
                     key={participant.participant_id}
-                    className="hover:bg-muted flex cursor-pointer items-start gap-3 rounded-md p-2"
+                    className="hover:bg-muted flex cursor-pointer items-center gap-3 rounded-md p-2"
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleSelected(participant.user_id)}
-                      className="mt-1 h-4 w-4"
+                      className="h-4 w-4 shrink-0"
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap justify-between gap-2">
+                      <span className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-medium">
-                          {participantDisplayName(participant)}{" "}
-                          <span className="text-muted-foreground font-normal">
-                            ({participant.user_id})
-                          </span>
+                          <ParticipantDisplayName participant={participant} />
                         </span>
                         <span className="text-muted-foreground text-xs">
                           {participant.independent_team
@@ -610,26 +625,23 @@ export function TeamManagementTab({
             {selectedIds.length > 0 && (
               <div className="space-y-2">
                 <Label htmlFor="managed-team-leader">팀장</Label>
-                <select
-                  id="managed-team-leader"
-                  className="bg-background h-9 w-full rounded-md border px-3 text-sm"
-                  value={leaderId ?? ""}
-                  onChange={(event) =>
-                    setLeaderId(
-                      event.target.value
-                        ? Number(event.target.value)
-                        : undefined,
-                    )
-                  }
+                <Select
+                  value={leaderId == null ? undefined : String(leaderId)}
+                  onValueChange={(value) => setLeaderId(Number(value))}
                 >
-                  {selectedIds.map((id) => (
-                    <option key={id} value={id}>
-                      {activeParticipants.find(
-                        (participant) => participant.user_id === id,
-                      )?.user_name ?? id}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger id="managed-team-leader">
+                    <SelectValue placeholder="팀장 선택" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {selectedIds.map((id) => (
+                      <SelectItem key={id} value={String(id)}>
+                        {activeParticipants.find(
+                          (participant) => participant.user_id === id,
+                        )?.user_name ?? id}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             )}
           </div>

@@ -193,7 +193,7 @@ export function PostManagementView({
                 수정
               </DropdownMenuItem>
               <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
+                variant="destructive"
                 onClick={() => setDeleteTarget(post)}
               >
                 삭제

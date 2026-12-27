@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { toast } from "@/components/ui/Toast";
 import { confirmDialog } from "@/components/ui/ConfirmDialog";
-import { Crown, Pencil, ShieldCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatPhoneNumber } from "@core/utils/phone-number";
 import { formatClubDepartment, normalizeClubDepartment } from "@/lib/club-department";
@@ -302,7 +301,6 @@ export function AdminAccountsView({
               disabled={!isIncumbentPresident}
               onSelect={() => setDelegateConfirm({ account, role: "회장" })}
             >
-              <Crown className="mr-2 h-4 w-4" />
               회장 위임
             </DropdownMenuItem>
             {!isSelf && (
@@ -310,7 +308,6 @@ export function AdminAccountsView({
                 disabled={!isIncumbentPresident}
                 onSelect={() => setDelegateConfirm({ account, role: "부회장" })}
               >
-                <ShieldCheck className="mr-2 h-4 w-4" />
                 부회장 임명
               </DropdownMenuItem>
             )}
@@ -320,15 +317,13 @@ export function AdminAccountsView({
         {canManage && (
           <>
             <DropdownMenuItem onSelect={() => openEdit(account)}>
-              <Pencil className="mr-2 h-4 w-4" />
               수정
             </DropdownMenuItem>
             {canDelete && (
               <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
+                variant="destructive"
                 onSelect={() => handleDelete(account)}
               >
-                <Trash2 className="mr-2 h-4 w-4" />
                 삭제
               </DropdownMenuItem>
             )}
@@ -353,7 +348,7 @@ export function AdminAccountsView({
             setPage(0);
             setAppliedSearch(search.trim());
           }}
-          placeholder="이름, 소속으로 검색"
+          placeholder="이름/소속으로 검색해 보세요"
         />
         <div className="ml-auto flex shrink-0 items-center gap-3">
           <Button onClick={() => setCreateOpen(true)}>운영진 계정 생성</Button>
@@ -373,9 +368,7 @@ export function AdminAccountsView({
               className="py-0"
               textToneClassName="text-muted-foreground"
             />
-          ) : (
-            "운영진 계정이 없습니다"
-          )
+          ) : appliedSearch ? undefined : "등록된 운영진 계정이 없습니다."
         }
       />
 

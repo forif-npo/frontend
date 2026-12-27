@@ -2,13 +2,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { HTTPError } from "ky";
-import { ArrowLeft, MoreVertical, ShieldAlert, UserPlus, Users } from "lucide-react";
+import { ArrowLeft, ShieldAlert, Users } from "lucide-react";
 import type { AdminStaffRecruitmentRound, StaffInterviewPlan, StaffRecruitmentReviewer, StaffReviewerCandidate } from "@core/types/staff-recruitment";
 import { formatStaffRecruitmentTitle } from "@core/staff-recruitment";
 import { handleApiError } from "@core/utils/api-client";
 import { InlineLoadingState } from "@ui/components/server";
 import { PageHeader } from "@/components/page-header";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/list/dropdown-menu";
+import { SearchBar } from "@/components/list/search-bar";
+import { DropdownMenu, DropdownMenuActionTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/list/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -238,20 +239,13 @@ export function StaffReviewerManageView({
                   </div>
                   {reviewer.status === "ACTIVE" && (
                     <DropdownMenu modal={false}>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="text-muted-foreground"
-                          disabled={submitting}
-                          aria-label={`${reviewer.user_name} 액션 열기`}
-                        >
-                          <MoreVertical className="size-4" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
+                      <DropdownMenuActionTrigger
+                        label={`${reviewer.user_name} 액션 열기`}
+                        disabled={submitting}
+                      />
+                      <DropdownMenuContent>
                         <DropdownMenuItem
+                          variant="destructive"
                           onSelect={() => setReviewerToRevoke(reviewer)}
                         >
                           권한 회수
@@ -286,11 +280,11 @@ export function StaffReviewerManageView({
             권한을 부여합니다.
           </p>
         </div>
-        <Input
+        <SearchBar
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="이름, 학번, 학과, 소속으로 검색"
-          aria-label="열람 후보 검색"
+          onChange={setQuery}
+          placeholder="이름/학번/학과/소속으로 검색해 보세요"
+          ariaLabel="열람 후보 검색"
         />
         {!loading && filteredCandidates.length === 0 ? (
           <div className="rounded-lg border border-dashed p-8 text-center text-sm">
@@ -316,23 +310,14 @@ export function StaffReviewerManageView({
                     </div>
                     {!active && candidate.has_admin_account && (
                       <DropdownMenu modal={false}>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="text-muted-foreground"
-                            disabled={submitting}
-                            aria-label={`${candidate.user_name} 액션 열기`}
-                          >
-                            <MoreVertical className="size-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
+                        <DropdownMenuActionTrigger
+                          label={`${candidate.user_name} 액션 열기`}
+                          disabled={submitting}
+                        />
+                        <DropdownMenuContent>
                           <DropdownMenuItem
                             onSelect={() => openGrantDialog(candidate)}
                           >
-                            <UserPlus className="mr-2 size-4" />
                             열람 권한 부여
                           </DropdownMenuItem>
                         </DropdownMenuContent>

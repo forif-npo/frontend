@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 import { describe, expect, it } from "@jest/globals";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import { useState } from "react";
 import { DataTable } from "./data-table";
@@ -31,6 +31,44 @@ const sortableColumns: ColumnDef<Row>[] = [
 ];
 
 describe("DataTable", () => {
+  it("빈 목록의 기본 문구와 화면별 문구에 같은 빈 행 스타일을 적용한다", () => {
+    const table = render(<DataTable columns={columns} data={[]} showPagination={false} />);
+    const emptyCell = screen.getByRole("cell", { name: "결과가 없습니다." });
+    expect(emptyCell.className).toContain("text-muted-foreground");
+    expect(emptyCell.className).toContain("text-sm");
+
+    table.rerender(
+      <DataTable
+        columns={columns}
+        data={[]}
+        showPagination={false}
+        emptyMessage="등록된 항목이 없습니다."
+      />,
+    );
+    expect(screen.getByRole("cell", { name: "등록된 항목이 없습니다." }).className)
+      .toBe(emptyCell.className);
+  });
+
+  it("서버 정렬 상태를 받으면 전달된 행 순서를 그대로 표시한다", () => {
+    const serverRows = [
+      { id: 1, name: "나중 이름", canEdit: false },
+      { id: 2, name: "먼저 이름", canEdit: false },
+    ];
+    render(
+      <DataTable
+        columns={sortableColumns}
+        data={serverRows}
+        showPagination={false}
+        sorting={[{ id: "name", desc: false }]}
+        onSortingChange={() => undefined}
+      />,
+    );
+
+    const tableRows = within(screen.getByRole("table")).getAllByRole("row");
+    expect(tableRows[1].textContent).toContain("나중 이름");
+    expect(tableRows[2].textContent).toContain("먼저 이름");
+  });
+
   it("기본 페이지네이션도 공통 목록 형식으로 표시하고 다음 페이지로 이동한다", () => {
     const pageRows = Array.from({ length: 12 }, (_, index) => ({
       id: index + 1,

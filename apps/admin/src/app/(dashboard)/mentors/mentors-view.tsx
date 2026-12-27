@@ -129,7 +129,7 @@ export function MentorsView({
           value={searchQuery}
           onChange={setSearchQuery}
           onSearch={handleSearch}
-          placeholder="멘토 이름 또는 스터디 이름을 검색해보세요"
+          placeholder="멘토명/스터디명으로 검색해 보세요"
         />
 
         <DataTable

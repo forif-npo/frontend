@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { toast } from "@/components/ui/Toast";
-import { ExternalLink, Eye, Github, Pencil } from "lucide-react";
+import { ExternalLink, Github } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -203,7 +203,6 @@ export function ProductsAdminView() {
   const renderProductActions = (product: AdminProduct) => (
     <>
       <DropdownMenuItem onClick={() => setDetailTarget(product)}>
-        <Eye className="mr-2 h-4 w-4" />
         상세보기
       </DropdownMenuItem>
       {product.status === "ACCEPTED" && (
@@ -226,7 +225,6 @@ export function ProductsAdminView() {
             onClick={() => setEditTarget(product)}
             disabled={isSubmitting}
           >
-            <Pencil className="mr-2 h-4 w-4" />
             수정
           </DropdownMenuItem>
         </>
@@ -275,9 +273,9 @@ export function ProductsAdminView() {
               className="py-0"
               textToneClassName="text-muted-foreground"
             />
-          ) : (
-            "해당하는 서비스가 없습니다."
-          )
+          ) : products.length === 0 ? (
+            "등록된 서비스가 없습니다."
+          ) : undefined
         }
       />
 
